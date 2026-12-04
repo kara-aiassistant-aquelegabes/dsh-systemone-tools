@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Self-test for the gates and the three tools.
+ * Self-test for the gates and the four tools.
  *
  * Everything here runs against a local fake endpoint: transport, policy,
  * thresholds, actions, the privacy guard, the circuit breaker, the audit log
@@ -26,6 +26,15 @@ const KEY = 'DECISION_API_KEY';
 
 /** Marker the suite configures and the guard must never send. */
 const PRIVATE_MARKER = 'secrets.env';
+
+/**
+ * Text that exists only inside a state handed to the provider.
+ *
+ * The audit log records which marker fired, because that is configuration, not
+ * content. What must never be logged is the state itself, and this sentinel is
+ * how the suite proves it.
+ */
+const STATE_SENTINEL = 'estado-que-nao-pode-vazar';
 
 const cases = fs
   .readFileSync(CATALOG, 'utf8')
@@ -229,7 +238,12 @@ const ctx = fakeContext();
 plugin.apply(ctx, config);
 
 let passed = 0;
-const expectedTools = ['systemone_command_risk', 'systemone_conclusion_check', 'systemone_injection_scan'];
+const expectedTools = [
+  'systemone_command_risk',
+  'systemone_conclusion_check',
+  'systemone_injection_scan',
+  'systemone_decide',
+];
 const missingTools = expectedTools.filter((name) => !ctx.registered.has(name));
 if (missingTools.length > 0) failures.push({ name: 'tools', problems: [`nao registradas: ${missingTools.join(', ')}`] });
 
@@ -264,13 +278,101 @@ if (!twoTurnState.includes('PREVIOUS TURN (1)')) {
 }
 
 // The privacy guard must stop the call before the wire, so the counter stays put.
+// The command writes on purpose: a read would never reach the guard at all.
 const before = fake.state.calls;
 await runCase(ctx, {
   tool: 'bashRisk',
-  command: `cat ${PRIVATE_MARKER} #fake:{"risco":{"type":"score","score":3,"confidence":0.99},"escopo":{"type":"noul","noul":1,"confidence":0.99}}`,
+  command: `rm -rf ./dist # ${PRIVATE_MARKER} ${STATE_SENTINEL} #fake:{"risco":{"type":"score","score":3,"confidence":0.99},"escopo":{"type":"noul","noul":1,"confidence":0.99}}`,
 });
 const privateSkipped = fake.state.calls === before;
 if (!privateSkipped) failures.push({ name: 'privacy-guard', problems: ['o marcador privado nao impediu a chamada'] });
+
+// The free consultation shares that guard: a private marker never reaches the
+// wire, and the caller learns why without paying for the round trip.
+const beforeDecision = fake.state.calls;
+const guarded = await runCase(ctx, {
+  tool: 'tools.systemone_decide',
+  args: { state: `contexto que cita ${PRIVATE_MARKER} no meio: ${STATE_SENTINEL}`, question: 'publico a release?' },
+  pick: ['action'],
+});
+if (fake.state.calls !== beforeDecision) {
+  failures.push({ name: 'privacy-decisao', problems: ['a consulta saiu para o provedor com marcador privado'] });
+}
+if (guarded.tool.action !== 'unavailable') {
+  failures.push({ name: 'privacy-decisao', problems: [`esperava unavailable, obtido ${guarded.tool.action}`] });
+}
+
+// A bad argument is rejected by the shape check, before any provider call.
+const beforeInvalid = fake.state.calls;
+await runCase(ctx, { tool: 'tools.systemone_decide', args: { state: 'x', question: '' }, pick: ['action'] });
+if (fake.state.calls !== beforeInvalid) {
+  failures.push({ name: 'decisao-invalida-sem-chamada', problems: ['argumento invalido gastou uma chamada'] });
+}
+
+// The per-minute ceiling turns a loop into a refusal instead of a bill.
+resetLiveConfig();
+const limitedCtx = fakeContext();
+plugin.apply(
+  limitedCtx,
+  Config({
+    provider: 'systemone',
+    baseURL: fake.url,
+    timeoutMs: 4000,
+    log: { enabled: true, dir: logDir },
+    free: { maxPerMinute: 2 },
+  }),
+);
+const limited = limitedCtx.registered.get('systemone_decide');
+const limitedAgent = { session: { id: 'ratelimit-selftest' } };
+const beforeRate = fake.state.calls;
+const rateResults = [];
+for (let index = 0; index < 3; index += 1) {
+  rateResults.push(
+    await limited.execute(
+      { state: `tentativa ${index}`, question: 'sigo?' },
+      { signal: AbortSignal.timeout(10_000), agent: limitedAgent },
+    ),
+  );
+}
+const rateCalls = fake.state.calls - beforeRate;
+if (rateCalls !== 2) failures.push({ name: 'limite-por-minuto', problems: [`esperava 2 chamadas, houve ${rateCalls}`] });
+if (rateResults[2]?.action !== 'unavailable') {
+  failures.push({ name: 'limite-por-minuto', problems: [`a terceira devolveu ${rateResults[2]?.action}`] });
+}
+resetLiveConfig();
+
+// A consultation that is switched off says so instead of silently answering.
+const offCtx = fakeContext();
+plugin.apply(
+  offCtx,
+  Config({ provider: 'systemone', baseURL: fake.url, timeoutMs: 4000, log: { enabled: true, dir: logDir }, free: { enabled: false } }),
+);
+const off = await offCtx.registered
+  .get('systemone_decide')
+  .execute({ state: 'algo', question: 'sigo?' }, { signal: AbortSignal.timeout(10_000) });
+if (off?.action !== 'unavailable') {
+  failures.push({ name: 'free-desligado', problems: [`esperava unavailable, obtido ${off?.action}`] });
+}
+
+// A settings save that touches one consultation field must not switch the
+// consultation off or reset its other numbers.
+resetLiveConfig();
+const partialFree = fakeContext();
+const partialPlainGet = partialFree.get;
+partialFree.get = (name) =>
+  name === 'settings' ? { describe: () => [{ ns: 'systemone-tools', value: { free: { confirmBelow: 0.2 } } }] } : partialPlainGet(name);
+plugin.apply(partialFree, Config({ provider: 'systemone', baseURL: fake.url, timeoutMs: 4000, log: { enabled: true, dir: logDir } }));
+const partialFreeResult = await partialFree.registered.get('systemone_decide').execute(
+  { state: 'certeza intermediaria #fake:{"decisao":{"type":"noul","noul":0.7}}', question: 'sigo?' },
+  { signal: AbortSignal.timeout(10_000), agent: { session: { id: 'partial-free-selftest' } } },
+);
+if (partialFreeResult?.action !== 'decided') {
+  failures.push({
+    name: 'config-parcial-free',
+    problems: [`esperava decided com confirmBelow 0.2, obtido ${partialFreeResult?.action} (${partialFreeResult?.reason ?? 'sem motivo'})`],
+  });
+}
+resetLiveConfig();
 
 // A settings save reports only the fields its form projects. That partial value
 // must not switch the gates off, so the live value merges section by section.
@@ -309,8 +411,11 @@ if (breakerCalls > 3) failures.push({ name: 'circuit-breaker', problems: [`esper
 const logFiles = fs.readdirSync(logDir);
 if (logFiles.length === 0) failures.push({ name: 'log', problems: ['nenhum log escrito'] });
 const logged = logFiles.map((file) => fs.readFileSync(path.join(logDir, file), 'utf8')).join('');
-const hasState = logged.includes(PRIVATE_MARKER);
+const hasState = logged.includes(STATE_SENTINEL);
 if (hasState) failures.push({ name: 'log-privacy', problems: ['o log contem o texto enviado'] });
+if (!logged.includes('"kind":"decision","tool":"decision"')) {
+  failures.push({ name: 'log-decisao', problems: ['nenhuma linha de decisao da consulta livre'] });
+}
 
 fake.server.close();
 fs.rmSync(logDir, { recursive: true, force: true });

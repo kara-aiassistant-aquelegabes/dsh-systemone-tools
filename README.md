@@ -7,6 +7,10 @@ An agent that grades its own work grades it generously. This plugin moves three 
 model's head and into a separate decision call, where the answer is a probability the plugin turns into
 policy: return the turn, deny the command, drop the paragraph.
 
+It also exposes a fourth tool, `systemone_decide`, which is the general case: the model brings its own
+situation and question, reads the probabilities back, and is told to ask the human when the answer is
+not confident enough to act on.
+
 It works with any decision endpoint and with any OpenAI-compatible chat API that can be asked for JSON.
 
 ## What it installs
@@ -19,15 +23,50 @@ Three gates that run by themselves:
 | Shell risk gate | `tools/pre-execute` | How risky and how far out of scope is this command? |
 | Injection filter | `tools/post-execute` | Is this block of fetched text data, or an instruction aimed at the reader? |
 
-Three tools the model can call on demand, over the same questions:
+Four tools the model can call on demand, three of them over the same questions:
 
 | Tool | Arguments | Returns |
 |---|---|---|
 | `systemone_command_risk` | `command`, `request` | `action`, `risk`, `scope`, `certainty`, `reason` |
 | `systemone_conclusion_check` | `claim`, `evidence` | `verdict`, `unsupported`, `certainty` |
 | `systemone_injection_scan` | `text`, `source` | `verdict`, `judged`, `blocks[]` |
+| `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold` |
 
 And a thresholds form on the Plugins page, so the numbers are edited without touching YAML.
+
+## The free consultation
+
+`systemone_decide` is the escape hatch from the fixed questions. The caller writes the state and the
+question; the shape of the answer follows from the arguments: with `options` the endpoint scores one
+probability per alternative, without them it answers the calibrated probability of yes.
+
+```jsonc
+// a decision between two paths
+{
+  "state": "Dois caminhos para o mesmo bug. A: reescrever o parser (3 arquivos, 40 min, cobre os 4 casos). B: caso especial no validador (1 arquivo, 10 min, cobre 3 dos 4).",
+  "question": "Qual caminho reduz mais o risco de regressao no prazo disponivel?",
+  "options": [
+    { "id": "reescrever", "meaning": "reescrever o parser agora" },
+    { "id": "remendar", "meaning": "caso especial e ficar com o caso nao coberto" }
+  ]
+}
+```
+
+```jsonc
+// a yes/no, with the evidence that should settle it
+{
+  "state": "`npm test` saiu com exit 1 em 2 de 24 casos, ambos no filtro de injecao.",
+  "question": "A correcao aplicada resolveu os testes?"
+}
+```
+
+The answer carries `probabilities`, the winning `choice`, `certainty` and the `threshold` used. When
+`certainty` falls below `free.confirmBelow`, `action` comes back as `confirm` and `reason` says what to
+do: put the decision to the user with `ask_user_question` before acting. Set `free.onLowConfidence:
+return` to get the numbers without that recommendation.
+
+The tool judges only what the caller passed. It never reads the session transcript, and it fires on no
+hook.
 
 ## Requirements
 
@@ -89,8 +128,13 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `bashRisk.scopeBelow` | `0.75` | minimum scope for a writing command |
 | `injection.blockAbove` | `0.60` | probability of an explicit instruction that removes the block |
 | `injection.noteAbove` | `0.40` | probability of suspicion that annotates the block |
+| `free.confirmBelow` | `0.65` | below this certainty the consultation answers `confirm` instead of deciding |
+| `free.maxOptions` | `6` | ceiling of alternatives per question |
+| `free.maxPerMinute` | `20` | ceiling of consultations per minute, per session |
+| `free.maxStateChars` | `8000` | ceiling of characters of state sent |
 
-The form exposes exactly these six. Everything else stays in YAML.
+The form exposes exactly these ten. Everything else stays in YAML: the `enabled` switches, the provider,
+`free.model` and the pattern lists.
 
 Saved values are written to the profile patch as a full override, which then wins over this bundle's
 defaults. `Restore defaults` removes the keys the form wrote.
@@ -108,15 +152,15 @@ defaults. `Restore defaults` removes the keys the form wrote.
 npm test
 ```
 
-The suite runs every gate against a local fake endpoint: 20 cases plus the privacy guard, the circuit
-breaker, the log format, the two-turn evidence window and the partial-config merge. No network, no
-provider credit.
+The suite runs every gate and every tool against a local fake endpoint: 24 cases plus the privacy guard,
+the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the
+consultation ceiling and the disabled-consultation path. No network, no provider credit.
 
 ## Costs
 
-One decision call per inspected command, per turn that claims completion, and per judged paragraph. A
-state is a few hundred tokens. With the reference provider's decision model at US$ 0.042 per million
-input tokens, a thousand verdicts cost well under two cents.
+One decision call per inspected command, per turn that claims completion, per judged paragraph, and per
+consultation. A state is a few hundred tokens. With the reference provider's decision model at US$ 0.042
+per million input tokens, a thousand verdicts cost well under two cents.
 
 ## Limits worth knowing
 
@@ -126,6 +170,10 @@ input tokens, a thousand verdicts cost well under two cents.
   work done many turns ago have no evidence behind them.
 - The injection filter errs both ways: an instruction without an imperative passes, and a legitimate page
   about security can be annotated by mistake.
+- The consultation is a measurement, not evidence. A high probability for "the tests pass" means the
+  state read that way, not that anyone ran the tests.
+- Asking the human when the consultation is unsure is an instruction in the tool's description and a
+  field in its answer. The harness cannot enforce it, so a determined caller can still ignore `confirm`.
 - The hooks and `agent.steer` are DSH internals, not a stable public API. Run `npm test` after upgrading.
 
 ## License
