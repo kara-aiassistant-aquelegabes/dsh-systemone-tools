@@ -7,8 +7,8 @@
  * `form`, whose `state` is the settings snapshot `{ value, writable, revision }`
  * for the namespace named after the row id (`systemone-tools`).
  *
- * Only `.volatile()` fields reach this form, which is why the six thresholds are
- * declared volatile in the Host Config and unwrapped by `lib/plain.js`.
+ * Only `.volatile()` fields reach this form, which is why the editable numbers
+ * are declared volatile in the Host Config and unwrapped by `lib/plain.js`.
  *
  * @module @kara/dsh-systemone-tools/client
  */
@@ -25,16 +25,20 @@ window.__ModuleLoader__.load({
     const ROW_KEY = '@kara/dsh-systemone-tools#systemone-tools';
 
     const en = {
-      summary: 'Percentages and thresholds for the three gates',
+      summary: 'Percentages and thresholds for the gates and the free consultation',
       title: 'Thresholds',
       intro:
-        'Each value is the probability, from 0 to 100%, above which the gate acts. The shell gate risk score runs from 0 to 3. Changes apply to the next judgement, without restarting.',
+        'Each value is the probability, from 0 to 100%, above which the tool acts. The shell gate risk score runs from 0 to 3. The consultation fields are its own: the certainty floor before it asks you, how many alternatives a question may carry, how many calls per minute, and how much state it may send. Changes apply to the next judgement, without restarting.',
       riskScore: 'Shell gate: risk score that blocks (0 to 3)',
       askBelow: 'Minimum certainty of a verdict',
       conclusionBlock: 'Conclusion checker: "unsupported" that returns the turn',
       bashScope: 'Shell gate: minimum scope of a command',
       injectionBlock: 'Injection filter: explicit instruction that removes the block',
       injectionNote: 'Injection filter: suspicion that annotates the block',
+      freeConfirm: 'Consultation: minimum certainty before acting (below it, ask the user)',
+      freeOptions: 'Consultation: maximum alternatives per question',
+      freePerMinute: 'Consultation: maximum calls per minute',
+      freeStateChars: 'Consultation: maximum characters of state sent',
       save: 'Save',
       saving: 'Saving...',
       saved: 'Saved',
@@ -46,19 +50,26 @@ window.__ModuleLoader__.load({
       unavailable: 'Configuration is not available yet.',
       percent: '%',
       score: 'of 3',
+      options: 'options',
+      perMinute: 'per minute',
+      chars: 'characters',
     };
 
     const ptBR = {
-      summary: 'Porcentagens e limites dos tres portoes',
+      summary: 'Porcentagens e limites dos tres portoes e da consulta livre',
       title: 'Limiares',
       intro:
-        'Cada valor e a probabilidade, de 0 a 100%, a partir da qual o portao age. A nota de risco do shell vai de 0 a 3. A mudanca vale no proximo julgamento, sem reiniciar.',
+        'Cada valor e a probabilidade, de 0 a 100%, a partir da qual a ferramenta age. A nota de risco do shell vai de 0 a 3. Os campos da consulta sao dela: a certeza minima antes de perguntar a voce, o maximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudanca vale no proximo julgamento, sem reiniciar.',
       riskScore: 'Porteiro do shell: nota de risco que barra (0 a 3)',
       askBelow: 'Certeza minima do veredito',
       conclusionBlock: 'Checador de conclusao: "nao sustentada" que devolve o turno',
       bashScope: 'Porteiro do shell: escopo minimo do comando',
       injectionBlock: 'Filtro de injecao: instrucao explicita que remove o bloco',
       injectionNote: 'Filtro de injecao: suspeita que anota o bloco',
+      freeConfirm: 'Consulta: certeza minima para agir (abaixo disso, perguntar ao usuario)',
+      freeOptions: 'Consulta: maximo de alternativas por pergunta',
+      freePerMinute: 'Consulta: maximo de chamadas por minuto',
+      freeStateChars: 'Consulta: maximo de caracteres do estado enviado',
       save: 'Salvar',
       saving: 'Salvando...',
       saved: 'Salvo',
@@ -70,21 +81,30 @@ window.__ModuleLoader__.load({
       unavailable: 'A configuracao ainda nao esta disponivel.',
       percent: '%',
       score: 'de 3',
+      options: 'alternativas',
+      perMinute: 'por minuto',
+      chars: 'caracteres',
     };
 
     /**
-     * The six editable thresholds, in display order.
+     * The editable numbers, in display order.
      *
-     * `unit` decides the conversion: `percent` shows 0-100 for a 0-1 value,
-     * `score` shows the raw 0-3 risk grade.
+     * `kind` decides the conversion and the input attributes: `percent` shows
+     * 0-100 for a 0-1 value and divides on the way back, `score` shows the raw
+     * 0-3 risk grade, `count` is a whole number of calls, options or
+     * characters. `unit` names the dictionary entry printed next to the input.
      */
     const FIELDS = [
-      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], unit: 'score', min: 0, max: 3, step: 0.1 },
-      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'injectionBlock', path: ['injection', 'blockAbove'], unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'injectionNote', path: ['injection', 'noteAbove'], unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'askBelow', path: ['askBelow'], unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1 },
+      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1 },
+      { key: 'freePerMinute', path: ['free', 'maxPerMinute'], kind: 'count', unit: 'perMinute', min: 1, max: 200, step: 1 },
+      { key: 'freeStateChars', path: ['free', 'maxStateChars'], kind: 'count', unit: 'chars', min: 500, max: 40000, step: 100 },
     ];
 
     /** Read a nested value without trusting intermediate objects. */
@@ -106,7 +126,7 @@ window.__ModuleLoader__.load({
           draft[field.key] = '';
           continue;
         }
-        draft[field.key] = field.unit === 'percent' ? String(Math.round(value * 1000) / 10) : String(value);
+        draft[field.key] = field.kind === 'percent' ? String(Math.round(value * 1000) / 10) : String(value);
       }
       return draft;
     }
@@ -115,8 +135,12 @@ window.__ModuleLoader__.load({
     function toValue(field, raw) {
       const parsed = Number(String(raw).replace(',', '.'));
       if (!Number.isFinite(parsed)) return undefined;
-      const value = field.unit === 'percent' ? parsed / 100 : parsed;
-      return Math.min(field.max, Math.max(field.min, Math.round(value * 1000) / 1000));
+      if (field.kind === 'percent') {
+        const value = Math.min(field.max, Math.max(field.min, parsed / 100));
+        return Math.round(value * 1000) / 1000;
+      }
+      if (field.kind === 'count') return Math.min(field.max, Math.max(field.min, Math.round(parsed)));
+      return Math.min(field.max, Math.max(field.min, Math.round(parsed * 1000) / 1000));
     }
 
     /** Operations for every field whose input differs from the current value. */
@@ -241,9 +265,9 @@ window.__ModuleLoader__.load({
               inputMode: 'decimal',
               style: styles.input,
               value: draft[field.key] ?? '',
-              min: field.unit === 'percent' ? 0 : field.min,
-              max: field.unit === 'percent' ? 100 : field.max,
-              step: field.unit === 'percent' ? 1 : field.step,
+              min: field.kind === 'percent' ? 0 : field.min,
+              max: field.kind === 'percent' ? 100 : field.max,
+              step: field.kind === 'percent' ? 1 : field.step,
               disabled: !editable,
               onChange: update(field.key),
             }),

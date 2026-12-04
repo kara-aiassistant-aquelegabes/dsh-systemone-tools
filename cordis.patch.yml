@@ -47,5 +47,13 @@
           maxBlocks: 20
           budgetMs: 20000
           blockChars: 2000
+        free:
+          enabled: true
+          model: ''
+          confirmBelow: 0.65
+          maxStateChars: 8000
+          maxOptions: 6
+          maxPerMinute: 20
+          onLowConfidence: confirm
         tools:
           enabled: true
