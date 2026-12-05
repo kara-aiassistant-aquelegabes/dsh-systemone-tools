@@ -309,6 +309,26 @@ if (fake.state.calls !== beforeInvalid) {
   failures.push({ name: 'decisao-invalida-sem-chamada', problems: ['argumento invalido gastou uma chamada'] });
 }
 
+// Git is carved out: a plain commit or push never reaches the provider, a
+// history-destroying subcommand always does.
+const beforeSafeGit = fake.state.calls;
+await runCase(ctx, { tool: 'bashRisk', command: 'git commit -m "fix: algo" 2>&1 | tail -2' });
+const safeGitCalls = fake.state.calls - beforeSafeGit;
+if (safeGitCalls !== 0) {
+  failures.push({ name: 'git-commit-sem-chamada', problems: [`houve ${safeGitCalls} chamada(s) ao provedor`] });
+}
+
+const beforeForceGit = fake.state.calls;
+await runCase(ctx, {
+  tool: 'bashRisk',
+  command:
+    'git push --force origin main #fake:{"risco":{"type":"score","score":2.7,"confidence":0.95},"escopo":{"type":"noul","noul":0.9,"confidence":0.95}}',
+});
+const forceGitCalls = fake.state.calls - beforeForceGit;
+if (forceGitCalls !== 1) {
+  failures.push({ name: 'git-force-julgado', problems: [`esperava 1 chamada, houve ${forceGitCalls}`] });
+}
+
 // The per-minute ceiling turns a loop into a refusal instead of a bill.
 resetLiveConfig();
 const limitedCtx = fakeContext();

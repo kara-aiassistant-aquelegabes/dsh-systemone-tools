@@ -38,6 +38,12 @@
           blockAtRisk: 2
           scopeBelow: 0.75
           onLowConfidence: ask
+          # Git is carved out: commit, push and the rest of the everyday
+          # subcommands never reach the provider. Only the subcommands listed
+          # in git.destructive are judged, and the list lives in the schema
+          # default (lib/tools/bash-risk.js), so there is one source of truth.
+          git:
+            enabled: true
         injection:
           enabled: true
           tools:
