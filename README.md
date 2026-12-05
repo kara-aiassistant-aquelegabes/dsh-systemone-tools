@@ -23,6 +23,20 @@ Three gates that run by themselves:
 | Shell risk gate | `tools/pre-execute` | How risky and how far out of scope is this command? |
 | Injection filter | `tools/post-execute` | Is this block of fetched text data, or an instruction aimed at the reader? |
 
+### Git is carved out of the shell gate
+
+`git commit`, `git push` and the everyday subcommands never reach the provider, even when the line carries
+a redirect or a pipe. Only the history-destroying subcommands are judged: `push --force`, `push --delete`,
+`reset --hard`, `clean -f`, `branch -D`, `filter-branch`, `git rm`, `checkout .`, `restore .` and the
+neighbours listed in `bashRisk.git.destructive`.
+
+The carve-out works per shell segment, so `git commit -m "x" && rm -rf ./build` still reaches the provider
+because of the second half, and a line that merely mentions git (`echo "git commit" > note.txt`) is judged
+by the redirect. Set `bashRisk.git.enabled: false` to go back to judging every line by its substrings.
+
+Why: measured on 2026-12-04, `git commit -m "..."` was denied at 33% scope and `git push ... 2>&1 | tail`
+at 26%, both because the redirect dragged an ordinary write into the scored path.
+
 Four tools the model can call on demand, three of them over the same questions:
 
 | Tool | Arguments | Returns |
@@ -134,7 +148,7 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `free.maxStateChars` | `8000` | ceiling of characters of state sent |
 
 The form exposes exactly these ten. Everything else stays in YAML: the `enabled` switches, the provider,
-`free.model` and the pattern lists.
+`free.model`, the pattern lists and the git list.
 
 Saved values are written to the profile patch as a full override, which then wins over this bundle's
 defaults. `Restore defaults` removes the keys the form wrote.
@@ -166,6 +180,11 @@ per million input tokens, a thousand verdicts cost well under two cents.
 
 - The shell gate reads the command line. A script that deletes from the inside, variable substitution and
   encoded payloads pass. Documented, not hidden.
+- The git carve-out matches on the whole segment, so a commit message that quotes a destructive flag
+  (`git commit -m "document reset --hard"`) is judged anyway. One extra round trip, not a denial, unless
+  the model scores it high.
+- A git alias or a wrapper script that hides the subcommand passes unjudged, like every other blind spot
+  of a line-based gate.
 - The conclusion checker sees the current turn and the previous one, not the whole session. Claims about
   work done many turns ago have no evidence behind them.
 - The injection filter errs both ways: an instruction without an imperative passes, and a legitimate page
