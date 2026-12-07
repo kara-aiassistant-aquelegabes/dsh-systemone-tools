@@ -1,0 +1,61 @@
+# Changelog
+
+Every release is an annotated tag `v<version>` with a GitHub Release whose notes
+come from the matching section of this file. The profile pins
+`github:owner/repo#v<version>`, so the running code is always a named release.
+
+## 1.3.0 — 2026-12-07
+
+- **The evidence window keeps the tail.** Tool output is read from the end, and
+  both clips kept the start: a turn with fifteen outputs kept 0 to 6 and lost 7
+  to 14, so a closing claim that cited the last measurement reached the
+  conclusion checker with no evidence behind it and came back as
+  `nao_sustentada` at 0.74 to 0.84. `clipTail` fixes both slices, per result and
+  per turn. The self-test has a fifteen-output case that fails on the old clip.
+- **Install commands are carved out of the shell gate.** `pnpm`, `npm`, `yarn`,
+  `bun` with `install|i|add|ci|update`, and `dsh plugin add|install|list`, never
+  reach the provider, even with a redirect; `publish`, `unpublish`, `deprecate`
+  and `dist-tag` stay judged. `bashRisk.install.judged` is the list.
+- **`dd ` left `inspectPatterns`.** The old substring matched inside `add `, so
+  every `pnpm add` and `dsh plugin add` was inspected by accident. The pattern is
+  now `dd if=`.
+- **Both yes/no questions carry `criteria`.** Measured 2026-12-06: the same
+  question moved from 0.060 to 0.030 of probability of yes, for 28 extra tokens.
+- **The model is a selector, not a pinned string.** `model` and `free.model` are
+  volatile and the form lists what the configured provider serves, through
+  `GET /systemone-tools/models`, a route the plugin registers itself. The route
+  asks the adapter registry, so any provider the plugin speaks works and the form
+  never learns a provider name. No list (no key, no network) degrades to a text
+  input.
+- **Verdict cache.** An identical judgement is reused for `cache.ttlMs`
+  (60 s by default), keyed by tool, model and state hash, and the audit log
+  records the hit. A yes/no repeats exactly; a score moves 0.11 between calls.
+- **`usage` reaches the audit log**, so the cost per verdict is visible.
+
+## 1.2.0 — 2026-12-05
+
+- **Git is carved out of the shell gate.** `git commit`, `git push` and the
+  everyday subcommands never reach the provider; `push --force`, `push --delete`,
+  `reset --hard`, `clean -f`, `branch -D`, `filter-branch`, `git rm`,
+  `checkout .`, `restore .` and the rest of `bashRisk.git.destructive` stay
+  judged. The carve-out is per shell segment, so `git commit && rm -rf` keeps the
+  second half.
+- Measured before it: `git commit -m "..."` was denied at 33% scope and
+  `git push ... 2>&1 | tail` at 26%, both because the redirect dragged an
+  ordinary write into the scored path.
+
+## 1.1.0 — 2026-12-04
+
+- **`systemone_decide`**, a free consultation of the decision model: state,
+  question and optional named options, answering with calibrated probabilities.
+  Below `free.confirmBelow` the answer is `action: "confirm"` and says to put the
+  decision to the human.
+- The four consultation numbers join the thresholds form; a per-minute ceiling
+  counts before the provider call, and a malformed argument costs nothing.
+
+## 1.0.0 — 2026-11-17
+
+- First published release: the conclusion checker, the shell risk gate, the
+  external-content injection filter, the three model-callable tools, and the
+  thresholds form on the Plugins page. Works with a decision endpoint or an
+  OpenAI-compatible chat API.

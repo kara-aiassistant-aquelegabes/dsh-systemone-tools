@@ -53,6 +53,14 @@ window.__ModuleLoader__.load({
       options: 'options',
       perMinute: 'per minute',
       chars: 'characters',
+      model: 'Decision model',
+      freeModel: 'Consultation model',
+      modelSame: 'same as the gates',
+      modelPlaceholder: 'model id',
+      modelsRefresh: 'Refresh',
+      modelsLoading: 'Loading',
+      modelsHint: '{n} models listed by the provider',
+      modelsError: 'The provider list is unavailable, type an id',
     };
 
     const ptBR = {
@@ -84,28 +92,46 @@ window.__ModuleLoader__.load({
       options: 'alternativas',
       perMinute: 'por minuto',
       chars: 'caracteres',
+      model: 'Modelo de decisão',
+      freeModel: 'Modelo da consulta',
+      modelSame: 'o mesmo dos portões',
+      modelPlaceholder: 'id do modelo',
+      modelsRefresh: 'Atualizar',
+      modelsLoading: 'Carregando',
+      modelsHint: '{n} modelos listados pelo provedor',
+      modelsError: 'A lista do provedor não está disponível, digite um id',
     };
 
     /**
-     * The editable numbers, in display order.
+     * The editable fields, in display order.
      *
      * `kind` decides the conversion and the input attributes: `percent` shows
      * 0-100 for a 0-1 value and divides on the way back, `score` shows the raw
      * 0-3 risk grade, `count` is a whole number of calls, options or
-     * characters. `unit` names the dictionary entry printed next to the input.
+     * characters, and `model` is a provider id picked from a list. `unit` names
+     * the dictionary entry printed next to the input.
+     *
+     * The two model fields are strings, and the list behind them comes from the
+     * plugin's own route so the selector works for any provider the adapter
+     * registry knows: the form never learns a provider name.
      */
     const FIELDS = [
+      { key: 'model', path: ['model'], kind: 'model', unit: null },
       { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
       { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1 },
       { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
       { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
       { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
       { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
+      { key: 'freeModel', path: ['free', 'model'], kind: 'model', unit: null, inherit: true },
       { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
       { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1 },
       { key: 'freePerMinute', path: ['free', 'maxPerMinute'], kind: 'count', unit: 'perMinute', min: 1, max: 200, step: 1 },
       { key: 'freeStateChars', path: ['free', 'maxStateChars'], kind: 'count', unit: 'chars', min: 500, max: 40000, step: 100 },
     ];
+
+    /** Where the model list comes from; the prefix is the plugin's own route. */
+    const MODELS_URL = '/systemone-tools/models';
 
     /** Read a nested value without trusting intermediate objects. */
     function at(value, path) {
@@ -122,6 +148,10 @@ window.__ModuleLoader__.load({
       const draft = {};
       for (const field of FIELDS) {
         const value = at(state?.value, field.path);
+        if (field.kind === 'model') {
+          draft[field.key] = typeof value === 'string' ? value : '';
+          continue;
+        }
         if (typeof value !== 'number' || !Number.isFinite(value)) {
           draft[field.key] = '';
           continue;
@@ -133,6 +163,7 @@ window.__ModuleLoader__.load({
 
     /** Input string back to the config value, clamped to the declared range. */
     function toValue(field, raw) {
+      if (field.kind === 'model') return String(raw ?? '').trim();
       const parsed = Number(String(raw).replace(',', '.'));
       if (!Number.isFinite(parsed)) return undefined;
       if (field.kind === 'percent') {
@@ -185,7 +216,71 @@ window.__ModuleLoader__.load({
       },
       status: { fontSize: '12px', opacity: 0.7 },
       note: { fontSize: '12px', opacity: 0.6, margin: '0' },
+      select: {
+        width: '16em',
+        padding: '4px 6px',
+        font: 'inherit',
+        fontSize: '13px',
+        color: 'inherit',
+        background: 'transparent',
+        border: '1px solid color-mix(in srgb, currentColor 30%, transparent)',
+        borderRadius: '6px',
+      },
+      modelRow: { display: 'inline-flex', alignItems: 'center', gap: '8px' },
+      linkButton: {
+        padding: '2px 8px',
+        font: 'inherit',
+        fontSize: '12px',
+        color: 'inherit',
+        background: 'transparent',
+        border: '1px solid color-mix(in srgb, currentColor 30%, transparent)',
+        borderRadius: '6px',
+        cursor: 'pointer',
+      },
+      hint: { fontSize: '12px', opacity: 0.6, margin: '0' },
     };
+
+    /**
+     * Model list for the selector.
+     *
+     * The host owns the key, so the browser asks the plugin's route for the ids
+     * the configured provider serves. When that answer is unusable (no key, no
+     * network, a provider that lists nothing) the field degrades to a text
+     * input instead of hiding the option.
+     */
+    function useModels() {
+      const [models, setModels] = React.useState({ ids: [], error: null, loading: true, at: 0 });
+
+      const load = React.useCallback(function (refresh) {
+        setModels(function (current) {
+          return { ...current, loading: true };
+        });
+        fetch(MODELS_URL + (refresh === true ? '?refresh=1' : ''), { headers: { accept: 'application/json' } })
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (payload) {
+            setModels({
+              ids: Array.isArray(payload?.models) ? payload.models.filter(function (id) { return typeof id === 'string'; }) : [],
+              error: typeof payload?.error === 'string' ? payload.error : null,
+              loading: false,
+              at: Date.now(),
+            });
+          })
+          .catch(function (error) {
+            setModels({ ids: [], error: String(error?.message ?? error), loading: false, at: Date.now() });
+          });
+      }, []);
+
+      React.useEffect(
+        function () {
+          load(false);
+        },
+        [load],
+      );
+
+      return { models, load };
+    }
 
     function RowConfigPage(props) {
       const { view, form, t } = props;
@@ -194,6 +289,7 @@ window.__ModuleLoader__.load({
         return readDraft(state);
       });
       const [status, setStatus] = React.useState('idle');
+      const { models, load: loadModels } = useModels();
 
       const revision = state?.revision;
       React.useEffect(
@@ -206,6 +302,49 @@ window.__ModuleLoader__.load({
 
       if (view === 'summary') return h('span', null, t('summary'));
       if (form === undefined) return h('p', { style: styles.note }, t('unavailable'));
+
+      /** A `<select>` over the provider's ids, with a text input as fallback. */
+      function modelControl(field, id, value, editable, onChange) {
+        const current = typeof value === 'string' ? value : '';
+        const ids = models.ids.slice();
+        if (current.length > 0 && ids.indexOf(current) === -1) ids.unshift(current);
+        if (field.inherit === true) ids.unshift('');
+
+        if (ids.length === 0) {
+          return h('input', {
+            id,
+            style: { ...styles.input, width: '16em', textAlign: 'left' },
+            value: current,
+            disabled: !editable,
+            placeholder: t('modelPlaceholder'),
+            onChange,
+          });
+        }
+
+        return h(
+          'span',
+          { style: styles.modelRow },
+          h(
+            'select',
+            { id, style: styles.select, value: current, disabled: !editable, onChange },
+            ids.map(function (candidate) {
+              return h('option', { key: candidate === '' ? 'inherit' : candidate, value: candidate }, candidate === '' ? t('modelSame') : candidate);
+            }),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              style: styles.linkButton,
+              disabled: !editable || models.loading,
+              onClick: function () {
+                loadModels(true);
+              },
+            },
+            models.loading ? t('modelsLoading') : t('modelsRefresh'),
+          ),
+        );
+      }
 
       const editable = state?.writable === true && status !== 'saving';
       const pending = changes(draft, state);
@@ -252,27 +391,31 @@ window.__ModuleLoader__.load({
 
       const rows = FIELDS.map(function (field) {
         const id = 'systemone-' + field.key;
+        const control =
+          field.kind === 'model'
+            ? modelControl(field, id, draft[field.key], editable, update(field.key)) 
+            : h(
+                'span',
+                null,
+                h('input', {
+                  id,
+                  type: 'number',
+                  inputMode: 'decimal',
+                  style: styles.input,
+                  value: draft[field.key] ?? '',
+                  min: field.kind === 'percent' ? 0 : field.min,
+                  max: field.kind === 'percent' ? 100 : field.max,
+                  step: field.kind === 'percent' ? 1 : field.step,
+                  disabled: !editable,
+                  onChange: update(field.key),
+                }),
+                field.unit === null ? null : h('span', { style: styles.unit }, t(field.unit)),
+              );
         return h(
           'div',
           { key: field.key, style: styles.row },
           h('label', { htmlFor: id, style: styles.label }, t(field.key)),
-          h(
-            'span',
-            null,
-            h('input', {
-              id,
-              type: 'number',
-              inputMode: 'decimal',
-              style: styles.input,
-              value: draft[field.key] ?? '',
-              min: field.kind === 'percent' ? 0 : field.min,
-              max: field.kind === 'percent' ? 100 : field.max,
-              step: field.kind === 'percent' ? 1 : field.step,
-              disabled: !editable,
-              onChange: update(field.key),
-            }),
-            h('span', { style: styles.unit }, t(field.unit)),
-          ),
+          control,
         );
       });
 
@@ -289,10 +432,18 @@ window.__ModuleLoader__.load({
                   ? t('dirty')
                   : '';
 
+      const modelHint =
+        models.error === null
+          ? models.ids.length > 0
+            ? t('modelsHint').replace('{n}', String(models.ids.length))
+            : ''
+          : `${t('modelsError')}: ${models.error}`;
+
       return h(
         'div',
         { style: styles.panel, 'data-systemone-config': true },
         h('p', { style: styles.intro }, t('intro')),
+        modelHint === '' ? null : h('p', { style: styles.hint }, modelHint),
         rows,
         state?.writable === true
           ? null

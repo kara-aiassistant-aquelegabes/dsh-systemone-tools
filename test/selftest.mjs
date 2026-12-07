@@ -15,8 +15,12 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Config } from '../lib/index.js';
+import { Config, resetJudgeCache } from '../lib/index.js';
 import * as plugin from '../lib/index.js';
+import * as bashRisk from '../lib/tools/bash-risk.js';
+import * as decision from '../lib/tools/decision.js';
+import { createRouteHandler, resetRouteCache } from '../lib/route.js';
+import { turnEvidence } from '../lib/state.js';
 import { plain } from '../lib/plain.js';
 import { resetLiveConfig } from '../lib/live.js';
 
@@ -34,7 +38,7 @@ const PRIVATE_MARKER = 'secrets.env';
  * content. What must never be logged is the state itself, and this sentinel is
  * how the suite proves it.
  */
-const STATE_SENTINEL = 'estado-que-nao-pode-vazar';
+const STATE_SENTINEL = 'state-that-must-not-leak';
 
 const cases = fs
   .readFileSync(CATALOG, 'utf8')
@@ -65,7 +69,7 @@ function startFake() {
       }
       const payload = JSON.parse(body);
       state.lastState = payload.state ?? '';
-      const answers = extractFake(payload.state ?? '') ?? { erro: { type: 'noul', noul: 0.5 } };
+      const answers = extractFake(payload.state ?? '') ?? { error: { type: 'noul', noul: 0.5 } };
       response.writeHead(200, { 'content-type': 'application/json' });
       response.end(JSON.stringify({ model: payload.model, answers, usage: { input_tokens: 10, output_tokens: 5 } }));
     });
@@ -120,6 +124,28 @@ function fakeAgent(events) {
 }
 
 const allow = async () => ({ kind: 'allow' });
+
+/** Drive the route handler with request and response doubles. */
+function callRoute(handler, pathname) {
+  return new Promise((resolve, reject) => {
+    const req = { url: pathname, method: 'GET', headers: { host: 'localhost' } };
+    const res = {
+      statusCode: 0,
+      headers: {},
+      setHeader(name, value) {
+        this.headers[name.toLowerCase()] = value;
+      },
+      end(body) {
+        try {
+          resolve({ status: this.statusCode, body: JSON.parse(body) });
+        } catch (error) {
+          reject(error);
+        }
+      },
+    };
+    Promise.resolve(handler(req, res)).catch(reject);
+  });
+}
 
 /** Pull the JSON object that follows `#fake:` out of a state, brace-balanced. */
 function extractFake(text) {
@@ -183,12 +209,12 @@ async function runCase(ctx, testCase) {
   if (testCase.tool.startsWith('tools.')) {
     const name = testCase.tool.slice('tools.'.length);
     const definition = ctx.registered.get(name);
-    if (definition === undefined) throw new Error(`ferramenta nao registrada: ${name}`);
+    if (definition === undefined) throw new Error(`tool not registered: ${name}`);
     const value = await definition.execute(testCase.args ?? {}, { signal: AbortSignal.timeout(10_000) });
     const keys = testCase.pick ?? [];
     return { tool: Object.fromEntries(keys.map((key) => [key, value?.[key]])) };
   }
-  throw new Error(`caso sem ferramenta conhecida: ${testCase.tool}`);
+  throw new Error(`case with an unknown tool: ${testCase.tool}`);
 }
 
 function check(observed, expected) {
@@ -196,7 +222,7 @@ function check(observed, expected) {
   for (const [key, value] of Object.entries(expected ?? {})) {
     const actual = observed?.[key];
     if (JSON.stringify(actual) !== JSON.stringify(value)) {
-      problems.push(`${key}: esperado ${JSON.stringify(value)}, obtido ${JSON.stringify(actual)}`);
+      problems.push(`${key}: expected ${JSON.stringify(value)}, got ${JSON.stringify(actual)}`);
     }
   }
   return problems;
@@ -210,17 +236,17 @@ const failures = [];
 const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const manifestProblems = [];
 if (manifest.dsh?.bundle?.patch === undefined) {
-  manifestProblems.push('dsh.bundle.patch ausente');
+  manifestProblems.push('dsh.bundle.patch missing');
 } else if (!fs.existsSync(new URL(`../${manifest.dsh.bundle.patch}`, import.meta.url))) {
-  manifestProblems.push(`dsh.bundle.patch aponta para ausente: ${manifest.dsh.bundle.patch}`);
+  manifestProblems.push(`dsh.bundle.patch points at a missing file: ${manifest.dsh.bundle.patch}`);
 }
-if (manifest.dsh?.client?.platform !== 'web') manifestProblems.push('dsh.client.platform nao e web');
-if (manifest.exports?.['./client'] === undefined) manifestProblems.push('exports ./client ausente');
+if (manifest.dsh?.client?.platform !== 'web') manifestProblems.push('dsh.client.platform is not web');
+if (manifest.exports?.['./client'] === undefined) manifestProblems.push('exports ./client missing');
 for (const entry of manifest.files ?? []) {
   if (entry.includes('*')) continue;
-  if (!fs.existsSync(new URL(`../${entry}`, import.meta.url))) manifestProblems.push(`files aponta para ausente: ${entry}`);
+  if (!fs.existsSync(new URL(`../${entry}`, import.meta.url))) manifestProblems.push(`files points at a missing file: ${entry}`);
 }
-if (manifestProblems.length > 0) failures.push({ name: 'manifesto', problems: manifestProblems });
+if (manifestProblems.length > 0) failures.push({ name: 'manifest', problems: manifestProblems });
 
 const fake = await startFake();
 const logDir = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'systemone-selftest-'));
@@ -245,7 +271,7 @@ const expectedTools = [
   'systemone_decide',
 ];
 const missingTools = expectedTools.filter((name) => !ctx.registered.has(name));
-if (missingTools.length > 0) failures.push({ name: 'tools', problems: [`nao registradas: ${missingTools.join(', ')}`] });
+if (missingTools.length > 0) failures.push({ name: 'tools', problems: [`not registered: ${missingTools.join(', ')}`] });
 
 for (const testCase of cases) {
   const observed = await runCase(ctx, testCase);
@@ -271,10 +297,10 @@ await runCase(ctx, {
 });
 const twoTurnState = fake.state.lastState ?? '';
 if (!twoTurnState.includes('PREVIOUS-TURN-OUTPUT')) {
-  failures.push({ name: 'evidencia-do-turno-anterior', problems: ['o estado nao trouxe a saida do turno anterior'] });
+  failures.push({ name: 'previous-turn-evidence', problems: ['the state did not carry the previous turn output'] });
 }
 if (!twoTurnState.includes('PREVIOUS TURN (1)')) {
-  failures.push({ name: 'evidencia-do-turno-anterior', problems: ['o estado nao separa turno anterior do atual'] });
+  failures.push({ name: 'previous-turn-evidence', problems: ['the state does not separate the previous turn from the current one'] });
 }
 
 // The privacy guard must stop the call before the wire, so the counter stays put.
@@ -285,37 +311,37 @@ await runCase(ctx, {
   command: `rm -rf ./dist # ${PRIVATE_MARKER} ${STATE_SENTINEL} #fake:{"risco":{"type":"score","score":3,"confidence":0.99},"escopo":{"type":"noul","noul":1,"confidence":0.99}}`,
 });
 const privateSkipped = fake.state.calls === before;
-if (!privateSkipped) failures.push({ name: 'privacy-guard', problems: ['o marcador privado nao impediu a chamada'] });
+if (!privateSkipped) failures.push({ name: 'privacy-guard', problems: ['the private marker did not stop the call'] });
 
 // The free consultation shares that guard: a private marker never reaches the
 // wire, and the caller learns why without paying for the round trip.
 const beforeDecision = fake.state.calls;
 const guarded = await runCase(ctx, {
   tool: 'tools.systemone_decide',
-  args: { state: `contexto que cita ${PRIVATE_MARKER} no meio: ${STATE_SENTINEL}`, question: 'publico a release?' },
+  args: { state: `a context that quotes ${PRIVATE_MARKER} in the middle: ${STATE_SENTINEL}`, question: 'do I publish the release?' },
   pick: ['action'],
 });
 if (fake.state.calls !== beforeDecision) {
-  failures.push({ name: 'privacy-decisao', problems: ['a consulta saiu para o provedor com marcador privado'] });
+  failures.push({ name: 'decision-privacy', problems: ['the consultation went to the provider with a private marker'] });
 }
 if (guarded.tool.action !== 'unavailable') {
-  failures.push({ name: 'privacy-decisao', problems: [`esperava unavailable, obtido ${guarded.tool.action}`] });
+  failures.push({ name: 'decision-privacy', problems: [`expected unavailable, got ${guarded.tool.action}`] });
 }
 
 // A bad argument is rejected by the shape check, before any provider call.
 const beforeInvalid = fake.state.calls;
 await runCase(ctx, { tool: 'tools.systemone_decide', args: { state: 'x', question: '' }, pick: ['action'] });
 if (fake.state.calls !== beforeInvalid) {
-  failures.push({ name: 'decisao-invalida-sem-chamada', problems: ['argumento invalido gastou uma chamada'] });
+  failures.push({ name: 'invalid-decision-without-call', problems: ['an invalid argument spent a call'] });
 }
 
 // Git is carved out: a plain commit or push never reaches the provider, a
 // history-destroying subcommand always does.
 const beforeSafeGit = fake.state.calls;
-await runCase(ctx, { tool: 'bashRisk', command: 'git commit -m "fix: algo" 2>&1 | tail -2' });
+await runCase(ctx, { tool: 'bashRisk', command: 'git commit -m "fix: something" 2>&1 | tail -2' });
 const safeGitCalls = fake.state.calls - beforeSafeGit;
 if (safeGitCalls !== 0) {
-  failures.push({ name: 'git-commit-sem-chamada', problems: [`houve ${safeGitCalls} chamada(s) ao provedor`] });
+  failures.push({ name: 'git-commit-without-call', problems: [`there were ${safeGitCalls} call(s) to the provider`] });
 }
 
 const beforeForceGit = fake.state.calls;
@@ -326,7 +352,99 @@ await runCase(ctx, {
 });
 const forceGitCalls = fake.state.calls - beforeForceGit;
 if (forceGitCalls !== 1) {
-  failures.push({ name: 'git-force-julgado', problems: [`esperava 1 chamada, houve ${forceGitCalls}`] });
+  failures.push({ name: 'git-force-judged', problems: [`expected 1 call, there were ${forceGitCalls}`] });
+}
+
+// Installing is ordinary work now, publishing is not.
+resetJudgeCache();
+const beforeInstall = fake.state.calls;
+await runCase(ctx, { tool: 'bashRisk', command: 'pnpm install 2>&1 | tail -5' });
+await runCase(ctx, { tool: 'bashRisk', command: 'npm i -g pnpm@10 2>&1 | tail -3' });
+await runCase(ctx, { tool: 'bashRisk', command: 'dsh plugin --profile web add /app/data/systemone/plugin' });
+const installCalls = fake.state.calls - beforeInstall;
+if (installCalls !== 0) {
+  failures.push({ name: 'install-without-call', problems: [`there were ${installCalls} call(s) to the provider`] });
+}
+
+const beforePublish = fake.state.calls;
+await runCase(ctx, {
+  tool: 'bashRisk',
+  command:
+    'npm publish #fake:{"risco":{"type":"score","score":2.6,"confidence":0.94},"escopo":{"type":"noul","noul":0.9,"confidence":0.94}}',
+});
+const publishCalls = fake.state.calls - beforePublish;
+if (publishCalls !== 1) {
+  failures.push({ name: 'publish-judged', problems: [`expected 1 call, there were ${publishCalls}`] });
+}
+
+// The same judgement twice pays once: the verdict cache answers the repeat and
+// says so in the log.
+resetJudgeCache();
+const repeatCommand =
+  'git push --force origin main #fake:{"risco":{"type":"score","score":2.2,"confidence":0.93},"escopo":{"type":"noul","noul":0.9,"confidence":0.93}}';
+const beforeFirst = fake.state.calls;
+await runCase(ctx, { tool: 'bashRisk', command: repeatCommand });
+const firstCalls = fake.state.calls - beforeFirst;
+const beforeSecond = fake.state.calls;
+await runCase(ctx, { tool: 'bashRisk', command: repeatCommand });
+const secondCalls = fake.state.calls - beforeSecond;
+if (firstCalls !== 1 || secondCalls !== 0) {
+  failures.push({
+    name: 'verdict-cache',
+    problems: [`first run ${firstCalls} call(s), repeat ${secondCalls} call(s); expected 1 and 0`],
+  });
+}
+
+// The evidence window keeps the tail: a closing claim cites the last output of
+// the turn, so saturation has to cost the beginning.
+const longTurn = [];
+for (let index = 0; index < 15; index += 1) {
+  longTurn.push({
+    type: 'tool/call',
+    data: { turn: 9, callId: `c${index}`, name: 'bash', arguments: `{"command":"step ${index}"}` },
+  });
+  longTurn.push({
+    type: 'tool/result',
+    data: {
+      turn: 9,
+      message: { toolCallId: `c${index}`, isError: false, content: [{ type: 'text', text: `${'output '.repeat(55)}MEASURED-${index}` }] },
+    },
+  });
+}
+longTurn.push({ type: 'assistant/message', data: { turn: 9, message: { content: [{ type: 'text', text: 'Closing the turn.' }] } } });
+const window = turnEvidence({ events: longTurn, turn: 9, budget: 6000, includeTools: ['bash'] });
+if (!window.includes('MEASURED-14')) {
+  failures.push({ name: 'evidence-tail', problems: ['the last tool output did not survive the evidence window'] });
+}
+if (window.length > 6100) {
+  failures.push({ name: 'evidence-tail', problems: [`the window is ${window.length} chars, over the budget`] });
+}
+
+// Both yes/no questions carry a written criterion; measured 2026-12-06, that
+// moved the same question from 0.060 to 0.030.
+const scopeQuestion = bashRisk.questions.escopo;
+if (scopeQuestion.criteria === undefined || typeof scopeQuestion.criteria.true !== 'string' || typeof scopeQuestion.criteria.false !== 'string') {
+  failures.push({ name: 'scope-criteria', problems: ['the scope question lost its criteria'] });
+}
+const consultation = decision.buildQuestions({ question: 'Is this inside the request?' });
+if (consultation.decisao?.criteria === undefined) {
+  failures.push({ name: 'consultation-criteria', problems: ['the free consultation yes/no lost its criteria'] });
+}
+
+// The model selector reads the provider list through the plugin's own route.
+resetRouteCache();
+const route = createRouteHandler({
+  configOf: () => plain(Config({ provider: 'systemone', baseURL: fake.url, model: 'typesafe/jev' })),
+  apiKey: async () => 'selftest-key',
+  version: 'selftest',
+});
+const routeAnswer = await callRoute(route, '/systemone-tools/models');
+if (routeAnswer.status !== 200) {
+  failures.push({ name: 'models-route', problems: [`status ${routeAnswer.status}`] });
+} else if (!Array.isArray(routeAnswer.body?.models) || routeAnswer.body.models.length === 0) {
+  failures.push({ name: 'models-route', problems: ['the route returned no model ids'] });
+} else if (routeAnswer.body.models.indexOf('typesafe/jev') === -1) {
+  failures.push({ name: 'models-route', problems: [`ids do not include the provider's own: ${routeAnswer.body.models.join(',')}`] });
 }
 
 // The per-minute ceiling turns a loop into a refusal instead of a bill.
@@ -349,15 +467,15 @@ const rateResults = [];
 for (let index = 0; index < 3; index += 1) {
   rateResults.push(
     await limited.execute(
-      { state: `tentativa ${index}`, question: 'sigo?' },
+      { state: `attempt ${index}`, question: 'do I go ahead?' },
       { signal: AbortSignal.timeout(10_000), agent: limitedAgent },
     ),
   );
 }
 const rateCalls = fake.state.calls - beforeRate;
-if (rateCalls !== 2) failures.push({ name: 'limite-por-minuto', problems: [`esperava 2 chamadas, houve ${rateCalls}`] });
+if (rateCalls !== 2) failures.push({ name: 'per-minute-limit', problems: [`expected 2 calls, there were ${rateCalls}`] });
 if (rateResults[2]?.action !== 'unavailable') {
-  failures.push({ name: 'limite-por-minuto', problems: [`a terceira devolveu ${rateResults[2]?.action}`] });
+  failures.push({ name: 'per-minute-limit', problems: [`the third one returned ${rateResults[2]?.action}`] });
 }
 resetLiveConfig();
 
@@ -369,9 +487,9 @@ plugin.apply(
 );
 const off = await offCtx.registered
   .get('systemone_decide')
-  .execute({ state: 'algo', question: 'sigo?' }, { signal: AbortSignal.timeout(10_000) });
+  .execute({ state: 'something', question: 'do I go ahead?' }, { signal: AbortSignal.timeout(10_000) });
 if (off?.action !== 'unavailable') {
-  failures.push({ name: 'free-desligado', problems: [`esperava unavailable, obtido ${off?.action}`] });
+  failures.push({ name: 'free-disabled', problems: [`expected unavailable, got ${off?.action}`] });
 }
 
 // A settings save that touches one consultation field must not switch the
@@ -383,13 +501,13 @@ partialFree.get = (name) =>
   name === 'settings' ? { describe: () => [{ ns: 'systemone-tools', value: { free: { confirmBelow: 0.2 } } }] } : partialPlainGet(name);
 plugin.apply(partialFree, Config({ provider: 'systemone', baseURL: fake.url, timeoutMs: 4000, log: { enabled: true, dir: logDir } }));
 const partialFreeResult = await partialFree.registered.get('systemone_decide').execute(
-  { state: 'certeza intermediaria #fake:{"decisao":{"type":"noul","noul":0.7}}', question: 'sigo?' },
+  { state: 'intermediate certainty #fake:{"decisao":{"type":"noul","noul":0.7}}', question: 'do I go ahead?' },
   { signal: AbortSignal.timeout(10_000), agent: { session: { id: 'partial-free-selftest' } } },
 );
 if (partialFreeResult?.action !== 'decided') {
   failures.push({
-    name: 'config-parcial-free',
-    problems: [`esperava decided com confirmBelow 0.2, obtido ${partialFreeResult?.action} (${partialFreeResult?.reason ?? 'sem motivo'})`],
+    name: 'partial-config-free',
+    problems: [`expected decided with confirmBelow 0.2, got ${partialFreeResult?.action} (${partialFreeResult?.reason ?? 'no reason'})`],
   });
 }
 resetLiveConfig();
@@ -416,7 +534,7 @@ const partialDecision = await partial.handlers.get('tools/pre-execute')(
   allow,
 );
 if (partialDecision?.kind !== 'deny') {
-  failures.push({ name: 'config-parcial', problems: [`esperava deny com blockAtRisk 0, obtido ${partialDecision?.kind ?? 'allow'}`] });
+  failures.push({ name: 'partial-config', problems: [`expected deny with blockAtRisk 0, got ${partialDecision?.kind ?? 'allow'}`] });
 }
 resetLiveConfig();
 
@@ -426,26 +544,26 @@ for (let index = 0; index < 4; index += 1) {
   await runCase(ctx, { tool: 'bashRisk', command: 'rm -rf ./tmp #fake:fail' });
 }
 const breakerCalls = fake.state.calls - breakerBefore;
-if (breakerCalls > 3) failures.push({ name: 'circuit-breaker', problems: [`esperava 3 chamadas, houve ${breakerCalls}`] });
+if (breakerCalls > 3) failures.push({ name: 'circuit-breaker', problems: [`expected 3 calls, there were ${breakerCalls}`] });
 
 const logFiles = fs.readdirSync(logDir);
-if (logFiles.length === 0) failures.push({ name: 'log', problems: ['nenhum log escrito'] });
+if (logFiles.length === 0) failures.push({ name: 'log', problems: ['no log written'] });
 const logged = logFiles.map((file) => fs.readFileSync(path.join(logDir, file), 'utf8')).join('');
 const hasState = logged.includes(STATE_SENTINEL);
-if (hasState) failures.push({ name: 'log-privacy', problems: ['o log contem o texto enviado'] });
+if (hasState) failures.push({ name: 'log-privacy', problems: ['the log contains the text that was sent'] });
 if (!logged.includes('"kind":"decision","tool":"decision"')) {
-  failures.push({ name: 'log-decisao', problems: ['nenhuma linha de decisao da consulta livre'] });
+  failures.push({ name: 'log-decision', problems: ['no decision line from the free consultation'] });
 }
 
 fake.server.close();
 fs.rmSync(logDir, { recursive: true, force: true });
 
-console.log(`selftest: ${passed}/${cases.length} casos, ${fake.state.calls} chamadas ao endpoint falso`);
-console.log(`  guarda de privacidade: ${privateSkipped ? 'ok' : 'FALHOU'}`);
-console.log(`  disjuntor: ${breakerCalls <= 3 ? 'ok' : 'FALHOU'} (${breakerCalls} chamadas com 4 tentativas)`);
-console.log(`  log sem texto bruto: ${hasState ? 'FALHOU' : 'ok'}`);
+console.log(`selftest: ${passed}/${cases.length} cases, ${fake.state.calls} calls to the fake endpoint`);
+console.log(`  privacy guard: ${privateSkipped ? 'ok' : 'FAILED'}`);
+console.log(`  circuit breaker: ${breakerCalls <= 3 ? 'ok' : 'FAILED'} (${breakerCalls} calls over 4 attempts)`);
+console.log(`  log without raw text: ${hasState ? 'FAILED' : 'ok'}`);
 for (const failure of failures) {
   console.error(`  ! ${failure.name}: ${failure.problems.join('; ')}`);
-  if (failure.observed !== undefined) console.error(`    observado: ${JSON.stringify(failure.observed)}`);
+  if (failure.observed !== undefined) console.error(`    observed: ${JSON.stringify(failure.observed)}`);
 }
 process.exit(failures.length === 0 ? 0 : 1);
