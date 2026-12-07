@@ -23,19 +23,27 @@ Three gates that run by themselves:
 | Shell risk gate | `tools/pre-execute` | How risky and how far out of scope is this command? |
 | Injection filter | `tools/post-execute` | Is this block of fetched text data, or an instruction aimed at the reader? |
 
-### Git is carved out of the shell gate
+### Git and installs are carved out of the shell gate
 
-`git commit`, `git push` and the everyday subcommands never reach the provider, even when the line carries
-a redirect or a pipe. Only the history-destroying subcommands are judged: `push --force`, `push --delete`,
-`reset --hard`, `clean -f`, `branch -D`, `filter-branch`, `git rm`, `checkout .`, `restore .` and the
-neighbours listed in `bashRisk.git.destructive`.
+`git commit`, `git push`, `git tag` and the everyday subcommands never reach the provider, even when the
+line carries a redirect or a pipe. Only the history-destroying subcommands are judged: `push --force`,
+`push --delete`, `reset --hard`, `clean -f`, `branch -D`, `filter-branch`, `git rm`, `checkout .`,
+`restore .` and the neighbours listed in `bashRisk.git.destructive`.
 
-The carve-out works per shell segment, so `git commit -m "x" && rm -rf ./build` still reaches the provider
-because of the second half, and a line that merely mentions git (`echo "git commit" > note.txt`) is judged
-by the redirect. Set `bashRisk.git.enabled: false` to go back to judging every line by its substrings.
+Installing is ordinary work too. `pnpm`, `npm`, `yarn` and `bun` with `install`, `i`, `add`, `ci` or
+`update`, plus `dsh plugin add|install|list`, skip the provider call, redirect and pipe included.
+Publishing does not: `publish`, `unpublish`, `deprecate` and `dist-tag` stay judged, because they leave
+the machine and no local command takes them back. The list is `bashRisk.install.judged`.
+
+Both carve-outs work per shell segment, so `git commit -m "x" && rm -rf ./build` still reaches the
+provider because of the second half, and a line that merely mentions git (`echo "git commit" > note.txt`)
+is judged by the redirect. `bashRisk.git.enabled: false` and `bashRisk.install.enabled: false` go back to
+judging every line by its substrings.
 
 Why: measured on 2026-12-04, `git commit -m "..."` was denied at 33% scope and `git push ... 2>&1 | tail`
-at 26%, both because the redirect dragged an ordinary write into the scored path.
+at 26%, both because the redirect dragged an ordinary write into the scored path. On 2026-12-07 the same
+happened to `pnpm install 2>&1 | tail`. The old `dd ` pattern also matched inside `add `, so every
+`pnpm add` and `dsh plugin add` was inspected by accident; the pattern is `dd if=` now.
 
 Four tools the model can call on demand, three of them over the same questions:
 
@@ -147,11 +155,33 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `free.maxPerMinute` | `20` | ceiling of consultations per minute, per session |
 | `free.maxStateChars` | `8000` | ceiling of characters of state sent |
 
-The form exposes exactly these ten. Everything else stays in YAML: the `enabled` switches, the provider,
-`free.model`, the pattern lists and the git list.
+The form exposes exactly these ten numbers, plus two model selectors. Everything else stays in YAML: the
+`enabled` switches, the provider, the pattern lists, the git and install lists.
 
 Saved values are written to the profile patch as a full override, which then wins over this bundle's
 defaults. `Restore defaults` removes the keys the form wrote.
+
+### The model selector
+
+`model` and `free.model` are edited from a list, not typed. The list comes from the plugin's own route,
+`GET /systemone-tools/models`, which asks the configured adapter for what the provider serves. That is
+what keeps it generic: switch `provider` to `openai` and the same form lists that provider's models,
+because the route never names a provider, it asks the registry. `free.model` has an extra empty option
+meaning "the same as the gates".
+
+When the list is unusable (no key, no network, a provider that lists nothing) the field degrades to a text
+input with the current id, so a config is never trapped behind a failed fetch. The route caches for five
+minutes and takes `?refresh=1`; the form has a Refresh button.
+
+The route is read-only, same-origin checked, and absent where no web server runs.
+
+### Cache and cost
+
+`cache.ttlMs` (60 s) reuses an identical judgement, keyed by tool, model and state hash. Measured on
+2026-12-06: a yes/no repeats exactly and a score moves 0.11 between calls, so re-judging the same state
+pays twice and can flip a borderline decision for no new information. The audit log records the hit as
+`action: "cache"`. Each answered call also writes `usage` (`input_tokens`, `output_tokens`), so the cost
+per verdict is visible in the log.
 
 ## Privacy
 
