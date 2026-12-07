@@ -4,6 +4,15 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.3.4 — 2026-12-07
+
+- **The route is mounted through `ctx.effect`, so a reload replaces it.** A bare
+  `register` survives the disposal of the fiber that created it: measured live,
+  the mount said 1.3.3 while `GET /systemone-tools/models` still answered from
+  the 1.3.2 handler, with its old cache and no `known` field. The disposer now
+  belongs to the fiber. One restart is needed to clear the registration left by
+  1.3.2, which predates this change; after that a remount swaps the route.
+
 ## 1.3.3 — 2026-12-07
 
 - **The selector lists the decision models first.** `GET /models` on the

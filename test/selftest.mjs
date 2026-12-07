@@ -109,6 +109,12 @@ function fakeContext() {
       callback(ctx);
       return () => {};
     },
+    effect(callback) {
+      const dispose = callback();
+      return () => {
+        if (typeof dispose === 'function') dispose();
+      };
+    },
     get() {
       return undefined;
     },
@@ -459,6 +465,11 @@ if (routeAnswer.status !== 200) {
   failures.push({ name: 'models-route', problems: ['the route returned no model ids'] });
 } else if (routeAnswer.body.models.indexOf('typesafe/jev') === -1) {
   failures.push({ name: 'models-route', problems: [`ids do not include the provider's own: ${routeAnswer.body.models.join(',')}`] });
+} else if (routeAnswer.body.models[0] !== 'typesafe/jev') {
+  failures.push({
+    name: 'models-route',
+    problems: [`the adapter's own ids should come first, the list starts with ${routeAnswer.body.models[0]}`],
+  });
 }
 
 // The per-minute ceiling turns a loop into a refusal instead of a bill.
