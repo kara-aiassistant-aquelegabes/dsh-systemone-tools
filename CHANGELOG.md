@@ -4,6 +4,15 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.3.2 — 2026-12-07
+
+- **`pnpm -C <path> install` is exempt too.** 1.3.1 matched the install verb at a
+  fixed position after the manager, so the two-token `-C <path>` pair pushed
+  `install` out of reach and the line was judged again; measured live, the risk
+  gate refused `pnpm -C /root/.dsh/profiles/web install 2>&1 | tail` at scope
+  14%. The classifier now reads the segment as tokens: manager at the command
+  word, any install verb after it. The case is in the suite.
+
 ## 1.3.1 — 2026-12-07
 
 - **The model route actually mounts.** 1.3.0 read `ctx.webServer` without
