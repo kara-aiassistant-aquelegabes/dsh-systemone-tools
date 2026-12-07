@@ -4,6 +4,15 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.3.3 — 2026-12-07
+
+- **The selector lists the decision models first.** `GET /models` on the
+  reference provider answers with the chat catalogue, 112 ids and no `jev`
+  (measured again today), so the route now prepends what the adapter says its
+  endpoint serves (`knownModels`): `typesafe/jev` and `typesafe/jev-1.14.0`, then
+  the provider's sorted list. The two models the plugin is actually for stop
+  sitting at the bottom of a chat catalogue.
+
 ## 1.3.2 — 2026-12-07
 
 - **`pnpm -C <path> install` is exempt too.** 1.3.1 matched the install verb at a
