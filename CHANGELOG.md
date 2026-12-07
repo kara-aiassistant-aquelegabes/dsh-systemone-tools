@@ -4,6 +4,16 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.3.1 — 2026-12-07
+
+- **The model route actually mounts.** 1.3.0 read `ctx.webServer` without
+  declaring it, so cordis never exposed the service and the plugin registered
+  nothing: the form's fetch answered 404 and the selector fell back to a text
+  input. The route now goes through `ctx.inject(['webServer'], ...)`, which is
+  the same escape the tools use: a profile without a web server (headless) keeps
+  its gates instead of waiting forever for a service that never arrives. The
+  self-test asserts a `prefix:/systemone-tools` registration and fails without it.
+
 ## 1.3.0 — 2026-12-07
 
 - **The evidence window keeps the tail.** Tool output is read from the end, and

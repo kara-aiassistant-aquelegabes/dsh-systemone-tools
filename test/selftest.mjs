@@ -85,13 +85,21 @@ function startFake() {
 function fakeContext() {
   const handlers = new Map();
   const registered = new Map();
+  const routes = new Map();
   const ctx = {
     handlers,
     registered,
+    routes,
     tools: {
       register(definition) {
         registered.set(definition.name, definition);
         return () => registered.delete(definition.name);
+      },
+    },
+    webServer: {
+      register(route) {
+        routes.set(`${route.kind}:${route.path}`, route);
+        return () => routes.delete(`${route.kind}:${route.path}`);
       },
     },
     on(event, handler) {
@@ -431,7 +439,13 @@ if (consultation.decisao?.criteria === undefined) {
   failures.push({ name: 'consultation-criteria', problems: ['the free consultation yes/no lost its criteria'] });
 }
 
-// The model selector reads the provider list through the plugin's own route.
+// The model selector reads the provider list through the plugin's own route,
+// and the route is mounted through `ctx.inject` so a profile without a web
+// server keeps its gates.
+if (!ctx.routes.has('prefix:/systemone-tools')) {
+  failures.push({ name: 'models-route-mounted', problems: ['the plugin registered no /systemone-tools prefix'] });
+}
+
 resetRouteCache();
 const route = createRouteHandler({
   configOf: () => plain(Config({ provider: 'systemone', baseURL: fake.url, model: 'typesafe/jev' })),
