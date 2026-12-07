@@ -6,12 +6,19 @@ come from the matching section of this file. The profile pins
 
 ## 1.3.4 — 2026-12-07
 
-- **The route is mounted through `ctx.effect`, so a reload replaces it.** A bare
-  `register` survives the disposal of the fiber that created it: measured live,
-  the mount said 1.3.3 while `GET /systemone-tools/models` still answered from
-  the 1.3.2 handler, with its old cache and no `known` field. The disposer now
-  belongs to the fiber. One restart is needed to clear the registration left by
-  1.3.2, which predates this change; after that a remount swaps the route.
+- **The route is mounted through `ctx.effect`.** A bare `register` keeps the
+  route alive past the disposal of the fiber that created it: measured live, the
+  mount said 1.3.3 while `GET /systemone-tools/models` still answered from the
+  1.3.2 handler, old cache and no `known` field. The disposer now belongs to the
+  fiber, which is the correct pattern even though the measurement below shows a
+  remount usually does not re-import the module at all.
+- **What a remount does not do, measured after this release.** A restart cleared
+  the stale registration and the route answered with `known` and 114 ids. After
+  that, bumping the installed `package.json` to a fake version and touching
+  `lib/route.js` produced a mount still reporting the old version, and the route
+  still serving the same handler: the loader reused the module, so a remount is
+  no way to load new plugin JavaScript. A new version of the route needs a
+  container restart. That is the same ESM reuse documented for the gates.
 
 ## 1.3.3 — 2026-12-07
 
