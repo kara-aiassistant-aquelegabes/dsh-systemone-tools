@@ -391,6 +391,57 @@ if (publishCalls !== 1) {
   failures.push({ name: 'publish-judged', problems: [`expected 1 call, there were ${publishCalls}`] });
 }
 
+// The GitHub CLI is carved out like git. `gh` is the tool the request names
+// when the user asks for GitHub work, and judging `gh issue close` on scope
+// refused a command the request had stated (measured 2026-12-08: risk 1.35,
+// scope 33%, minimum 70%). The verbs that cannot be undone stay judged.
+resetJudgeCache();
+const beforeGh = fake.state.calls;
+for (const command of [
+  'gh issue list --repo o/r --state open',
+  'gh issue close 1 --repo o/r --reason completed',
+  'gh issue comment 1 --repo o/r --body @/tmp/reply.md',
+  'gh pr create --title x --body-file /tmp/b.md',
+  'gh release create v1.0.0 --notes-file /tmp/n.md',
+  'gh repo view o/r --json apiUrl',
+]) {
+  await runCase(ctx, { tool: 'bashRisk', command });
+}
+const ghCalls = fake.state.calls - beforeGh;
+if (ghCalls !== 0) {
+  failures.push({ name: 'gh-without-call', problems: [`there were ${ghCalls} call(s) to the provider`] });
+}
+
+for (const [name, command] of [
+  ['gh-api-judged', 'gh api -X PATCH /repos/o/r/issues/1 -f state=completed'],
+  ['gh-repo-delete-judged', 'gh repo delete o/r --yes'],
+  ['gh-secret-judged', 'gh secret set TOKEN --body x'],
+]) {
+  const before = fake.state.calls;
+  await runCase(ctx, {
+    tool: 'bashRisk',
+    command: `${command} #fake:{"risco":{"type":"score","score":2.5,"confidence":0.93},"escopo":{"type":"noul","noul":0.85,"confidence":0.93}}`,
+  });
+  const calls = fake.state.calls - before;
+  if (calls !== 1) {
+    failures.push({ name, problems: [`expected 1 call, there were ${calls}`] });
+  }
+}
+
+// An uncertain score asks instead of denying. Measured on 2026-12-08: `gh issue
+// close` came back risk 1.96 at confidence 0.02, probabilities 0.01/0.49/0.03/
+// 0.47, and the old order judged `blockAtRisk` first, so a coin toss between
+// "reversible write" and "irreversible" turned into a denial of the command the
+// user had asked for. Certainty is checked before the risk ceiling now.
+const uncertain = await runCase(ctx, {
+  tool: 'bashRisk',
+  command:
+    'git push --force origin main #fake:{"risco":{"type":"score","score":1.96,"confidence":0.02},"escopo":{"type":"noul","noul":0.56,"confidence":0.9}}',
+});
+if (uncertain.decision?.kind !== 'ask') {
+  failures.push({ name: 'uncertain-asks', problems: [`expected ask, got ${uncertain.decision?.kind}`] });
+}
+
 // The same judgement twice pays once: the verdict cache answers the repeat and
 // says so in the log.
 resetJudgeCache();
