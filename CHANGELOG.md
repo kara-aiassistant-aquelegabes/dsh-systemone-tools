@@ -4,6 +4,38 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.4.0 — 2026-12-08
+
+- **The GitHub CLI is carved out like git.** `gh` is the tool a request names
+  when the user asks for GitHub work, and `bashRisk` judged it by line substring
+  with no exemption. Measured on 2026-12-08: `gh issue close 1 --repo o/r
+  --reason completed` was refused at risk 1.96, scope 56% for a command the
+  request had stated word for word. New `bashRisk.github` section, on by
+  default, with `enabled` and `judged` exactly like `git` and `install`.
+- `defaultJudgedGh` keeps the verbs that cannot be undone under judgement:
+  `api`, `repo delete`, `repo archive`, `release delete`, `secret` and
+  `variable` writes, `auth logout`, `extension remove`, the key and run
+  deletions. Matching is on the first two words after `gh`, never the whole
+  line, so `gh repo view --json apiUrl` is not mistaken for `gh api` and a
+  `--json` field name cannot decide the verdict.
+- **An uncertain score asks instead of denying.** `decide` checked
+  `blockAtRisk` before `certainty`, so a score the model reported at 0.02
+  confidence denied. The same measurement: risk 1.96 with probabilities
+  0.01/0.49/0.03/0.47 is a coin toss between "reversible write" and
+  "irreversible", and it denied a command the user had asked for. Certainty is
+  now checked first and `onLowConfidence` decides, which is what that setting
+  was already documented to do. Measured before and after on the same answer:
+  deny becomes ask.
+- `systemone_command_risk` reports `notInspected` and a note when the command
+  line would skip inspection. The tool still scores it, because asking about a
+  carved-out command is the point, but a `deny` there was being read as "this
+  will be blocked" when the hook never reaches the provider. Measured on
+  2026-12-08: the tool denied `gh issue close` while the hook let the same line
+  through untouched.
+- Tests: 37 cases in the selftest, including the `gh` carve-out, the three
+  judged `gh` verbs, and the uncertain-asks order. `gh-without-call` and
+  `uncertain-asks` both fail against the previous code.
+
 ## 1.3.4 — 2026-12-07
 
 - **The route is mounted through `ctx.effect`.** A bare `register` keeps the
