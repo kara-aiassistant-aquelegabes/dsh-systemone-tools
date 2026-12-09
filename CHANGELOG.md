@@ -4,6 +4,26 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.4.1 — 2026-12-08
+
+- **The git and `gh` carve-outs did not recognise a path or a wrapper.** Both
+  anchors required the bare command word at the start of a segment, so
+  `/usr/bin/git push --force origin main` parsed as "not git" and was judged on
+  the whole line, while `/root/.local/bin/gh release create v1.0.4` parsed as
+  "not gh" and reached the provider for a command the request had named. The
+  failure ran in both directions at once: a destructive form escaped the
+  subcommand list, and an ordinary form paid for a verdict. Measured on
+  2026-12-08, `gh release create` was denied three times at risk 2.71 to 2.72.
+- **The prefix now covers `VAR=value`, `sudo` with flags, `command`, `env` with
+  flags, and an absolute or relative path.** The leading separator is written
+  explicitly as `\/?`, because a class of path components never consumes the
+  slash that opens an absolute path.
+- **Eight selftest cases, both directions:** path-prefixed and wrapped forms of
+  `git push` and `gh` skip, and `/usr/bin/git push --force`, `gh api` and
+  `gh release delete` are still judged. The suite is 45/45.
+- **The thresholds did not move.** `blockAtRisk` and `scopeBelow` are untouched:
+  this fixes what counts as git or `gh`, not what is allowed to pass.
+
 ## 1.4.0 — 2026-12-08
 
 - **The GitHub CLI is carved out like git.** `gh` is the tool a request names
