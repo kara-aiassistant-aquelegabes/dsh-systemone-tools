@@ -1,6 +1,6 @@
-# System One gates for DSH
+# System One Decision Tools for DSH
 
-Decision gates for the [DeepSeek Harness](https://github.com/deepseek-ai/dsh) agent loop, driven by a
+Decision tools for the [DeepSeek Harness](https://github.com/deepseek-ai/dsh) agent loop, driven by a
 decision model that answers with calibrated probabilities instead of prose.
 
 An agent that grades its own work grades it generously. This plugin moves three judgements out of the
@@ -22,6 +22,19 @@ Three gates that run by themselves:
 | Conclusion checker | `agent/turn-stopping` | Does this turn's raw tool output support the final claim? |
 | Shell risk gate | `tools/pre-execute` | How risky and how far out of scope is this command? |
 | Injection filter | `tools/post-execute` | Is this block of fetched text data, or an instruction aimed at the reader? |
+
+### Turning the automatic gates off
+
+Each automatic gate has its own switch in the `Gates` tab of the settings page: `conclusion.enabled`,
+`bashRisk.enabled` and `injection.enabled` (all default `true`). Turning a gate off skips its hook and also
+makes the fixed-question on-demand tool that shares the section answer `unavailable`; `systemone_decide`
+stays under `free.enabled`.
+
+Each gate also has a switch for subagent sessions: `conclusion.runInSubagents`, `bashRisk.runInSubagents`
+and `injection.runInSubagents`, all default `true`. Turned off, only that gate's hook skips an agent whose
+session header marks it as a subagent (`origin: "subagent"`, a delegation depth above zero, or the runtime
+`subagentDepth`). Root sessions, side conversations and rewind children keep every gate, a call without an
+agent keeps its gate, and the four on-demand tools stay available to subagents.
 
 ### Git and installs are carved out of the shell gate
 
@@ -151,6 +164,17 @@ drops answers it cannot read, so the gate falls back honestly.
 Honest limitation: a chat model's numbers are prompted, not calibrated. They are good enough to set
 thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 
+### Switches
+
+| Key | Default | Meaning |
+|---|---|---|
+| `conclusion.enabled` | `true` | switches the conclusion checker hook and its fixed-question tool |
+| `bashRisk.enabled` | `true` | switches the shell risk gate hook and its fixed-question tool |
+| `injection.enabled` | `true` | switches the injection filter hook and its fixed-question tool |
+| `conclusion.runInSubagents` | `true` | runs the conclusion checker in subagent sessions |
+| `bashRisk.runInSubagents` | `true` | runs the shell risk gate in subagent sessions |
+| `injection.runInSubagents` | `true` | runs the injection filter in subagent sessions |
+
 ### Thresholds
 
 | Key | Default | Meaning |
@@ -166,10 +190,12 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `free.maxPerMinute` | `20` | ceiling of consultations per minute, per session |
 | `free.maxStateChars` | `8000` | ceiling of characters of state sent |
 
-The form exposes exactly these ten numbers, plus two model selectors. Everything else stays in YAML: the
-`enabled` switches, the provider, the pattern lists, the git and install lists.
+The form exposes the six switches above, these ten numbers, and two model selectors. Everything else stays
+in YAML: the `log`, `free` and `tools` switches, the provider, the pattern lists, the git, install and
+GitHub lists.
 
-The page opens on the `Gates` tab (`model` and the six gate thresholds) and a second
+The page opens on the `Gates` tab (`model`, the three gate switches, the three subagent switches and the
+six gate thresholds) and a second
 `Free consultation` tab carries `freeModel` and the four consultation numbers. Native
 `SegmentedTabs` switch the panels, and draft, status and model loading state stay in the
 page parent, so unsaved edits survive a tab switch. Labels, model search strings, errors
@@ -218,14 +244,16 @@ npm test
 ```
 
 The suite runs every gate and every tool against a local fake endpoint: 46 cases plus the privacy guard,
-the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the
-consultation ceiling and the disabled-consultation path. No network, no provider credit.
+the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the disabled
+gates, the per-gate subagent switches, the partial settings carrying switches, the consultation ceiling and
+the disabled-consultation path. No network, no provider credit.
 
 `npm test` also runs `test/client.test.mjs`, an offline suite loaded with stubs for React and the native
 primitives. It checks the `plugins.row.config` registration, the `en`/`pt`/`es`/`zh` dictionary ids and
 key and placeholder parity, the locale metadata files, the `Gates` and `Free consultation` tabs and
-tabpanel attributes, the adapted `SearchableSelect` and the native `Input` fallback, the localized route
-error mapping, and that the client renders no raw `select`, `button` or `input` element.
+tabpanel attributes, the six native `Switch` controls, their save and restore operations, the adapted
+`SearchableSelect` and the native `Input` fallback, the localized route error mapping, and that the client
+renders no raw `select`, `button` or `input` element.
 
 ## Costs
 

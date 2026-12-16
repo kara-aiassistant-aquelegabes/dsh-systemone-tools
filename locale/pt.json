@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Portões System One",
-    "description": "Portões de decisão sobre o modelo typesafe/jev: checador de conclusão, porteiro de risco do shell e filtro de injeção em conteúdo externo rodando dentro do loop, mais quatro ferramentas que o modelo chama sob demanda, incluindo uma consulta livre que responde com probabilidades e pergunta ao usuário quando está insegura."
+    "title": "Ferramentas de Decisão System One",
+    "description": "Ferramentas de decisão sobre o modelo typesafe/jev: checador de conclusão, porteiro de risco do shell e filtro de injeção em conteúdo externo rodando dentro do loop, mais quatro ferramentas que o modelo chama sob demanda, incluindo uma consulta livre que responde com probabilidades e pergunta ao usuário quando está insegura."
   }
 }
