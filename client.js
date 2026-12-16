@@ -1,5 +1,5 @@
 /**
- * Configuration page for the System One gates, rendered on the Plugins page.
+ * Configuration page for the System One Decision Tools, rendered on the Plugins page.
  *
  * The page registers into `plugins.row.config` under `<package>#<row id>`, the
  * key the Plugins page derives from the bundle and its row, so the row gets a
