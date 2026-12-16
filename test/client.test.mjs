@@ -98,6 +98,9 @@ function createNativeStubs() {
     Button: function Button() {
       return null;
     },
+    Switch: function Switch() {
+      return null;
+    },
   };
 }
 
@@ -168,9 +171,9 @@ function applyClient(module, boundT = (key) => key) {
 function baseState() {
   return {
     model: 'typesafe/jev',
-    conclusion: { blockBelow: 0.5 },
-    bashRisk: { blockAtRisk: 2, scopeBelow: 0.75 },
-    injection: { blockAbove: 0.6, noteAbove: 0.4 },
+    conclusion: { enabled: true, runInSubagents: true, blockBelow: 0.5 },
+    bashRisk: { enabled: true, runInSubagents: true, blockAtRisk: 2, scopeBelow: 0.75 },
+    injection: { enabled: true, runInSubagents: true, blockAbove: 0.6, noteAbove: 0.4 },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -241,7 +244,21 @@ function nativeInput(root, natives, id) {
   return findAll(root, (node) => node.type === natives.Input && node.props?.id === id)[0];
 }
 
-const GATES_FIELDS = ['model', 'conclusionBlock', 'riskScore', 'bashScope', 'injectionBlock', 'injectionNote', 'askBelow'];
+const GATES_FIELDS = [
+  'model',
+  'conclusionEnabled',
+  'conclusionSubagents',
+  'conclusionBlock',
+  'bashRiskEnabled',
+  'bashRiskSubagents',
+  'riskScore',
+  'bashScope',
+  'injectionEnabled',
+  'injectionSubagents',
+  'injectionBlock',
+  'injectionNote',
+  'askBelow',
+];
 const FREE_FIELDS = ['freeModel', 'freeConfirm', 'freeOptions', 'freePerMinute', 'freeStateChars'];
 
 test('the client registers the row config slot and the four locale dictionaries', () => {
@@ -309,7 +326,7 @@ test('dictionaries keep key and placeholder parity across en, pt, es and zh', ()
     assert.match(dictionaries[locale].modelsHint, /\{n\}/, `${locale} keeps {n}`);
   }
   assert.match(dictionaries.pt.modelsError, /não está disponível/);
-  assert.match(dictionaries.pt.summary, /três portões/);
+  assert.match(dictionaries.pt.summary, /portões/);
   assert.match(dictionaries.es.modelsError, /no está disponible/);
   assert.match(dictionaries.zh.summary, /[\u4e00-\u9fff]/);
   assert.equal(dictionaries.en.tabsLabel, 'Settings categories');
@@ -330,7 +347,7 @@ test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'locale', 'pt-BR.json')), false);
   assert.match(JSON.parse(fs.readFileSync(path.join(ROOT, 'locale', 'pt.json'), 'utf8')).meta.title, /Ferramentas de Decisão/);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(manifest.version, '1.6.0');
+  assert.equal(manifest.version, '1.7.0');
   assert.equal(manifest.exports['./locale/*.json'], './locale/*.json');
 });
 
@@ -431,6 +448,110 @@ test('the summary still runs hooks and the form handles missing and read-only st
   const buttons = findAll(readOnly, (node) => node.type === client.natives.Button);
   assert.ok(buttons.length > 0);
   for (const button of buttons) assert.equal(button.props.disabled, true);
+  const switches = findAll(readOnly, (node) => node.type === client.natives.Switch);
+  assert.equal(switches.length, 6);
+  for (const toggle of switches) assert.equal(toggle.props.disabled, true);
+});
+
+test('gate and subagent switches are native Switches bound to the config booleans', async (t) => {
+  const calls = [];
+  const mutate = (ops, revision) => {
+    calls.push({ ops, revision });
+    return Promise.resolve(true);
+  };
+  const client = setup({
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ models: ['typesafe/jev'] }) }),
+    mutate,
+  });
+  t.after(() => client.restore());
+
+  let tree = client.render({ mutate });
+  await settle();
+  tree = client.render({ mutate });
+
+  const switches = findAll(tree, (node) => node.type === client.natives.Switch);
+  assert.equal(switches.length, 6);
+  const labels = switches.map((node) => node.props.label);
+  assert.deepEqual(labels, [
+    'Enable the conclusion checker',
+    'Run the conclusion checker in subagents',
+    'Enable the shell risk gate',
+    'Run the shell risk gate in subagents',
+    'Enable the injection filter',
+    'Run the injection filter in subagents',
+  ]);
+  for (const toggle of switches) {
+    assert.equal(toggle.props.checked, true);
+    assert.equal(toggle.props.disabled, false);
+  }
+  const byLabel = (label) => switches.find((node) => node.props.label === label);
+  byLabel('Enable the conclusion checker').props.onChange(false);
+  byLabel('Run the shell risk gate in subagents').props.onChange(false);
+  byLabel('Run the injection filter in subagents').props.onChange(false);
+  tree = client.render({ mutate });
+  const save = findAll(tree, (node) => node.type === client.natives.Button).find(
+    (button) => button.props.children === 'Save',
+  );
+  assert.equal(save.props.disabled, false);
+  save.props.onClick();
+  await settle();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].revision, 1);
+  assert.deepEqual(calls[0].ops, [
+    { op: 'set', path: ['conclusion', 'enabled'], value: false },
+    { op: 'set', path: ['bashRisk', 'runInSubagents'], value: false },
+    { op: 'set', path: ['injection', 'runInSubagents'], value: false },
+  ]);
+});
+
+test('boolean switches default to true when the snapshot omits them and restore unsets them', async (t) => {
+  const calls = [];
+  const mutate = (ops, revision) => {
+    calls.push({ ops, revision });
+    return Promise.resolve(true);
+  };
+  const client = setup({
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ models: ['typesafe/jev'] }) }),
+  });
+  t.after(() => client.restore());
+
+  const state = {
+    model: 'typesafe/jev',
+    conclusion: { blockBelow: 0.5 },
+    bashRisk: { blockAtRisk: 2, scopeBelow: 0.75 },
+    injection: { blockAbove: 0.6, noteAbove: 0.4 },
+    askBelow: 0.65,
+    free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
+  };
+  let tree = client.render({ state, mutate });
+  await settle();
+  tree = client.render({ state, mutate });
+  const switches = findAll(tree, (node) => node.type === client.natives.Switch);
+  assert.equal(switches.length, 6);
+  for (const toggle of switches) assert.equal(toggle.props.checked, true);
+  const save = findAll(tree, (node) => node.type === client.natives.Button).find(
+    (button) => button.props.children === 'Save',
+  );
+  assert.equal(save.props.disabled, true, 'defaults do not produce pending changes');
+
+  const reset = findAll(tree, (node) => node.type === client.natives.Button).find(
+    (button) => button.props.children === 'Restore defaults',
+  );
+  reset.props.onClick();
+  await settle();
+  assert.equal(calls.length, 1);
+  const paths = calls[0].ops.map((op) => op.path.join('.'));
+  for (const path of [
+    'conclusion.enabled',
+    'conclusion.runInSubagents',
+    'bashRisk.enabled',
+    'bashRisk.runInSubagents',
+    'injection.enabled',
+    'injection.runInSubagents',
+  ]) {
+    assert.ok(paths.includes(path), `restore unsets ${path}`);
+  }
+  for (const op of calls[0].ops) assert.equal(op.op, 'unset');
 });
 
 test('the model selector is the adapted SearchableSelect on native Menu and Button', async (t) => {
@@ -593,6 +714,7 @@ test('client source uses native primitives and no raw select, button or input el
   assert.doesNotMatch(CLIENT_SOURCE, /pt-BR|ptBR/);
   assert.match(CLIENT_SOURCE, /require\('@deepseek-ai\/dsh-client-ui-primitives\/client'\)/);
   assert.match(CLIENT_SOURCE, /SegmentedTabs/);
+  assert.match(CLIENT_SOURCE, /Switch/);
   assert.match(CLIENT_SOURCE, /createSearchableSelect/);
   assert.match(CLIENT_SOURCE, /NativeMenu/);
   assert.match(CLIENT_SOURCE, /NativeButton/);

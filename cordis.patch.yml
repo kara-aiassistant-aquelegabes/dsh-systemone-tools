@@ -23,6 +23,7 @@
           dir: ''
         conclusion:
           enabled: true
+          runInSubagents: true
           blockBelow: 0.5
           maxRounds: 2
           stateChars: 6000
@@ -34,6 +35,7 @@
           onLowConfidence: log
         bashRisk:
           enabled: true
+          runInSubagents: true
           blockAtRisk: 2
           scopeBelow: 0.75
           onLowConfidence: ask
@@ -45,6 +47,7 @@
             enabled: true
         injection:
           enabled: true
+          runInSubagents: true
           tools:
             - web_fetch
           blockAbove: 0.6

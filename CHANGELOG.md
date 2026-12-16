@@ -4,6 +4,41 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.7.0 - 2026-12-16
+
+### Name
+
+- **Displayed name is now System One Decision Tools** across locale metadata
+  (`en`, `pt`, `es`, `zh`), README, icon label, package description and client
+  header. Package name, repository, row id and routes are unchanged.
+
+### Automatic gate opt-out and subagent switches
+
+- **Three gate switches in the settings form.** `conclusion.enabled`,
+  `bashRisk.enabled` and `injection.enabled` are now `.volatile()` and appear
+  as native `Switch` controls on the Gates tab. Turning a gate off skips its
+  hook and makes the fixed-question on-demand tool that shares the section
+  answer `unavailable`; `systemone_decide` stays under `free.enabled`.
+- **Per-gate subagent switches.** New `conclusion.runInSubagents`,
+  `bashRisk.runInSubagents` and `injection.runInSubagents` (all default `true`)
+  also appear as switches. Off, only that gate's hook skips an agent whose
+  session header marks it as a subagent (`origin: "subagent"`, delegation depth
+  above zero, or runtime `subagentDepth`); root, side and rewind sessions and a
+  call without an agent keep every gate, and the on-demand tools stay available
+  to subagents.
+- **The mount record** now reports the three subagent switches.
+
+### Tests and fixtures
+
+- **Test fixtures carry the current container path.** `test/selftest.mjs` and
+  `test/cases/selftest.jsonl` now use
+  `/app/data/projects/dsh-systemone-tools` instead of the pre-2026-12-14 path
+  (closes #4).
+- **Selftest** gains cases for disabled gates, per-gate subagent switches, and
+  partial live settings carrying the switches. **Client suite** gains switch
+  rendering, save and restore operations, and defaults when the snapshot omits
+  the booleans.
+
 ## 1.6.0 - 2026-12-16
 
 The settings form now follows the DSH plugin UI standards while keeping the same

@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
   id: '@kara/dsh-systemone-tools',
   factory(require) {
     const React = require('react');
-    const { SegmentedTabs, Menu, Input, Button } = require('@deepseek-ai/dsh-client-ui-primitives/client');
+    const { SegmentedTabs, Menu, Input, Button, Switch } = require('@deepseek-ai/dsh-client-ui-primitives/client');
     const h = React.createElement;
 
     /** Locale namespace owned by this client half. */
@@ -31,10 +31,16 @@ window.__ModuleLoader__.load({
     const ROW_KEY = '@kara/dsh-systemone-tools#systemone-tools';
 
     const en = {
-      summary: 'Percentages and thresholds for the gates and the free consultation',
+      summary: 'Switches and thresholds for the gates and the free consultation',
       title: 'Thresholds',
       intro:
-        'Each value is the probability, from 0 to 100%, above which the tool acts. The shell gate risk score runs from 0 to 3. The consultation fields are its own: the certainty floor before it asks you, how many alternatives a question may carry, how many calls per minute, and how much state it may send. Changes apply to the next judgement, without restarting.',
+        'Each gate has an on/off switch and, below it, the probability from 0 to 100% above which the tool acts. Turning a gate off also disables its on-demand tool. The subagent switches apply to the three automatic gates only; the on-demand tools stay available. The shell gate risk score runs from 0 to 3. The consultation fields are its own: the certainty floor before it asks you, how many alternatives a question may carry, how many calls per minute, and how much state it may send. Changes apply to the next judgement, without restarting.',
+      conclusionEnabled: 'Enable the conclusion checker',
+      conclusionSubagents: 'Run the conclusion checker in subagents',
+      bashRiskEnabled: 'Enable the shell risk gate',
+      bashRiskSubagents: 'Run the shell risk gate in subagents',
+      injectionEnabled: 'Enable the injection filter',
+      injectionSubagents: 'Run the injection filter in subagents',
       riskScore: 'Shell gate: risk score that blocks (0 to 3)',
       askBelow: 'Minimum certainty of a verdict',
       conclusionBlock: 'Conclusion checker: "unsupported" that returns the turn',
@@ -82,10 +88,16 @@ window.__ModuleLoader__.load({
     };
 
     const pt = {
-      summary: 'Porcentagens e limites dos três portões e da consulta livre',
+      summary: 'Chaves e limiares dos portões e da consulta livre',
       title: 'Limiares',
       intro:
-        'Cada valor é a probabilidade, de 0 a 100%, a partir da qual a ferramenta age. A nota de risco do shell vai de 0 a 3. Os campos da consulta são dela: a certeza mínima antes de perguntar a você, o máximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudança vale no próximo julgamento, sem reiniciar.',
+        'Cada portão tem uma chave de liga/desliga e, abaixo dela, a probabilidade de 0 a 100% a partir da qual a ferramenta age. Desligar um portão também desliga a ferramenta sob demanda equivalente. As chaves de subagentes valem só para os três portões automáticos; as ferramentas sob demanda continuam disponíveis. A nota de risco do shell vai de 0 a 3. Os campos da consulta são dela: a certeza mínima antes de perguntar a você, o máximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudança vale no próximo julgamento, sem reiniciar.',
+      conclusionEnabled: 'Ativar o checador de conclusão',
+      conclusionSubagents: 'Rodar o checador de conclusão em subagentes',
+      bashRiskEnabled: 'Ativar o porteiro do shell',
+      bashRiskSubagents: 'Rodar o porteiro do shell em subagentes',
+      injectionEnabled: 'Ativar o filtro de injeção',
+      injectionSubagents: 'Rodar o filtro de injeção em subagentes',
       riskScore: 'Porteiro do shell: nota de risco que barra (0 a 3)',
       askBelow: 'Certeza mínima do veredito',
       conclusionBlock: 'Checador de conclusão: "não sustentada" que devolve o turno',
@@ -133,10 +145,16 @@ window.__ModuleLoader__.load({
     };
 
     const es = {
-      summary: 'Porcentajes y umbrales de las compuertas y de la consulta libre',
+      summary: 'Interruptores y umbrales de las compuertas y de la consulta libre',
       title: 'Umbrales',
       intro:
-        'Cada valor es la probabilidad, de 0 a 100 %, a partir de la cual la herramienta actúa. La puntuación de riesgo del shell va de 0 a 3. Los campos de la consulta son propios: la certeza mínima antes de preguntarte, el máximo de alternativas por pregunta, cuántas llamadas por minuto y cuánto estado puede enviar. El cambio se aplica en el próximo juicio, sin reiniciar.',
+        'Cada compuerta tiene un interruptor de encendido y apagado y, debajo, la probabilidad de 0 a 100 % a partir de la cual la herramienta actúa. Apagar una compuerta también desactiva su herramienta bajo demanda. Los interruptores de subagentes valen solo para las tres compuertas automáticas; las herramientas bajo demanda siguen disponibles. La puntuación de riesgo del shell va de 0 a 3. Los campos de la consulta son propios: la certeza mínima antes de preguntarte, el máximo de alternativas por pregunta, cuántas llamadas por minuto y cuánto estado puede enviar. El cambio se aplica en el próximo juicio, sin reiniciar.',
+      conclusionEnabled: 'Activar el verificador de conclusión',
+      conclusionSubagents: 'Ejecutar el verificador de conclusión en subagentes',
+      bashRiskEnabled: 'Activar la compuerta de riesgo del shell',
+      bashRiskSubagents: 'Ejecutar la compuerta de riesgo del shell en subagentes',
+      injectionEnabled: 'Activar el filtro de inyección',
+      injectionSubagents: 'Ejecutar el filtro de inyección en subagentes',
       riskScore: 'Compuerta del shell: puntuación de riesgo que bloquea (0 a 3)',
       askBelow: 'Certeza mínima del veredicto',
       conclusionBlock: 'Verificador de conclusión: "no sustentada" que devuelve el turno',
@@ -184,10 +202,16 @@ window.__ModuleLoader__.load({
     };
 
     const zh = {
-      summary: '门禁与自由咨询的百分比和阈值',
+      summary: '门禁与自由咨询的开关和阈值',
       title: '阈值',
       intro:
-        '每个值都是工具采取行动的概率，范围为 0 到 100%。shell 门禁的风险评分范围是 0 到 3。咨询字段归它自己管：提问前的最低确定度、每个问题最多可带几个备选项、每分钟最多调用几次，以及最多可以发送多少字符的状态。修改会在下一次判断时生效，无需重启。',
+        '每个门禁都有一个开关，下方是工具采取行动的概率，范围为 0 到 100%。关闭门禁也会禁用其按需工具。子代理开关仅作用于三个自动门禁，按需工具仍然可用。shell 门禁的风险评分范围是 0 到 3。咨询字段归它自己管：提问前的最低确定度、每个问题最多可带几个备选项、每分钟最多调用几次，以及最多可以发送多少字符的状态。修改会在下一次判断时生效，无需重启。',
+      conclusionEnabled: '启用结论检查器',
+      conclusionSubagents: '在子代理中运行结论检查器',
+      bashRiskEnabled: '启用 shell 风险门禁',
+      bashRiskSubagents: '在子代理中运行 shell 风险门禁',
+      injectionEnabled: '启用注入过滤器',
+      injectionSubagents: '在子代理中运行注入过滤器',
       riskScore: 'Shell 门禁：触发拦截的风险评分（0 到 3）',
       askBelow: '裁决的最低确定度',
       conclusionBlock: '结论检查器：判定“无依据”并退回本轮的概率',
@@ -249,8 +273,10 @@ window.__ModuleLoader__.load({
      * `kind` decides the conversion and the input attributes: `percent` shows
      * 0-100 for a 0-1 value and divides on the way back, `score` shows the raw
      * 0-3 risk grade, `count` is a whole number of calls, options or
-     * characters, and `model` is a provider id picked from a list. `unit` names
-     * the dictionary entry printed below the numeric input.
+     * characters, `model` is a provider id picked from a list, and `boolean`
+     * drives a native Switch with a default applied when the snapshot omits
+     * the field. `unit` names the dictionary entry printed below the numeric
+     * input.
      *
      * The two model fields are strings, and the list behind them comes from the
      * plugin's own route so the selector works for any provider the adapter
@@ -258,9 +284,15 @@ window.__ModuleLoader__.load({
      */
     const FIELDS = [
       { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_GATES },
+      { key: 'conclusionEnabled', path: ['conclusion', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
+      { key: 'conclusionSubagents', path: ['conclusion', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
       { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'bashRiskEnabled', path: ['bashRisk', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
+      { key: 'bashRiskSubagents', path: ['bashRisk', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
       { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_GATES },
       { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'injectionEnabled', path: ['injection', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
+      { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
       { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
       { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
       { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
@@ -316,6 +348,10 @@ window.__ModuleLoader__.load({
           draft[field.key] = typeof value === 'string' ? value : '';
           continue;
         }
+        if (field.kind === 'boolean') {
+          draft[field.key] = typeof value === 'boolean' ? value : field.defaultValue !== false;
+          continue;
+        }
         if (typeof value !== 'number' || !Number.isFinite(value)) {
           draft[field.key] = '';
           continue;
@@ -328,6 +364,7 @@ window.__ModuleLoader__.load({
     /** Input string back to the config value, clamped to the declared range. */
     function toValue(field, raw) {
       if (field.kind === 'model') return String(raw ?? '').trim();
+      if (field.kind === 'boolean') return Boolean(raw);
       const parsed = Number(String(raw).replace(',', '.'));
       if (!Number.isFinite(parsed)) return undefined;
       if (field.kind === 'percent') {
@@ -344,7 +381,10 @@ window.__ModuleLoader__.load({
       for (const field of FIELDS) {
         const value = toValue(field, draft[field.key]);
         if (value === undefined) continue;
-        if (value === at(state?.value, field.path)) continue;
+        const current = at(state?.value, field.path);
+        const effective =
+          field.kind === 'boolean' && typeof current !== 'boolean' ? field.defaultValue : current;
+        if (value === effective) continue;
         ops.push({ op: 'set', path: field.path, value });
       }
       return ops;
@@ -774,10 +814,30 @@ window.__ModuleLoader__.load({
         );
       }
 
+      function renderBooleanField(field, id) {
+        return h(
+          'div',
+          { key: field.key, style: styles.field, 'data-field': field.key },
+          h('span', { id: id + '-label', style: styles.label }, t(field.key)),
+          h(Switch, {
+            id,
+            checked: draft[field.key] === true,
+            onChange: function (next) {
+              setField(field.key, Boolean(next));
+            },
+            label: t(field.key),
+            disabled: !editable,
+          }),
+        );
+      }
+
       function renderField(field) {
         const id = 'systemone-' + field.key;
         if (field.kind === 'model') {
           return renderModelField(field, id, draft[field.key] ?? '');
+        }
+        if (field.kind === 'boolean') {
+          return renderBooleanField(field, id);
         }
         return renderNumberField(field, id);
       }
