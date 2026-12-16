@@ -45,6 +45,17 @@ at 26%, both because the redirect dragged an ordinary write into the scored path
 happened to `pnpm install 2>&1 | tail`. The old `dd ` pattern also matched inside `add `, so every
 `pnpm add` and `dsh plugin add` was inspected by accident; the pattern is `dd if=` now.
 
+### What counts as request and evidence
+
+The shell risk gate builds the request text from the latest human action in the session: the last
+`user/message`, or the approval of a plan (`exit_plan_mode`, with the plan markdown from its tool call)
+or the answer to `ask_user_question` (question and selected labels), whichever is most recent. A long
+plan is clipped around the command being judged instead of losing the command to the start of the text.
+
+The conclusion checker reads every tool output of the current and the previous turn by default:
+`conclusion.includeTools` defaults to `['*']` and `conclusion.excludeTools` starts as `['todo_write',
+'ask_user_question']`. A deployment that wants an allowlist sets `includeTools` to tool names instead.
+
 Four tools the model can call on demand, three of them over the same questions:
 
 | Tool | Arguments | Returns |
@@ -196,7 +207,7 @@ per verdict is visible in the log.
 npm test
 ```
 
-The suite runs every gate and every tool against a local fake endpoint: 24 cases plus the privacy guard,
+The suite runs every gate and every tool against a local fake endpoint: 46 cases plus the privacy guard,
 the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the
 consultation ceiling and the disabled-consultation path. No network, no provider credit.
 

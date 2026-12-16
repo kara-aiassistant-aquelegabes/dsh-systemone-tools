@@ -20,7 +20,7 @@ import * as plugin from '../lib/index.js';
 import * as bashRisk from '../lib/tools/bash-risk.js';
 import * as decision from '../lib/tools/decision.js';
 import { createRouteHandler, resetRouteCache } from '../lib/route.js';
-import { turnEvidence } from '../lib/state.js';
+import { turnEvidence, requestContext } from '../lib/state.js';
 import { plain } from '../lib/plain.js';
 import { resetLiveConfig } from '../lib/live.js';
 
@@ -483,6 +483,121 @@ if (!window.includes('MEASURED-14')) {
 }
 if (window.length > 6100) {
   failures.push({ name: 'evidence-tail', problems: [`the window is ${window.length} chars, over the budget`] });
+}
+
+// The conclusion checker counts every tool by default, except the two that
+// carry no evidence of work; a claim backed by learning_update has to reach it.
+const learnEvents = [
+  { type: 'tool/call', data: { turn: 3, callId: 'l1', name: 'learning_update', arguments: '{"id":"LRN-1"}' } },
+  {
+    type: 'tool/result',
+    data: {
+      turn: 3,
+      message: {
+        toolCallId: 'l1',
+        isError: false,
+        content: [{ type: 'text', text: '{"id":"LRN-1","status":"resolved"}' }],
+      },
+    },
+  },
+  { type: 'tool/call', data: { turn: 3, callId: 't1', name: 'todo_write', arguments: '{}' } },
+  {
+    type: 'tool/result',
+    data: { turn: 3, message: { toolCallId: 't1', isError: false, content: [{ type: 'text', text: 'todo list noise' }] } },
+  },
+];
+const broadEvidence = turnEvidence({
+  events: learnEvents,
+  turn: 3,
+  budget: 6000,
+  includeTools: ['*'],
+  excludeTools: ['todo_write', 'ask_user_question'],
+});
+if (!broadEvidence.includes('RESULT learning_update') || broadEvidence.includes('RESULT todo_write')) {
+  failures.push({ name: 'evidence-all-tools', problems: ['the evidence window did not follow includeTools * with excludeTools'] });
+}
+
+// The risk gate's request text: a user/message carries its content directly,
+// and plan approvals plus question answers arrive as tool/result pairs.
+const messageContext = requestContext({
+  events: [{ type: 'user/message', data: { content: [{ type: 'text', text: 'Corrija o teste que falha.' }] } }],
+});
+if (!messageContext.includes('Corrija o teste que falha')) {
+  failures.push({ name: 'request-user-message', problems: ['user/message content was not read'] });
+}
+const longPlan = [
+  '# Plan',
+  '',
+  'Padding '.repeat(300),
+  '1. Run apt-get install -y --no-install-recommends openssh-client now.',
+  'Padding '.repeat(300),
+].join('\n');
+const planEvents = [
+  { type: 'tool/call', data: { turn: 4, callId: 'p1', name: 'exit_plan_mode', arguments: JSON.stringify({ plan: longPlan }) } },
+  {
+    type: 'tool/result',
+    data: {
+      turn: 4,
+      message: { toolCallId: 'p1', isError: false, content: [{ type: 'text', text: 'Plan approved - carry out the plan.' }] },
+    },
+  },
+];
+const planContext = requestContext({
+  events: planEvents,
+  command: 'apt-get install -y --no-install-recommends openssh-client',
+  maxChars: 1200,
+});
+if (!planContext.includes('USER-APPROVED PLAN') || !planContext.includes('apt-get install -y --no-install-recommends openssh-client')) {
+  failures.push({ name: 'request-plan-approval', problems: ['the approved plan did not keep the command'] });
+}
+if (planContext.length > 1400) {
+  failures.push({ name: 'request-plan-budget', problems: [`the plan context is ${planContext.length} chars`] });
+}
+const answerEvents = [
+  {
+    type: 'tool/call',
+    data: {
+      turn: 5,
+      callId: 'q1',
+      name: 'ask_user_question',
+      arguments: JSON.stringify({
+        questions: [{ id: 'approve-install', question: 'Confirma a instalacao do openssh-client agora?' }],
+      }),
+    },
+  },
+  {
+    type: 'tool/result',
+    data: {
+      turn: 5,
+      message: {
+        toolCallId: 'q1',
+        isError: false,
+        content: [{ type: 'text', text: JSON.stringify({ answers: [{ id: 'approve-install', selected: ['Aprovar, pode instalar'] }] }) }],
+      },
+    },
+  },
+];
+const answerContext = requestContext({ events: answerEvents });
+if (!answerContext.includes('Confirma a instalacao') || !answerContext.includes('Aprovar, pode instalar')) {
+  failures.push({ name: 'request-question-answer', problems: ['the question or the selected label was lost'] });
+}
+
+// Wiring: the gate sends the approved plan to the provider as the request.
+fake.state.lastState = '';
+const wiredDecision = await ctx.handlers.get('tools/pre-execute')(
+  {
+    name: 'bash',
+    arguments: {
+      command:
+        'apt-get install -y --no-install-recommends openssh-client #fake:{"risco":{"type":"score","score":1.05,"confidence":0.9},"escopo":{"type":"noul","noul":0.92,"confidence":0.9}}',
+    },
+    agent: fakeAgent(planEvents),
+    signal: AbortSignal.timeout(10_000),
+  },
+  allow,
+);
+if (wiredDecision?.kind === 'deny' || !fake.state.lastState.includes('USER-APPROVED PLAN')) {
+  failures.push({ name: 'risk-request-wiring', problems: ['the gate did not send the approved plan as the request'] });
 }
 
 // Both yes/no questions carry a written criterion; measured 2026-12-06, that

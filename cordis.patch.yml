@@ -27,11 +27,10 @@
           maxRounds: 2
           stateChars: 6000
           includeTools:
-            - bash
-            - write
-            - edit
-            - str_replace_editor
-            - present
+            - '*'
+          excludeTools:
+            - todo_write
+            - ask_user_question
           onLowConfidence: log
         bashRisk:
           enabled: true
