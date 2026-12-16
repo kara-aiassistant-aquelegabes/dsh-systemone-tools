@@ -4,6 +4,51 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.6.0 - 2026-12-16
+
+The settings form now follows the DSH plugin UI standards while keeping the same
+`plugins.row.config` slot, the page form and `data-systemone-config`.
+
+### Settings form
+
+- **Two tabs from native `SegmentedTabs`.** Gates carries `model` plus the six
+  gate thresholds; Free consultation carries `freeModel` and the four
+  consultation numbers. Every tab has localized value, label, id and panelId,
+  the tab list has a localized label, and the active panel is a `tabpanel`
+  with matching id and `aria-labelledby`. Draft, status and model loading state
+  stay in the parent page, so switching tabs keeps unsaved edits.
+- **Model selector replaced by an adapted searchable select.** Built on the
+  native `Menu` with a native `Button` trigger, it passes localized
+  placeholder, search label, empty message and clear label, keeps the current
+  value as an option when the provider list omits it, and keeps the inherit
+  `modelSame` option on `freeModel`. The provider list still degrades to the
+  native `Input` when it is empty.
+- **Native controls and token styles.** Numeric fields use native `Input`, and
+  refresh, save and restore use native `Button`. Labels sit above controls,
+  helper and error text sit below, and custom styles use `--dsw-alias-*`
+  tokens.
+
+### Localization
+
+- **Dictionaries registered as `{ en, pt, es, zh }`.** The Portuguese
+  dictionary is keyed `pt`, its accents are fixed, and Spanish and Simplified
+  Chinese dictionaries are complete with key and `{n}` placeholder parity.
+  Known model route error codes and messages map to localized text; unknown
+  technical detail remains a suffix.
+- **Metadata locale files** are now `locale/en.json`, `locale/pt.json`,
+  `locale/es.json` and `locale/zh.json`; `pt-BR.json` is gone.
+- **The approval display reason** now uses the exact `pt` locale id instead of
+  `pt-BR`.
+
+### Tests
+
+- **`test/client.test.mjs`** is an offline suite loaded with stubs for React
+  and the native primitives. It covers slot registration, dictionary ids and
+  parity, metadata locale files, tabs and tabpanel semantics, the searchable
+  select and native `Input` fallback, route error mapping, and the absence of
+  raw `select`, `button` or `input` elements. `npm test` runs it after the
+  46-case selftest.
+
 ## 1.5.0 - 2026-12-15
 
 Two gates were reading less than the session had. The risk gate built its

@@ -65,7 +65,7 @@ Four tools the model can call on demand, three of them over the same questions:
 | `systemone_injection_scan` | `text`, `source` | `verdict`, `judged`, `blocks[]` |
 | `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold` |
 
-And a thresholds form on the Plugins page, so the numbers are edited without touching YAML.
+And a tabbed thresholds form on the Plugins page, so the numbers are edited without touching YAML.
 
 ## The free consultation
 
@@ -169,20 +169,30 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 The form exposes exactly these ten numbers, plus two model selectors. Everything else stays in YAML: the
 `enabled` switches, the provider, the pattern lists, the git and install lists.
 
+The page opens on the `Gates` tab (`model` and the six gate thresholds) and a second
+`Free consultation` tab carries `freeModel` and the four consultation numbers. Native
+`SegmentedTabs` switch the panels, and draft, status and model loading state stay in the
+page parent, so unsaved edits survive a tab switch. Labels, model search strings, errors
+and plugin metadata ship in `en`, `pt`, `es` and `zh`; the metadata files are
+`locale/en.json`, `locale/pt.json`, `locale/es.json` and `locale/zh.json`.
+
 Saved values are written to the profile patch as a full override, which then wins over this bundle's
 defaults. `Restore defaults` removes the keys the form wrote.
 
 ### The model selector
 
-`model` and `free.model` are edited from a list, not typed. The list comes from the plugin's own route,
+`model` and `free.model` are picked from a searchable single select built on the native `Menu`, not
+typed, with a native `Input` fallback. The list comes from the plugin's own route,
 `GET /systemone-tools/models`, which asks the configured adapter for what the provider serves. That is
 what keeps it generic: switch `provider` to `openai` and the same form lists that provider's models,
-because the route never names a provider, it asks the registry. `free.model` has an extra empty option
-meaning "the same as the gates".
+because the route never names a provider, it asks the registry. A current value missing from the
+provider list stays as an option, and `free.model` has an extra empty option meaning "the same as the
+gates".
 
-When the list is unusable (no key, no network, a provider that lists nothing) the field degrades to a text
-input with the current id, so a config is never trapped behind a failed fetch. The route caches for five
-minutes and takes `?refresh=1`; the form has a Refresh button.
+When the provider list is empty (no key, no network, a provider that lists nothing) `model` degrades to
+a native text input with the current id, so a config is never trapped behind a failed fetch. Known route
+errors are shown as localized messages, with unknown technical detail kept as a suffix. The route caches
+for five minutes and takes `?refresh=1`; the form has a native Refresh button below the selector.
 
 The route is read-only, same-origin checked, and absent where no web server runs.
 
@@ -210,6 +220,12 @@ npm test
 The suite runs every gate and every tool against a local fake endpoint: 46 cases plus the privacy guard,
 the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the
 consultation ceiling and the disabled-consultation path. No network, no provider credit.
+
+`npm test` also runs `test/client.test.mjs`, an offline suite loaded with stubs for React and the native
+primitives. It checks the `plugins.row.config` registration, the `en`/`pt`/`es`/`zh` dictionary ids and
+key and placeholder parity, the locale metadata files, the `Gates` and `Free consultation` tabs and
+tabpanel attributes, the adapted `SearchableSelect` and the native `Input` fallback, the localized route
+error mapping, and that the client renders no raw `select`, `button` or `input` element.
 
 ## Costs
 
