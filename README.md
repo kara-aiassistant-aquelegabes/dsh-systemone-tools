@@ -1,6 +1,6 @@
-# System One gates for DSH
+# System One Decision Tools for DSH
 
-Decision gates for the [DeepSeek Harness](https://github.com/deepseek-ai/dsh) agent loop, driven by a
+Decision tools for the [DeepSeek Harness](https://github.com/deepseek-ai/dsh) agent loop, driven by a
 decision model that answers with calibrated probabilities instead of prose.
 
 An agent that grades its own work grades it generously. This plugin moves three judgements out of the
