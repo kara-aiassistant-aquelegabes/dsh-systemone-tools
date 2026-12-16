@@ -4,6 +4,31 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.5.0 - 2026-12-15
+
+Two gates were reading less than the session had. The risk gate built its
+request from the wrong field of a user/message event and ignored the approvals
+the user gives in a plan or in `ask_user_question`; the conclusion checker
+counted only five tool names, so proof coming from `read`, `apply_patch` or the
+learning tools was invisible. The suite goes from 45 to 46 cases.
+
+### Shell risk gate request context
+
+- **`requestContext` replaces `lastUserText`.** It reads `user/message` content
+  directly (`data.content`, not `data.message.content`), an approved
+  `exit_plan_mode` (the plan markdown from the matching tool/call), and an
+  answered `ask_user_question` (question plus selected labels), whichever is the
+  most recent human action. A long plan is clipped around the command being
+  judged instead of losing it to the start of the text.
+- **Tests** cover the three shapes, the plan budget and the gate wiring.
+
+### Conclusion checker evidence
+
+- **Every tool counts by default.** `conclusion.includeTools` defaults to
+  `['*']` and `conclusion.excludeTools` defaults to
+  `['todo_write', 'ask_user_question']`. An explicit allowlist still works.
+  The bundle patch, the profile and the README carry the new defaults.
+
 ## 1.4.1 — 2026-12-08
 
 - **The git and `gh` carve-outs did not recognise a path or a wrapper.** Both
