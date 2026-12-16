@@ -1,6 +1,6 @@
 {
   "name": "@kara/dsh-systemone-tools",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Decision gates for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter, four model-callable tools including a free consultation of the decision model, and a thresholds form on the Plugins page. Works with any decision endpoint or OpenAI-compatible API.",
   "type": "module",
   "main": "lib/index.js",
@@ -37,7 +37,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/selftest.mjs"
+    "test": "node test/selftest.mjs && node --test test/client.test.mjs"
   },
   "keywords": [
     "dsh",
