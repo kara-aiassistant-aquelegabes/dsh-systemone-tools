@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Compuertas System One",
+    "description": "Compuertas de decisión sobre el modelo typesafe/jev: verificador de conclusión, compuerta de riesgo del shell y filtro de inyección en contenido externo que se ejecutan dentro del bucle, más cuatro herramientas que el modelo puede llamar bajo demanda, incluida una consulta libre que responde con probabilidades y pregunta al usuario cuando no está segura."
+  }
+}

@@ -10,12 +10,18 @@
  * Only `.volatile()` fields reach this form, which is why the editable numbers
  * are declared volatile in the Host Config and unwrapped by `lib/plain.js`.
  *
+ * The page uses native primitives from
+ * `@deepseek-ai/dsh-client-ui-primitives/client`: SegmentedTabs for the two
+ * categories, Menu behind the adapted searchable select, Input for the numeric
+ * fields and Button for every action.
+ *
  * @module @kara/dsh-systemone-tools/client
  */
 window.__ModuleLoader__.load({
   id: '@kara/dsh-systemone-tools',
   factory(require) {
     const React = require('react');
+    const { SegmentedTabs, Menu, Input, Button } = require('@deepseek-ai/dsh-client-ui-primitives/client');
     const h = React.createElement;
 
     /** Locale namespace owned by this client half. */
@@ -61,32 +67,44 @@ window.__ModuleLoader__.load({
       modelsLoading: 'Loading',
       modelsHint: '{n} models listed by the provider',
       modelsError: 'The provider list is unavailable, type an id',
+      tabsLabel: 'Settings categories',
+      tabGates: 'Gates',
+      tabFree: 'Free consultation',
+      modelSearchLabel: 'Search models',
+      modelSearchEmpty: 'No matching models',
+      modelSearchClear: 'Clear search',
+      modelsErrorNoKey: 'No API key: only the models the adapter knows are listed',
+      modelsErrorEmpty: 'The provider listed no models; keep the current id or type one',
+      modelsErrorBadRequest: 'Invalid request for the model list',
+      modelsErrorForbidden: 'This origin is not allowed to list models',
+      modelsErrorNotFound: 'Model route not found',
+      modelsErrorMethod: 'Method not allowed on the model route',
     };
 
-    const ptBR = {
-      summary: 'Porcentagens e limites dos tres portoes e da consulta livre',
+    const pt = {
+      summary: 'Porcentagens e limites dos três portões e da consulta livre',
       title: 'Limiares',
       intro:
-        'Cada valor e a probabilidade, de 0 a 100%, a partir da qual a ferramenta age. A nota de risco do shell vai de 0 a 3. Os campos da consulta sao dela: a certeza minima antes de perguntar a voce, o maximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudanca vale no proximo julgamento, sem reiniciar.',
+        'Cada valor é a probabilidade, de 0 a 100%, a partir da qual a ferramenta age. A nota de risco do shell vai de 0 a 3. Os campos da consulta são dela: a certeza mínima antes de perguntar a você, o máximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudança vale no próximo julgamento, sem reiniciar.',
       riskScore: 'Porteiro do shell: nota de risco que barra (0 a 3)',
-      askBelow: 'Certeza minima do veredito',
-      conclusionBlock: 'Checador de conclusao: "nao sustentada" que devolve o turno',
-      bashScope: 'Porteiro do shell: escopo minimo do comando',
-      injectionBlock: 'Filtro de injecao: instrucao explicita que remove o bloco',
-      injectionNote: 'Filtro de injecao: suspeita que anota o bloco',
-      freeConfirm: 'Consulta: certeza minima para agir (abaixo disso, perguntar ao usuario)',
-      freeOptions: 'Consulta: maximo de alternativas por pergunta',
-      freePerMinute: 'Consulta: maximo de chamadas por minuto',
-      freeStateChars: 'Consulta: maximo de caracteres do estado enviado',
+      askBelow: 'Certeza mínima do veredito',
+      conclusionBlock: 'Checador de conclusão: "não sustentada" que devolve o turno',
+      bashScope: 'Porteiro do shell: escopo mínimo do comando',
+      injectionBlock: 'Filtro de injeção: instrução explícita que remove o bloco',
+      injectionNote: 'Filtro de injeção: suspeita que anota o bloco',
+      freeConfirm: 'Consulta: certeza mínima para agir (abaixo disso, perguntar ao usuário)',
+      freeOptions: 'Consulta: máximo de alternativas por pergunta',
+      freePerMinute: 'Consulta: máximo de chamadas por minuto',
+      freeStateChars: 'Consulta: máximo de caracteres do estado enviado',
       save: 'Salvar',
       saving: 'Salvando...',
       saved: 'Salvo',
-      refused: 'O Host recusou a mudanca',
-      failed: 'Nao foi possivel salvar',
-      reset: 'Restaurar padroes',
-      dirty: 'Alteracoes nao salvas',
-      readOnly: 'Esta entrada nao pode ser editada por aqui.',
-      unavailable: 'A configuracao ainda nao esta disponivel.',
+      refused: 'O Host recusou a mudança',
+      failed: 'Não foi possível salvar',
+      reset: 'Restaurar padrões',
+      dirty: 'Alterações não salvas',
+      readOnly: 'Esta entrada não pode ser editada por aqui.',
+      unavailable: 'A configuração ainda não está disponível.',
       percent: '%',
       score: 'de 3',
       options: 'alternativas',
@@ -100,7 +118,130 @@ window.__ModuleLoader__.load({
       modelsLoading: 'Carregando',
       modelsHint: '{n} modelos listados pelo provedor',
       modelsError: 'A lista do provedor não está disponível, digite um id',
+      tabsLabel: 'Categorias de configuração',
+      tabGates: 'Portões',
+      tabFree: 'Consulta livre',
+      modelSearchLabel: 'Buscar modelos',
+      modelSearchEmpty: 'Nenhum modelo encontrado',
+      modelSearchClear: 'Limpar busca',
+      modelsErrorNoKey: 'Sem chave de API: só os modelos conhecidos do adaptador estão listados',
+      modelsErrorEmpty: 'O provedor não listou modelos; mantenha o id atual ou digite um',
+      modelsErrorBadRequest: 'Requisição inválida para a lista de modelos',
+      modelsErrorForbidden: 'Origem não autorizada a listar os modelos',
+      modelsErrorNotFound: 'Rota de modelos não encontrada',
+      modelsErrorMethod: 'Método não permitido na rota de modelos',
     };
+
+    const es = {
+      summary: 'Porcentajes y umbrales de las compuertas y de la consulta libre',
+      title: 'Umbrales',
+      intro:
+        'Cada valor es la probabilidad, de 0 a 100 %, a partir de la cual la herramienta actúa. La puntuación de riesgo del shell va de 0 a 3. Los campos de la consulta son propios: la certeza mínima antes de preguntarte, el máximo de alternativas por pregunta, cuántas llamadas por minuto y cuánto estado puede enviar. El cambio se aplica en el próximo juicio, sin reiniciar.',
+      riskScore: 'Compuerta del shell: puntuación de riesgo que bloquea (0 a 3)',
+      askBelow: 'Certeza mínima del veredicto',
+      conclusionBlock: 'Verificador de conclusión: "no sustentada" que devuelve el turno',
+      bashScope: 'Compuerta del shell: alcance mínimo del comando',
+      injectionBlock: 'Filtro de inyección: instrucción explícita que quita el bloqueo',
+      injectionNote: 'Filtro de inyección: sospecha que anota el bloqueo',
+      freeConfirm: 'Consulta: certeza mínima para actuar (por debajo, preguntar al usuario)',
+      freeOptions: 'Consulta: máximo de alternativas por pregunta',
+      freePerMinute: 'Consulta: máximo de llamadas por minuto',
+      freeStateChars: 'Consulta: máximo de caracteres del estado enviado',
+      save: 'Guardar',
+      saving: 'Guardando...',
+      saved: 'Guardado',
+      refused: 'El Host rechazó el cambio',
+      failed: 'No se pudo guardar',
+      reset: 'Restaurar valores predeterminados',
+      dirty: 'Cambios sin guardar',
+      readOnly: 'Esta entrada no se puede editar desde aquí.',
+      unavailable: 'La configuración aún no está disponible.',
+      percent: '%',
+      score: 'de 3',
+      options: 'opciones',
+      perMinute: 'por minuto',
+      chars: 'caracteres',
+      model: 'Modelo de decisión',
+      freeModel: 'Modelo de la consulta',
+      modelSame: 'el mismo de las compuertas',
+      modelPlaceholder: 'id del modelo',
+      modelsRefresh: 'Actualizar',
+      modelsLoading: 'Cargando',
+      modelsHint: '{n} modelos listados por el proveedor',
+      modelsError: 'La lista del proveedor no está disponible, escribe un id',
+      tabsLabel: 'Categorías de configuración',
+      tabGates: 'Compuertas',
+      tabFree: 'Consulta libre',
+      modelSearchLabel: 'Buscar modelos',
+      modelSearchEmpty: 'Ningún modelo coincide',
+      modelSearchClear: 'Limpiar búsqueda',
+      modelsErrorNoKey: 'Sin clave de API: solo se listan los modelos que conoce el adaptador',
+      modelsErrorEmpty: 'El proveedor no listó modelos; conserva el id actual o escribe uno',
+      modelsErrorBadRequest: 'Solicitud inválida para la lista de modelos',
+      modelsErrorForbidden: 'Este origen no puede listar los modelos',
+      modelsErrorNotFound: 'Ruta de modelos no encontrada',
+      modelsErrorMethod: 'Método no permitido en la ruta de modelos',
+    };
+
+    const zh = {
+      summary: '门禁与自由咨询的百分比和阈值',
+      title: '阈值',
+      intro:
+        '每个值都是工具采取行动的概率，范围为 0 到 100%。shell 门禁的风险评分范围是 0 到 3。咨询字段归它自己管：提问前的最低确定度、每个问题最多可带几个备选项、每分钟最多调用几次，以及最多可以发送多少字符的状态。修改会在下一次判断时生效，无需重启。',
+      riskScore: 'Shell 门禁：触发拦截的风险评分（0 到 3）',
+      askBelow: '裁决的最低确定度',
+      conclusionBlock: '结论检查器：判定“无依据”并退回本轮的概率',
+      bashScope: 'Shell 门禁：命令的最低范围',
+      injectionBlock: '注入过滤器：明确指令而移除拦截的概率',
+      injectionNote: '注入过滤器：可疑而标记拦截的概率',
+      freeConfirm: '咨询：行动前的最低确定度（低于此值则询问用户）',
+      freeOptions: '咨询：每个问题最多的备选项数量',
+      freePerMinute: '咨询：每分钟最多调用次数',
+      freeStateChars: '咨询：最多发送的状态字符数',
+      save: '保存',
+      saving: '保存中...',
+      saved: '已保存',
+      refused: 'Host 拒绝了此更改',
+      failed: '无法保存',
+      reset: '恢复默认值',
+      dirty: '有未保存的更改',
+      readOnly: '无法在此编辑此条目。',
+      unavailable: '配置尚不可用。',
+      percent: '%',
+      score: '共 3',
+      options: '个选项',
+      perMinute: '每分钟',
+      chars: '字符',
+      model: '决策模型',
+      freeModel: '咨询模型',
+      modelSame: '与门禁相同',
+      modelPlaceholder: '模型 id',
+      modelsRefresh: '刷新',
+      modelsLoading: '加载中',
+      modelsHint: '提供方列出了 {n} 个模型',
+      modelsError: '提供方列表不可用，请输入 id',
+      tabsLabel: '配置分类',
+      tabGates: '门禁',
+      tabFree: '自由咨询',
+      modelSearchLabel: '搜索模型',
+      modelSearchEmpty: '没有匹配的模型',
+      modelSearchClear: '清除搜索',
+      modelsErrorNoKey: '没有 API 密钥：仅列出适配器已知的模型',
+      modelsErrorEmpty: '提供方没有列出模型；请保留当前 id 或输入一个',
+      modelsErrorBadRequest: '模型列表请求无效',
+      modelsErrorForbidden: '此来源不允许列出模型',
+      modelsErrorNotFound: '未找到模型路由',
+      modelsErrorMethod: '模型路由不支持此方法',
+    };
+
+    /** Categories shown as native SegmentedTabs; each field belongs to one. */
+    const CATEGORY_GATES = 'gates';
+    const CATEGORY_FREE = 'free';
+
+    const TABS = [
+      { value: CATEGORY_GATES, labelKey: 'tabGates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
+      { value: CATEGORY_FREE, labelKey: 'tabFree', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
+    ];
 
     /**
      * The editable fields, in display order.
@@ -109,29 +250,52 @@ window.__ModuleLoader__.load({
      * 0-100 for a 0-1 value and divides on the way back, `score` shows the raw
      * 0-3 risk grade, `count` is a whole number of calls, options or
      * characters, and `model` is a provider id picked from a list. `unit` names
-     * the dictionary entry printed next to the input.
+     * the dictionary entry printed below the numeric input.
      *
      * The two model fields are strings, and the list behind them comes from the
      * plugin's own route so the selector works for any provider the adapter
      * registry knows: the form never learns a provider name.
      */
     const FIELDS = [
-      { key: 'model', path: ['model'], kind: 'model', unit: null },
-      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1 },
-      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'freeModel', path: ['free', 'model'], kind: 'model', unit: null, inherit: true },
-      { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01 },
-      { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1 },
-      { key: 'freePerMinute', path: ['free', 'maxPerMinute'], kind: 'count', unit: 'perMinute', min: 1, max: 200, step: 1 },
-      { key: 'freeStateChars', path: ['free', 'maxStateChars'], kind: 'count', unit: 'chars', min: 500, max: 40000, step: 100 },
+      { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_GATES },
+      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_GATES },
+      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'freeModel', path: ['free', 'model'], kind: 'model', unit: null, inherit: true, category: CATEGORY_FREE },
+      { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_FREE },
+      { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1, category: CATEGORY_FREE },
+      { key: 'freePerMinute', path: ['free', 'maxPerMinute'], kind: 'count', unit: 'perMinute', min: 1, max: 200, step: 1, category: CATEGORY_FREE },
+      { key: 'freeStateChars', path: ['free', 'maxStateChars'], kind: 'count', unit: 'chars', min: 500, max: 40000, step: 100, category: CATEGORY_FREE },
     ];
 
     /** Where the model list comes from; the prefix is the plugin's own route. */
     const MODELS_URL = '/systemone-tools/models';
+
+    /**
+     * Known route errors, mapped from both the error message the model route
+     * returns and the error codes used by the route's HTTP fence.
+     */
+    const MODEL_ERROR_BY_MESSAGE = {
+      'no API key: only the ids the adapter knows are listed': 'modelsErrorNoKey',
+      'the provider listed no models; keep the current id or type one': 'modelsErrorEmpty',
+      'invalid URL': 'modelsErrorBadRequest',
+      'unknown route': 'modelsErrorNotFound',
+      'untrusted origin': 'modelsErrorForbidden',
+      'use GET': 'modelsErrorMethod',
+    };
+
+    const MODEL_ERROR_BY_CODE = {
+      'bad-request': 'modelsErrorBadRequest',
+      'not-found': 'modelsErrorNotFound',
+      'forbidden': 'modelsErrorForbidden',
+      'method-not-allowed': 'modelsErrorMethod',
+      'no-api-key': 'modelsErrorNoKey',
+      'empty-models': 'modelsErrorEmpty',
+      'provider-no-models': 'modelsErrorEmpty',
+    };
 
     /** Read a nested value without trusting intermediate objects. */
     function at(value, path) {
@@ -186,58 +350,200 @@ window.__ModuleLoader__.load({
       return ops;
     }
 
+    /**
+     * Model options for one selector.
+     *
+     * The provider list comes first after the inherit option, unless the
+     * current value is missing from it: then the current value is preserved at
+     * the top so a config is never hidden by a stale list. `freeModel` carries
+     * the empty inherit option, labelled with `modelSame`.
+     */
+    function buildModelOptions(field, value, ids, t) {
+      const current = typeof value === 'string' ? value : '';
+      const options = [];
+      const seen = new Set();
+      if (field.inherit === true) {
+        options.push({ value: '', label: t('modelSame') });
+        seen.add('');
+      }
+      if (current.length > 0 && !seen.has(current)) {
+        options.push({ value: current, label: current });
+        seen.add(current);
+      }
+      for (const id of ids) {
+        if (!seen.has(id)) {
+          options.push({ value: id, label: id });
+          seen.add(id);
+        }
+      }
+      return options;
+    }
+
+    /**
+     * Localized text for a model-list error.
+     *
+     * Known route messages and codes get their own dictionary entry. Anything
+     * else keeps the localized generic message and appends the technical detail
+     * as a suffix, so a provider failure still stays diagnosable.
+     */
+    function modelErrorText(error, t) {
+      if (error === null || error === undefined) return '';
+      let code = null;
+      let message = '';
+      if (typeof error === 'string') {
+        message = error;
+      } else if (typeof error === 'object') {
+        code = typeof error.code === 'string' ? error.code : null;
+        message = typeof error.message === 'string' ? error.message : '';
+      } else {
+        message = String(error);
+      }
+      const knownByMessage = message !== '' ? MODEL_ERROR_BY_MESSAGE[message] : undefined;
+      const knownByCode = code !== null ? MODEL_ERROR_BY_CODE[code] : undefined;
+      const key = knownByMessage ?? knownByCode ?? null;
+      if (key !== null) {
+        if (code !== null && knownByCode === undefined && message !== '') {
+          return `${t(key)}: ${message}`;
+        }
+        return t(key);
+      }
+      const base = t('modelsError');
+      const detail = [code, message].filter(function (part) {
+        return typeof part === 'string' && part.length > 0;
+      }).join(': ');
+      return detail === '' ? base : `${base}: ${detail}`;
+    }
+
+    /**
+     * Searchable single-select field, adapted from the plugin standards asset.
+     *
+     * It stays a plain factory so the lazy-CJS client carries no separate
+     * import. The trigger is the native Button, the dropdown is the native
+     * Menu, and every visible string comes from the caller's locale dictionary.
+     */
+    function createSearchableSelect({ React: runtime, Menu: NativeMenu, Button: NativeButton }) {
+      const create = runtime.createElement;
+
+      function filterOptions(options, query) {
+        const needle = normalizeText(query);
+        if (needle === '') return options;
+        return options.filter(function (option) {
+          return normalizeText(option.label).includes(needle);
+        });
+      }
+
+      function normalizeText(value) {
+        return String(value ?? '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLocaleLowerCase();
+      }
+
+      function SearchableSelect({
+        label,
+        value,
+        options,
+        onChange,
+        placeholder,
+        searchLabel,
+        emptyMessage,
+        clearLabel,
+        disabled = false,
+        portal = false,
+      }) {
+        const [open, setOpen] = runtime.useState(false);
+        const [query, setQuery] = runtime.useState('');
+        const selected = options.find(function (option) {
+          return option.value === value;
+        });
+        const visible = filterOptions(options, query);
+        const items = visible.map(function (option) {
+          return {
+            id: String(option.value),
+            label: option.label,
+            disabled: option.disabled === true,
+          };
+        });
+
+        function close() {
+          setOpen(false);
+          setQuery('');
+        }
+
+        const anchor = create(
+          NativeButton,
+          {
+            variant: 'outline',
+            'aria-label': label,
+            'aria-haspopup': 'menu',
+            'aria-expanded': open,
+            disabled,
+            onClick: function () {
+              if (open) close();
+              else {
+                setQuery('');
+                setOpen(true);
+              }
+            },
+            style: triggerStyle,
+          },
+          selected === undefined ? placeholder : selected.label,
+        );
+
+        return create(
+          'div',
+          { style: fieldStyle, 'data-searchable-select': true },
+          create('span', { style: labelStyle }, label),
+          create(NativeMenu, {
+            open,
+            anchor,
+            items,
+            selectedId: selected === undefined ? undefined : String(selected.value),
+            onSelect: function (id) {
+              const next = options.find(function (option) {
+                return String(option.value) === id;
+              });
+              if (next !== undefined) onChange(next.value);
+              close();
+            },
+            onClose: close,
+            search: {
+              label: searchLabel,
+              value: query,
+              onChange: setQuery,
+              clearLabel,
+              emptyMessage,
+            },
+            maxVisibleRows: 10,
+            portal,
+            align: 'start',
+            side: 'bottom',
+          }),
+        );
+      }
+
+      return SearchableSelect;
+    }
+
+    const fieldStyle = { display: 'flex', flexDirection: 'column', gap: 4 };
+    const labelStyle = { fontSize: 12.5, color: 'var(--dsw-alias-label-secondary)' };
+    const triggerStyle = { width: '100%', justifyContent: 'flex-start', textAlign: 'left' };
+
+    const SearchableSelect = createSearchableSelect({ React, Menu, Button });
+
     const styles = {
-      panel: { display: 'grid', gap: '10px', marginTop: '14px', color: 'inherit' },
-      intro: { margin: '0', opacity: 0.75, fontSize: '13px', lineHeight: 1.5, maxWidth: '62ch' },
-      row: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '4px 14px', alignItems: 'center' },
-      label: { fontSize: '13px', lineHeight: 1.4 },
-      input: {
-        width: '6em',
-        padding: '4px 6px',
-        font: 'inherit',
-        fontSize: '13px',
-        textAlign: 'right',
-        color: 'inherit',
-        background: 'transparent',
-        border: '1px solid color-mix(in srgb, currentColor 30%, transparent)',
-        borderRadius: '6px',
-      },
-      unit: { fontSize: '12px', opacity: 0.6, marginLeft: '6px' },
-      actions: { display: 'flex', gap: '10px', alignItems: 'center', marginTop: '6px' },
-      button: {
-        padding: '5px 12px',
-        font: 'inherit',
-        fontSize: '13px',
-        color: 'inherit',
-        background: 'transparent',
-        border: '1px solid color-mix(in srgb, currentColor 45%, transparent)',
-        borderRadius: '7px',
-        cursor: 'pointer',
-      },
-      status: { fontSize: '12px', opacity: 0.7 },
-      note: { fontSize: '12px', opacity: 0.6, margin: '0' },
-      select: {
-        width: '16em',
-        padding: '4px 6px',
-        font: 'inherit',
-        fontSize: '13px',
-        color: 'inherit',
-        background: 'transparent',
-        border: '1px solid color-mix(in srgb, currentColor 30%, transparent)',
-        borderRadius: '6px',
-      },
-      modelRow: { display: 'inline-flex', alignItems: 'center', gap: '8px' },
-      linkButton: {
-        padding: '2px 8px',
-        font: 'inherit',
-        fontSize: '12px',
-        color: 'inherit',
-        background: 'transparent',
-        border: '1px solid color-mix(in srgb, currentColor 30%, transparent)',
-        borderRadius: '6px',
-        cursor: 'pointer',
-      },
-      hint: { fontSize: '12px', opacity: 0.6, margin: '0' },
+      panel: { display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '14px', color: 'var(--dsw-alias-label-primary)' },
+      intro: { margin: '0', color: 'var(--dsw-alias-label-secondary)', fontSize: '13px', lineHeight: 1.5, maxWidth: '62ch' },
+      tabpanel: { display: 'flex', flexDirection: 'column', gap: '12px' },
+      field: fieldStyle,
+      label: labelStyle,
+      numberInput: { width: '8em' },
+      helper: { fontSize: '12px', color: 'var(--dsw-alias-label-tertiary)', margin: '0' },
+      error: { fontSize: '12px', color: 'var(--dsw-alias-state-error-primary)', margin: '0' },
+      modelMeta: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      actions: { display: 'flex', gap: '10px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' },
+      status: { fontSize: '12px', color: 'var(--dsw-alias-label-tertiary)' },
+      note: { fontSize: '12px', color: 'var(--dsw-alias-label-tertiary)', margin: '0' },
     };
 
     /**
@@ -245,8 +551,8 @@ window.__ModuleLoader__.load({
      *
      * The host owns the key, so the browser asks the plugin's route for the ids
      * the configured provider serves. When that answer is unusable (no key, no
-     * network, a provider that lists nothing) the field degrades to a text
-     * input instead of hiding the option.
+     * network, a provider that lists nothing) the field degrades to a native
+     * text input instead of hiding the option.
      */
     function useModels() {
       const [models, setModels] = React.useState({ ids: [], error: null, loading: true, at: 0 });
@@ -257,12 +563,36 @@ window.__ModuleLoader__.load({
         });
         fetch(MODELS_URL + (refresh === true ? '?refresh=1' : ''), { headers: { accept: 'application/json' } })
           .then(function (response) {
-            return response.json();
+            return response.json().then(
+              function (payload) {
+                return { ok: response.ok, status: response.status, payload };
+              },
+              function () {
+                return { ok: response.ok, status: response.status, payload: null };
+              },
+            );
           })
-          .then(function (payload) {
+          .then(function (answer) {
+            const payload = answer.payload;
+            const rawError = payload !== null && typeof payload === 'object' ? payload.error : undefined;
+            let error = null;
+            if (typeof rawError === 'string') {
+              error = rawError;
+            } else if (rawError !== null && typeof rawError === 'object') {
+              error = {
+                code: typeof rawError.code === 'string' ? rawError.code : null,
+                message: typeof rawError.message === 'string' ? rawError.message : null,
+              };
+            } else if (answer.ok === false) {
+              error = `HTTP ${answer.status}`;
+            }
             setModels({
-              ids: Array.isArray(payload?.models) ? payload.models.filter(function (id) { return typeof id === 'string'; }) : [],
-              error: typeof payload?.error === 'string' ? payload.error : null,
+              ids: Array.isArray(payload?.models)
+                ? payload.models.filter(function (id) {
+                    return typeof id === 'string';
+                  })
+                : [],
+              error,
               loading: false,
               at: Date.now(),
             });
@@ -282,6 +612,13 @@ window.__ModuleLoader__.load({
       return { models, load };
     }
 
+    /** Text below the model selector: count while healthy, localized error otherwise. */
+    function modelHintText(models, t) {
+      if (models.error !== null) return modelErrorText(models.error, t);
+      if (models.ids.length === 0) return '';
+      return t('modelsHint').replace('{n}', String(models.ids.length));
+    }
+
     function RowConfigPage(props) {
       const { view, form, t } = props;
       const state = form?.state;
@@ -289,6 +626,7 @@ window.__ModuleLoader__.load({
         return readDraft(state);
       });
       const [status, setStatus] = React.useState('idle');
+      const [activeTab, setActiveTab] = React.useState(TABS[0].value);
       const { models, load: loadModels } = useModels();
 
       const revision = state?.revision;
@@ -303,60 +641,21 @@ window.__ModuleLoader__.load({
       if (view === 'summary') return h('span', null, t('summary'));
       if (form === undefined) return h('p', { style: styles.note }, t('unavailable'));
 
-      /** A `<select>` over the provider's ids, with a text input as fallback. */
-      function modelControl(field, id, value, editable, onChange) {
-        const current = typeof value === 'string' ? value : '';
-        const ids = models.ids.slice();
-        if (current.length > 0 && ids.indexOf(current) === -1) ids.unshift(current);
-        if (field.inherit === true) ids.unshift('');
-
-        if (ids.length === 0) {
-          return h('input', {
-            id,
-            style: { ...styles.input, width: '16em', textAlign: 'left' },
-            value: current,
-            disabled: !editable,
-            placeholder: t('modelPlaceholder'),
-            onChange,
-          });
-        }
-
-        return h(
-          'span',
-          { style: styles.modelRow },
-          h(
-            'select',
-            { id, style: styles.select, value: current, disabled: !editable, onChange },
-            ids.map(function (candidate) {
-              return h('option', { key: candidate === '' ? 'inherit' : candidate, value: candidate }, candidate === '' ? t('modelSame') : candidate);
-            }),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              style: styles.linkButton,
-              disabled: !editable || models.loading,
-              onClick: function () {
-                loadModels(true);
-              },
-            },
-            models.loading ? t('modelsLoading') : t('modelsRefresh'),
-          ),
-        );
-      }
-
       const editable = state?.writable === true && status !== 'saving';
       const pending = changes(draft, state);
 
-      function update(key) {
+      function setField(key, value) {
+        setDraft(function (current) {
+          const next = { ...current };
+          next[key] = value;
+          return next;
+        });
+        setStatus('idle');
+      }
+
+      function inputChange(key) {
         return function (event) {
-          setDraft(function (current) {
-            const next = { ...current };
-            next[key] = event.target.value;
-            return next;
-          });
-          setStatus('idle');
+          setField(key, event.target.value);
         };
       }
 
@@ -389,34 +688,114 @@ window.__ModuleLoader__.load({
         );
       }
 
-      const rows = FIELDS.map(function (field) {
-        const id = 'systemone-' + field.key;
-        const control =
-          field.kind === 'model'
-            ? modelControl(field, id, draft[field.key], editable, update(field.key)) 
-            : h(
-                'span',
-                null,
-                h('input', {
-                  id,
-                  type: 'number',
-                  inputMode: 'decimal',
-                  style: styles.input,
-                  value: draft[field.key] ?? '',
-                  min: field.kind === 'percent' ? 0 : field.min,
-                  max: field.kind === 'percent' ? 100 : field.max,
-                  step: field.kind === 'percent' ? 1 : field.step,
-                  disabled: !editable,
-                  onChange: update(field.key),
-                }),
-                field.unit === null ? null : h('span', { style: styles.unit }, t(field.unit)),
-              );
+      function renderModelField(field, id, current) {
+        const fallback = models.ids.length === 0 && field.inherit !== true;
+        const hint = modelHintText(models, t);
+        const hintStyle = models.error === null ? styles.helper : styles.error;
+        const options = fallback ? [] : buildModelOptions(field, current, models.ids, t);
+        const useFallback = fallback || options.length === 0;
+
+        const control = useFallback
+          ? h(Input, {
+              id,
+              value: current,
+              disabled: !editable,
+              placeholder: t('modelPlaceholder'),
+              onChange: inputChange(field.key),
+            })
+          : h(SearchableSelect, {
+              label: t(field.key),
+              value: current,
+              options,
+              onChange: function (next) {
+                setField(field.key, next);
+              },
+              placeholder: t('modelPlaceholder'),
+              searchLabel: t('modelSearchLabel'),
+              emptyMessage: t('modelSearchEmpty'),
+              clearLabel: t('modelSearchClear'),
+              disabled: !editable,
+            });
+
         return h(
           'div',
-          { key: field.key, style: styles.row },
-          h('label', { htmlFor: id, style: styles.label }, t(field.key)),
+          { key: field.key, style: styles.field, 'data-field': field.key },
+          useFallback ? h('label', { htmlFor: id, style: styles.label }, t(field.key)) : null,
           control,
+          h(
+            'div',
+            { style: styles.modelMeta },
+            hint === ''
+              ? null
+              : h(
+                  'span',
+                  {
+                    style: hintStyle,
+                    'data-model-hint': models.error === null ? 'info' : 'error',
+                    'aria-live': 'polite',
+                  },
+                  hint,
+                ),
+            h(
+              Button,
+              {
+                variant: 'outline',
+                size: 'sm',
+                disabled: !editable || models.loading,
+                onClick: function () {
+                  loadModels(true);
+                },
+              },
+              models.loading ? t('modelsLoading') : t('modelsRefresh'),
+            ),
+          ),
         );
+      }
+
+      function renderNumberField(field, id) {
+        const unit = field.unit === null ? '' : t(field.unit);
+        return h(
+          'div',
+          { key: field.key, style: styles.field, 'data-field': field.key },
+          h('label', { htmlFor: id, style: styles.label }, t(field.key)),
+          h(Input, {
+            id,
+            type: 'number',
+            inputMode: 'decimal',
+            style: styles.numberInput,
+            value: draft[field.key] ?? '',
+            min: field.kind === 'percent' ? 0 : field.min,
+            max: field.kind === 'percent' ? 100 : field.max,
+            step: field.kind === 'percent' ? 1 : field.step,
+            disabled: !editable,
+            onChange: inputChange(field.key),
+          }),
+          unit === '' ? null : h('span', { style: styles.helper }, unit),
+        );
+      }
+
+      function renderField(field) {
+        const id = 'systemone-' + field.key;
+        if (field.kind === 'model') {
+          return renderModelField(field, id, draft[field.key] ?? '');
+        }
+        return renderNumberField(field, id);
+      }
+
+      const tabItems = TABS.map(function (tab) {
+        return {
+          value: tab.value,
+          label: t(tab.labelKey),
+          id: tab.id,
+          panelId: tab.panelId,
+        };
+      });
+      const activeTabDef =
+        TABS.find(function (tab) {
+          return tab.value === activeTab;
+        }) ?? TABS[0];
+      const tabFields = FIELDS.filter(function (field) {
+        return field.category === activeTabDef.value;
       });
 
       const statusText =
@@ -432,43 +811,60 @@ window.__ModuleLoader__.load({
                   ? t('dirty')
                   : '';
 
-      const modelHint =
-        models.error === null
-          ? models.ids.length > 0
-            ? t('modelsHint').replace('{n}', String(models.ids.length))
-            : ''
-          : `${t('modelsError')}: ${models.error}`;
-
       return h(
         'div',
         { style: styles.panel, 'data-systemone-config': true },
         h('p', { style: styles.intro }, t('intro')),
-        modelHint === '' ? null : h('p', { style: styles.hint }, modelHint),
-        rows,
+        h(SegmentedTabs, {
+          items: tabItems,
+          value: activeTab,
+          onChange: setActiveTab,
+          label: t('tabsLabel'),
+        }),
+        h(
+          'div',
+          {
+            role: 'tabpanel',
+            id: activeTabDef.panelId,
+            'aria-labelledby': activeTabDef.id,
+            style: styles.tabpanel,
+          },
+          tabFields.map(renderField),
+        ),
         state?.writable === true
           ? null
           : h('p', { style: styles.note }, t('readOnly')),
         h(
           'div',
           { style: styles.actions },
-          h('button', { type: 'button', style: buttonStyle(editable && pending.length > 0), disabled: !editable || pending.length === 0, onClick: save }, t('save')),
-          h('button', { type: 'button', style: buttonStyle(editable), disabled: !editable, onClick: reset }, t('reset')),
+          h(
+            Button,
+            {
+              variant: 'primary',
+              disabled: !editable || pending.length === 0,
+              onClick: save,
+            },
+            t('save'),
+          ),
+          h(
+            Button,
+            {
+              variant: 'outline',
+              disabled: !editable,
+              onClick: reset,
+            },
+            t('reset'),
+          ),
           h('span', { style: styles.status, role: 'status' }, statusText),
         ),
       );
     }
 
-    /** Button style that shows the disabled state, which the browser does not theme here. */
-    function buttonStyle(enabled) {
-      return enabled ? styles.button : { ...styles.button, opacity: 0.4, cursor: 'default' };
-    }
-
     /** Mount the page while the Plugins slot exists. */
     function apply(ctx) {
-      const t = ctx.locale.bind(NS);
       ctx.effect(
         function () {
-          return ctx.locale.register(NS, { en, 'pt-BR': ptBR });
+          return ctx.locale.register(NS, { en, pt, es, zh });
         },
         'systemone-tools: dictionaries',
       );
@@ -484,6 +880,17 @@ window.__ModuleLoader__.load({
       });
     }
 
-    return { inject: ['slots', 'locale'], apply };
+    return {
+      inject: ['slots', 'locale'],
+      apply,
+      helpers: {
+        TABS,
+        FIELDS,
+        buildModelOptions,
+        modelErrorText,
+        MODEL_ERROR_BY_MESSAGE,
+        MODEL_ERROR_BY_CODE,
+      },
+    };
   },
 });
