@@ -76,18 +76,18 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `startFake` | 28-61 | none | A fake decision endpoint answering the probability set a case declared. |
-| `createFakeContext` | 68-115 | none | Create a fresh plugin context double. |
-| `applyPlugin` | 123-125 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
-| `fakeAgent` | 134-144 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
-| `allow` | 147-147 | none | Continuation callback that lets the action through. |
-| `preHook` | 157-168 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
-| `postHook` | 178-189 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
-| `turnHook` | 199-204 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
-| `preStepHook` | 216-238 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
-| `preStepHook.next` | 226-226 | none | Continue the pre-step chain with the claimed messages. |
-| `conclusionEvents` | 246-258 | `turn: number` | Build one tool call, its result and a closing assistant message. |
-| `runCase` | 266-311 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
-| `check` | 320-329 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
+| `createFakeContext` | 68-113 | none | Create a fresh plugin context double. |
+| `applyPlugin` | 121-123 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
+| `fakeAgent` | 132-142 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
+| `allow` | 145-145 | none | Continuation callback that lets the action through. |
+| `preHook` | 155-166 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
+| `postHook` | 176-187 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
+| `turnHook` | 197-202 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
+| `preStepHook` | 214-236 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
+| `preStepHook.next` | 224-224 | none | Continue the pre-step chain with the claimed messages. |
+| `conclusionEvents` | 244-256 | `turn: number` | Build one tool call, its result and a closing assistant message. |
+| `runCase` | 264-309 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
+| `check` | 318-327 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
 
 ### `route-tools.ts`
 

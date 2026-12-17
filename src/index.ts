@@ -61,7 +61,7 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
   let toolsService: ToolRegistryService | undefined;
   /** Reconcile registered tools with the visibility switches; replaced on mount. */
   let syncTools: () => void = () => {};
-  const logger = ctx.logger?.('systemone-tools');
+  const logger = ctx.logger;
 
   // One record per mount: proves which process loaded the gates and with which
   // flags, and is the only observable signal of a live patch reload.

@@ -107,9 +107,7 @@ export function createFakeContext(): FakeContext {
       };
     },
     get: () => undefined,
-    logger() {
-      return { warn() {} };
-    },
+    logger: { warn() {} },
   };
   return ctx;
 }
