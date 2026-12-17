@@ -28,6 +28,7 @@
     "lib/tools/conclusion.js",
     "lib/tools/decision.js",
     "lib/tools/injection.js",
+    "lib/tools/tool-fit.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
