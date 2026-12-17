@@ -63,5 +63,20 @@
           maxOptions: 6
           maxPerMinute: 20
           onLowConfidence: confirm
+        toolFit:
+          enabled: true
+          runInSubagents: true
+          fitAbove: 0.65
+          maxTools: 3
+          maxCatalogChars: 8000
+          excludeTools:
+            - todo_write
+            - ask_user_question
+          maxPerMinute: 20
         tools:
           enabled: true
+          commandRisk: true
+          conclusionCheck: true
+          injectionScan: true
+          decide: true
+          toolFit: true
