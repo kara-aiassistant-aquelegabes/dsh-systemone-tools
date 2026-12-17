@@ -1,35 +1,23 @@
 {
   "name": "@kara/dsh-systemone-tools",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Decision tools for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter, a tool fit gate, five model-callable tools including a free consultation and tool fit, and a tabbed settings form on the Plugins page. Works with any decision endpoint or OpenAI-compatible API.",
   "type": "module",
-  "main": "lib/index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
-    ".": "./lib/index.js",
-    "./client": "./client.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": "./dist/client.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
-    "lib/index.js",
-    "lib/ask.js",
-    "lib/exposed.js",
-    "lib/guard.js",
-    "lib/live.js",
-    "lib/log.js",
-    "lib/plain.js",
-    "lib/policy.js",
-    "lib/route.js",
-    "lib/state.js",
-    "lib/adapters/systemone.js",
-    "lib/adapters/openai.js",
-    "lib/tools/bash-risk.js",
-    "lib/tools/conclusion.js",
-    "lib/tools/decision.js",
-    "lib/tools/injection.js",
-    "lib/tools/tool-fit.js",
-    "client.js",
+    "dist",
+    "config.json",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -38,7 +26,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/selftest.mjs && node --test test/client.test.mjs"
+    "build": "tsc -p tsconfig.build.json && node scripts/build-client.mjs",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "pretest": "npm run build",
+    "test": "npm run typecheck && node test/selftest.ts && node --test test/client.test.ts"
   },
   "keywords": [
     "dsh",
@@ -64,7 +55,7 @@
     "url": "https://github.com/kara-aiassistant-aquelegabes/dsh-systemone-tools/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "dsh": {
     "bundle": {
@@ -78,5 +69,13 @@
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "*",
     "@deepseek-ai/schemastery": "*"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "3.20.0",
+    "@types/node": "24.9.2",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
   }
 }
