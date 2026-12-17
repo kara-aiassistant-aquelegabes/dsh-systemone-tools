@@ -69,6 +69,11 @@ The conclusion checker reads every tool output of the current and the previous t
 `conclusion.includeTools` defaults to `['*']` and `conclusion.excludeTools` starts as `['todo_write',
 'ask_user_question']`. A deployment that wants an allowlist sets `includeTools` to tool names instead.
 
+The conclusion checker skips a turn whose latest `exit_plan_mode` result is a dismissed review
+("Request changes"): that turn ends waiting for the user's own reply, so the checker neither calls the
+provider nor steers another step. An approved plan, a failed `exit_plan_mode` result and a dismissal
+from an earlier turn keep the normal check.
+
 Four tools the model can call on demand, three of them over the same questions:
 
 | Tool | Arguments | Returns |
@@ -243,10 +248,11 @@ per verdict is visible in the log.
 npm test
 ```
 
-The suite runs every gate and every tool against a local fake endpoint: 46 cases plus the privacy guard,
+The suite runs every gate and every tool against a local fake endpoint: 48 cases plus the privacy guard,
 the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the disabled
 gates, the per-gate subagent switches, the partial settings carrying switches, the consultation ceiling and
-the disabled-consultation path. No network, no provider credit.
+the disabled-consultation path. The plan-review skip predicate and its no-provider path are covered too. No
+network, no provider credit.
 
 `npm test` also runs `test/client.test.mjs`, an offline suite loaded with stubs for React and the native
 primitives. It checks the `plugins.row.config` registration, the `en`/`pt`/`es`/`zh` dictionary ids and

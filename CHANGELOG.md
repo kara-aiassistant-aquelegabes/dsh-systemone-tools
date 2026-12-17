@@ -4,6 +4,20 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.7.1 - 2026-12-16
+
+### Conclusion checker
+
+- **A dismissed plan review no longer triggers the conclusion checker.** Closing the
+  `exit_plan_mode` review with "Request changes" ends the turn so the user can type
+  their feedback. The hook now detects that the latest `exit_plan_mode` result in the
+  current turn is a dismissed review and returns before calling the provider or
+  steering. An approved plan, a failed `exit_plan_mode` call and a dismissal from an
+  earlier turn keep normal checking; the on-demand `systemone_conclusion_check` tool
+  is unchanged.
+- **Selftest** gains the dismissed-review and approved-plan cases plus direct
+  predicate coverage; the suite is 48 cases.
+
 ## 1.7.0 - 2026-12-16
 
 ### Name
