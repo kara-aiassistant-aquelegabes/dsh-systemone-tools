@@ -4,6 +4,59 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.8.0 - 2026-12-16
+
+### Tool fit gate and tool
+
+- **New `toolFit` gate on `agent/pre-step`.** On the first step carrying a human
+  user message, it reads `ctx.tools.getAll(agent)` and asks the decision model
+  one probability-of-fit question per tool. Every tool at or above
+  `toolFit.fitAbove` (default `0.65`) is selected, up to `toolFit.maxTools`
+  (default `3`), so a request can match several tools. The gate appends one
+  advisory `[systemone tool fit]` notice to the accepted step; it never executes
+  or restricts tools, and provider failures, private markers or non-human
+  messages leave the step unchanged.
+- **New `systemone_tool_fit` tool.** It runs the same scoring against the
+  calling agent's context and returns `resolved`, `tools[]`, `offered`,
+  `evaluated`, `threshold` and `model`. Empty requests are `invalid`; gate off,
+  no provider answer and the per-minute ceiling return `unavailable`.
+- **Catalog from the live registry.** DSH, MCP, plugin and custom plugin tools
+  are already there, so no folder scan is used. `systemone_decide` (free
+  consultation) remains recommendable; `systemone_tool_fit`, `run_code` and
+  `toolFit.excludeTools` (default `todo_write`, `ask_user_question`) are left
+  out. Large catalogs are split into parallel batches bounded by 24 tools and
+  `toolFit.maxCatalogChars`.
+- **Config** gains `toolFit.enabled`, `toolFit.runInSubagents`,
+  `toolFit.fitAbove`, `toolFit.maxTools`, `toolFit.maxCatalogChars`,
+  `toolFit.excludeTools` and `toolFit.maxPerMinute`; the mount record reports
+  the tool fit switches.
+
+### Settings page and tools visibility
+
+- **Three tabs following `dsh-plugin-standards`.** `Tools` holds every switch
+  in the page (the four gate switches, four subagent switches, the tools master
+  and the five per-tool visibility switches) in labeled `Automatic gates` and
+  `Model-callable tools` subsections, with localized descriptions for each
+  tool. `Thresholds` holds the model and the eight numbers (six gate
+  thresholds plus `toolFit.fitAbove` and `toolFit.maxTools`). `Free
+  consultation` keeps its model and four numbers.
+- **Per-tool visibility switches.** `tools.enabled` and `tools.commandRisk`,
+  `tools.conclusionCheck`, `tools.injectionScan`, `tools.decide` and
+  `tools.toolFit` are volatile; `loader/volatile-update` synchronizes tool
+  registration live without duplicating definitions. Switching a tool off
+  applies to the next model step.
+- **Metadata and docs** updated where outdated: README, package description,
+  four locale descriptions and the internal dossier; the new tool is included
+  in `package.json` `files`.
+
+### Tests
+
+- **Selftest** gains tool fit catalog, batching, thresholding and merge checks,
+  the gate and tool paths, rate limit, per-tool registration switches and live
+  volatile resync. **Client suite** covers the three tabs, fourteen native
+  switches, tool descriptions, master-switch dependency and parity across
+  `en`, `pt`, `es` and `zh`.
+
 ## 1.7.1 - 2026-12-16
 
 ### Conclusion checker
