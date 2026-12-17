@@ -1,0 +1,28 @@
+{
+  "toolFit": {
+    "toolsPerCall": 24,
+    "maxDescriptionChars": 160,
+    "maxRequestChars": 2000
+  },
+  "circuitBreaker": {
+    "failures": 3,
+    "parkMs": 120000
+  },
+  "verdictCache": {
+    "maxEntries": 400
+  },
+  "liveConfig": {
+    "ttlMs": 500
+  },
+  "modelsRoute": {
+    "ttlMs": 300000,
+    "providerTimeoutMs": 8000
+  },
+  "rateLimit": {
+    "windowMs": 60000,
+    "maxSessions": 200,
+    "defaultPerMinute": 20
+  },
+  "eventTail": 400,
+  "sessionMapMaxEntries": 200
+}

@@ -4,6 +4,54 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.9.0 - 2026-12-17
+
+### Audit and TypeScript port
+
+- **Standards audit.** The plugin now follows `dsh-plugin-standards` and
+  `coding-standards`: every hand-written source file stays within 400 lines,
+  functions have leading summary comments, errors keep their cause, and the
+  per-folder `AGENTS.md` function indexes are generated with the bundled
+  indexer (verified with `--check --recursive`).
+- **Host in TypeScript.** Host modules moved from `lib/` to `src/` and are
+  compiled with `tsc` to `dist/` (ESM plus declarations). `apply`, `judge`,
+  session helpers and the four gates live in separate modules; the tool
+  definitions, rate limiter, route and adapters are split by responsibility.
+  `Config` stays exported from the package entry, now sourced from
+  `src/config.ts`.
+- **Client in TypeScript.** The settings page moved to `src/client/` and is
+  bundled by `esbuild` into one generated `dist/client.js` carrying the same
+  lazy-CJS `window.__ModuleLoader__.load` registration. The searchable
+  select, field controls, dictionaries and schema helpers live in separate
+  files. `Switch` no longer receives an unsupported `id` prop and links its
+  description through `describedBy`.
+- **Configuration split.** User-managed settings, defaults and bounds live in
+  `src/config.ts` (the Host `Config` schema). Immutable internal constants
+  (circuit breaker, verdict cache, cache TTLs, model-list timeout, rate-limit
+  window, tool-fit batch limits, event tail) live in `config.json`, validated
+  once by `src/config-loader.ts`. `cordis.patch.yml` now only inserts the row
+  with an empty config; effective defaults are unchanged.
+- **Error handling.** Route errors are structured `{ code, message }` objects
+  for no-key, empty-list and provider failures (`no-api-key`, `empty-models`,
+  `provider-error`), translated by code in the client. A rejected form save
+  keeps its technical detail in the status line, a malformed model response
+  shows an error hint, and `systemone_tool_fit` reports a failing tool
+  registry as `unavailable` with the cause. The unused deprecated `lib/jev.js`
+  shim was removed.
+- **Tests.** Both suites moved to TypeScript under `test/` and were split
+  under the 400-line ceiling. The Host suite keeps the 48 JSONL cases and adds
+  route error-code and registry-failure checks. The client suite adds schema
+  bounds parity, save-failure detail and malformed-response coverage. A source
+  check enforces the line ceiling and rejects `any`.
+- **Build and distribution.** `package.json` now points `main` at
+  `dist/index.js` and `exports["./client"]` at `dist/client.js`, pins the dev
+  toolchain (`typescript`, `esbuild`, `@types/node`, `@types/react` and dev
+  copies of the DSH peers), requires Node 24 and ships `dist/`, `config.json`
+  and the package resources. `dist/` is committed so tag installs need no
+  build permission. CI runs on Node 24 with `npm ci`, `npm test` and
+  `git diff --exit-code -- dist`. The internal doctor now imports `dist/` and
+  runs `test/selftest.ts`.
+
 ## 1.8.0 - 2026-12-16
 
 ### Tool fit gate and tool

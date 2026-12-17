@@ -1,0 +1,36 @@
+export interface ToolFitLimits {
+    readonly toolsPerCall: number;
+    readonly maxDescriptionChars: number;
+    readonly maxRequestChars: number;
+}
+export interface CircuitBreakerLimits {
+    readonly failures: number;
+    readonly parkMs: number;
+}
+export interface VerdictCacheLimits {
+    readonly maxEntries: number;
+}
+export interface LiveConfigLimits {
+    readonly ttlMs: number;
+}
+export interface ModelsRouteLimits {
+    readonly ttlMs: number;
+    readonly providerTimeoutMs: number;
+}
+export interface RateLimitLimits {
+    readonly windowMs: number;
+    readonly maxSessions: number;
+    readonly defaultPerMinute: number;
+}
+export interface Tunables {
+    readonly toolFit: ToolFitLimits;
+    readonly circuitBreaker: CircuitBreakerLimits;
+    readonly verdictCache: VerdictCacheLimits;
+    readonly liveConfig: LiveConfigLimits;
+    readonly modelsRoute: ModelsRouteLimits;
+    readonly rateLimit: RateLimitLimits;
+    readonly eventTail: number;
+    readonly sessionMapMaxEntries: number;
+}
+/** Immutable runtime constants validated once at module load. */
+export declare const tunables: Tunables;

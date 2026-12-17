@@ -151,7 +151,7 @@ hook.
 
 ## Requirements
 
-- DSH 0.2.1 or newer, with a profile you can install bundles into.
+- DSH 0.3.0 or newer, with Node 24 or newer and a profile you can install bundles into.
 - `pnpm` on the `PATH` of the DSH process. The bundle installer uses it. Without it the Harness answers
   `dsh: pnpm was not found; install pnpm and make it available on PATH`.
 
@@ -173,8 +173,10 @@ plugin_manager list_plugins
 
 ## Configure the provider
 
-Everything lives in the bundle's `cordis.patch.yml`, and a deployment overrides any key by id in its own
-profile patch. The two keys that matter most:
+Field defaults, bounds and descriptions live in the Host Config schema exported by
+`src/config.ts`; the bundle's `cordis.patch.yml` only inserts the row with an empty config, and a
+deployment overrides any key by id in its own profile patch. Immutable internal constants live in
+`config.json`. The two keys that matter most:
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -292,20 +294,34 @@ per verdict is visible in the log.
 npm test
 ```
 
-The suite runs every gate and every tool against a local fake endpoint: 48 cases plus the privacy guard,
+`npm test` builds the Host (`tsc`) and the browser bundle (`esbuild`), typechecks the client and the
+tests, and runs both suites on Node 24. The Host suite runs every gate and every tool against a local
+fake endpoint: 48 cases plus the privacy guard,
 the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the disabled
 gates, the per-gate subagent switches, the partial settings carrying switches, the consultation ceiling and
 the disabled-consultation path. The plan-review skip predicate, the tool fit catalog, batching,
 thresholding and multi-tool merge, the tool fit gate, `systemone_tool_fit`, the rate limit and the
-per-tool registration switches are covered too. No network, no provider credit.
+per-tool registration switches are covered too, along with the structured route error codes and the
+registry-failure path. No network, no provider credit.
 
-`npm test` also runs `test/client.test.mjs`, an offline suite loaded with stubs for React and the native
-primitives. It checks the `plugins.row.config` registration, the `en`/`pt`/`es`/`zh` dictionary ids and
+`npm test` also runs `test/client.test.ts`, an offline suite against the built `dist/client.js` with
+stubs for React and the native primitives. It checks the `plugins.row.config` registration, the
+`en`/`pt`/`es`/`zh` dictionary ids and
 key and placeholder parity, the locale metadata files, the `Tools`, `Thresholds` and
 `Free consultation` tabs and tabpanel attributes, the fourteen native `Switch` controls, their save and
 restore operations, the tool descriptions, the master-switch dependency, the adapted `SearchableSelect`
-and the native `Input` fallback, the localized route error mapping, and that the client renders no raw
-`select`, `button` or `input` element.
+and the native `Input` fallback, the localized route error mapping, parity between the client field
+bounds and the Host schema, the failure detail on a rejected save, malformed model responses, and that
+the client renders no raw `select`, `button` or `input` element.
+
+## Development
+
+The source is TypeScript: Host modules in `src/`, browser client in `src/client/`, tests in `test/`.
+`npm install` installs the pinned devDependencies, `npm run build` compiles the Host to `dist/` and
+bundles `dist/client.js`, and `npm run typecheck` checks the client and tests. `dist/` is committed
+because profile pins consume `github:...#v<version>` and a GitHub tag install does not run build scripts
+without `allowBuilds`; run `npm run build` after editing `src/` and commit the updated `dist/`. Folder
+index files `AGENTS.md` are generated with the coding-standards index script.
 
 ## Costs
 
