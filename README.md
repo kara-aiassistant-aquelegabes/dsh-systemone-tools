@@ -79,21 +79,23 @@ from an earlier turn keep the normal check.
 
 ### Tool fit gate and `systemone_tool_fit`
 
-The tool fit gate reads the user request from the first step of a turn, lists the tools the agent can
-call from `ctx.tools.getAll(agent)`, and asks the decision model one probability-of-fit question per
-tool. The catalog comes from the live registry: DSH tools, MCP tools, plugin tools and any custom tool
-registered by a plugin are already there, so no folder scan is needed or used. `systemone_decide` (the
-free consultation) stays in the catalog; `systemone_tool_fit` itself, `run_code` and the configured
-`toolFit.excludeTools` (default `['todo_write', 'ask_user_question']`) are left out.
+The tool fit gate reads the claimed human messages of a step (`source.kind: 'user'`), lists the tools
+the agent can call from `ctx.tools.getAll(agent)`, and asks the decision model one probability-of-fit
+question per tool. The catalog comes from the live registry: DSH tools, MCP tools, plugin tools and any
+custom tool registered by a plugin are already there, so no folder scan is needed or used.
+`systemone_decide` (the free consultation) stays in the catalog; `systemone_tool_fit` itself, `run_code`
+and the configured `toolFit.excludeTools` (default `['todo_write', 'ask_user_question']`) are left out.
 
 Every tool whose probability reaches `toolFit.fitAbove` (default `0.65`) is selected, up to
 `toolFit.maxTools` (default `3`), so a request that needs several tools can match several. Only messages
-with `source.kind: 'user'` trigger the gate; plugin notices, skill catalogs and tool continuations do
-not. Above the threshold the gate appends one short `[systemone tool fit]` notice to the accepted step,
-listing the tool names and percentages. The notice is advisory: the model still makes the call, and the
-gate neither executes the tool nor changes which tools are visible. A request below the threshold adds
-nothing; provider failure, a private marker or a reject from another pre-step listener leaves the step
-unchanged.
+with `source.kind: 'user'` and real text trigger the gate; plugin notices, skill catalogs, image-only
+messages and tool continuations do not. Known synthetic DSH notices that reuse `source.kind: 'user'`
+(the timeline `Continue task tree` / `User removed task tree` notices and the goal reference attachment
+notice) are ignored too. Above the threshold the gate appends one short `[systemone tool fit]` notice
+to the accepted step, listing the tool names and percentages. The notice is advisory: the model still
+makes the call, and the gate neither executes the tool nor changes which tools are visible. A request
+below the threshold adds nothing; provider failure, a private marker or a reject from another pre-step
+listener leaves the step unchanged.
 
 The catalog is sent in parallel batches bounded by 24 tools and `toolFit.maxCatalogChars` (default
 `8000` characters per call), so a large MCP catalog still fits the budget. The audit log records the
@@ -335,8 +337,10 @@ thousand verdicts cost well under two cents.
 - Per-tool visibility switches synchronize through `loader/volatile-update` and apply to the next model
   step. A tool already declared in a step in progress can fail as `UNKNOWN_TOOL` after its switch is
   turned off.
-- The tool fit gate acts only on messages with `source.kind: 'user'`. A notice or task injected by another
-  plugin does not trigger it.
+- The tool fit gate acts only on real text in messages with `source.kind: 'user'`, and it ignores the
+  known synthetic DSH timeline and goal-reference notices. A third-party plugin that injects
+  conversational text under `source.kind: 'user'` with a new wording can still trigger it; that
+  residual limitation is the price of DSH not tagging those notices with their own source kind.
 - The hooks and `agent.steer` are DSH internals, not a stable public API. Run `npm test` after upgrading.
 
 ## License

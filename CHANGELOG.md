@@ -37,8 +37,9 @@ come from the matching section of this file. The profile pins
   in the page (the four gate switches, four subagent switches, the tools master
   and the five per-tool visibility switches) in labeled `Automatic gates` and
   `Model-callable tools` subsections, with localized descriptions for each
-  tool. `Thresholds` holds the model, the eight gate numbers and the two tool
-  fit numbers. `Free consultation` keeps its model and four numbers.
+  tool. `Thresholds` holds the model and the eight numbers (six gate
+  thresholds plus `toolFit.fitAbove` and `toolFit.maxTools`). `Free
+  consultation` keeps its model and four numbers.
 - **Per-tool visibility switches.** `tools.enabled` and `tools.commandRisk`,
   `tools.conclusionCheck`, `tools.injectionScan`, `tools.decide` and
   `tools.toolFit` are volatile; `loader/volatile-update` synchronizes tool

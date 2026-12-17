@@ -1221,6 +1221,47 @@ if (privateDecision?.messages?.length !== 1 || fake.state.calls !== privateBefor
   fitNoticeProblems.push('a private marker still reached the provider or appended a notice');
 }
 
+const timelineBefore = fake.state.calls;
+const timelineNotice = {
+  id: 'timeline-notice',
+  role: 'user',
+  source: { kind: 'user' },
+  content: [
+    {
+      type: 'text',
+      text: 'Continue task tree "build" (tree_1) from its saved progress. Tasks active at the checkpoint: none.',
+    },
+  ],
+};
+const timelineDecision = await preStepHook(ctx, fakeAgent([]), [timelineNotice]);
+if (timelineDecision?.messages?.length !== 1 || fake.state.calls !== timelineBefore) {
+  fitNoticeProblems.push('a synthetic DSH timeline notice triggered the tool fit gate');
+}
+
+const goalBefore = fake.state.calls;
+const goalNotice = {
+  id: 'goal-reference',
+  role: 'user',
+  source: { kind: 'user' },
+  content: [{ type: 'text', text: 'Reference attachments for the goal objective.' }],
+};
+const goalDecision = await preStepHook(ctx, fakeAgent([]), [goalNotice]);
+if (goalDecision?.messages?.length !== 1 || fake.state.calls !== goalBefore) {
+  fitNoticeProblems.push('a synthetic DSH goal reference notice triggered the tool fit gate');
+}
+
+const imageBefore = fake.state.calls;
+const imageOnly = {
+  id: 'image-only',
+  role: 'user',
+  source: { kind: 'user' },
+  content: [{ type: 'image', attachment: 'att-selftest' }],
+};
+const imageDecision = await preStepHook(ctx, fakeAgent([]), [imageOnly]);
+if (imageDecision?.messages?.length !== 1 || fake.state.calls !== imageBefore) {
+  fitNoticeProblems.push('an image-only message triggered the tool fit gate');
+}
+
 const fitTool = ctx.registered.get('systemone_tool_fit');
 if (fitTool === undefined) {
   fitNoticeProblems.push('systemone_tool_fit is not registered');
