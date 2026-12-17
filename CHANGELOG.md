@@ -6,14 +6,15 @@ come from the matching section of this file. The profile pins
 
 ## 1.9.1 - 2026-12-17
 
-### Logger contract fix
+### Logger facade access
 
-- **Cordis exposes `ctx.logger` as an object, not a callable.** The 1.9.0 port
-  read it as `ctx.logger('systemone-tools')` at mount time, so `apply` threw
-  before writing the mount record and the gates stopped during the live
-  profile reload. Every access now goes through `ctx.logger.warn`, including
-  the credential fallback in `judge`, and the test context double exposes a
-  logger object so the suite fails on the old shape.
+- **Logger access uses the facade method.** Host modules, gates and the test
+  double now read `ctx.logger.warn` instead of calling `ctx.logger('name')`.
+  Cordis `LoggerService` supports both; the explicit method keeps one logger
+  object contract across the code and tests. This was not the cause of the
+  live profile reload failure: Node's ESM package cache kept resolving the old
+  `lib/index.js` entry after the package reinstall, so the running process
+  needed a compatibility bridge until the next restart.
 - **Dist and lockfile** rebuilt for 1.9.1; otherwise unchanged.
 
 ## 1.9.0 - 2026-12-17
