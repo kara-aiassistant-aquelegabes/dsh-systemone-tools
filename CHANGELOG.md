@@ -4,6 +4,15 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.9.2 - 2026-12-17
+
+### Documentation correction
+
+- **Corrected the 1.9.1 changelog note.** The logger change was an explicit
+  `ctx.logger.warn` facade call, not the cause of the live mount failure; the
+  failure came from Node's ESM `package.json` cache resolving the old
+  `lib/index.js` entry after the reinstall. No code change in this release.
+
 ## 1.9.1 - 2026-12-17
 
 ### Logger facade access
