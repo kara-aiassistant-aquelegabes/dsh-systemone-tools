@@ -122,9 +122,9 @@ export async function resolveKey(ctx: PluginContext, envName: string): Promise<s
     const resolved = await credentials?.resolve?.(envName);
     if (typeof resolved?.value === 'string' && resolved.value.length > 0) return resolved.value;
   } catch (error) {
-    ctx
-      .logger?.('systemone-tools')
-      ?.warn?.(`credential lookup failed: ${error instanceof Error ? error.message : String(error)}`);
+    ctx.logger?.warn?.(
+      `credential lookup failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
   const fromEnv = process.env[envName];
   return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : undefined;

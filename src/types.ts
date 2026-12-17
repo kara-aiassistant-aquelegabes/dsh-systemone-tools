@@ -170,7 +170,7 @@ export interface PluginContext {
   inject?(deps: readonly string[], callback: (scope: PluginContext) => unknown): unknown;
   effect?(callback: () => (() => void) | void, label?: string): unknown;
   get?(name: string): unknown;
-  logger?(name: string): Logger | undefined;
+  logger?: Logger;
   tools?: ToolRegistryService;
   webServer?: WebServerService;
   [key: string]: unknown;

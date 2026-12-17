@@ -93,7 +93,7 @@ export function mountToolFitGate(
     toolsOf: () => ToolRegistryService | undefined;
   },
 ): void {
-  const logger = ctx.logger?.('systemone-tools');
+  const logger = ctx.logger;
 
   ctx.on(
     'agent/pre-step',

@@ -73,7 +73,7 @@ function toolFitNotice(selected) {
  * @param deps - effective config reader, shared judge and tool registry getter.
  */
 export function mountToolFitGate(ctx, deps) {
-    const logger = ctx.logger?.('systemone-tools');
+    const logger = ctx.logger;
     ctx.on('agent/pre-step', async (payload, next) => {
         const decision = await next();
         try {

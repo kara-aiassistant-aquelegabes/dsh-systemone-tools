@@ -56,7 +56,7 @@ export function apply(ctx, applied) {
     let toolsService;
     /** Reconcile registered tools with the visibility switches; replaced on mount. */
     let syncTools = () => { };
-    const logger = ctx.logger?.('systemone-tools');
+    const logger = ctx.logger;
     // One record per mount: proves which process loaded the gates and with which
     // flags, and is the only observable signal of a live patch reload.
     try {

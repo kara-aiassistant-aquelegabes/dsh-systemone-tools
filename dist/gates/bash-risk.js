@@ -16,7 +16,7 @@ import * as bashRisk from '../tools/bash-risk.js';
  * @param deps - effective config reader and shared judge.
  */
 export function mountBashRiskGate(ctx, deps) {
-    const logger = ctx.logger?.('systemone-tools');
+    const logger = ctx.logger;
     ctx.on('tools/pre-execute', async (exec, next) => {
         try {
             const config = deps.configOf();

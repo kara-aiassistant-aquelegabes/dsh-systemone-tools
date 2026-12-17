@@ -58,7 +58,7 @@ export function mountConclusionGate(
   ctx: PluginContext,
   deps: { configOf: () => ConfigShape; judge: JudgeFn },
 ): void {
-  const logger = ctx.logger?.('systemone-tools');
+  const logger = ctx.logger;
 
   ctx.on('agent/turn-stopping', async (payload) => {
     try {

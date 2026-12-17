@@ -62,7 +62,7 @@ export interface FakeContext {
   inject(deps: readonly string[], callback: (scope: FakeContext) => unknown): () => void;
   effect(callback: () => unknown): () => void;
   get: (name: string) => unknown;
-  logger(): { warn(message: string): void };
+  logger: { warn(message: string): void };
 }
 
 /** Agent double with a scripted steered list and session events. */

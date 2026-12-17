@@ -22,7 +22,7 @@ export function mountBashRiskGate(
   ctx: PluginContext,
   deps: { configOf: () => ConfigShape; judge: JudgeFn },
 ): void {
-  const logger = ctx.logger?.('systemone-tools');
+  const logger = ctx.logger;
 
   ctx.on('tools/pre-execute', async (exec, next) => {
     try {
