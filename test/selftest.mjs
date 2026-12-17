@@ -20,7 +20,7 @@ import * as plugin from '../lib/index.js';
 import * as bashRisk from '../lib/tools/bash-risk.js';
 import * as decision from '../lib/tools/decision.js';
 import { createRouteHandler, resetRouteCache } from '../lib/route.js';
-import { turnEvidence, requestContext } from '../lib/state.js';
+import { turnEvidence, requestContext, planReviewDismissed } from '../lib/state.js';
 import { plain } from '../lib/plain.js';
 import { resetLiveConfig } from '../lib/live.js';
 
@@ -349,6 +349,60 @@ if (!twoTurnState.includes('PREVIOUS-TURN-OUTPUT')) {
 }
 if (!twoTurnState.includes('PREVIOUS TURN (1)')) {
   failures.push({ name: 'previous-turn-evidence', problems: ['the state does not separate the previous turn from the current one'] });
+}
+
+// A dismissed plan review ends the turn waiting for the user's own reply; the
+// conclusion checker must stay out of that turn. An approved plan, a failed
+// call and a dismissal from an earlier turn keep the checker.
+const dismissedPlanText =
+  'The user dismissed the plan review to reply in their own words; plan mode remains active.';
+const approvedPlanText = 'Plan approved; carry out the plan starting with your next step.';
+const planReviewEvents = (turn, callId, text, isError = false) => [
+  { type: 'tool/call', data: { turn, callId, name: 'exit_plan_mode', arguments: '{"plan":"# Plan"}' } },
+  {
+    type: 'tool/result',
+    data: { turn, message: { toolCallId: callId, isError, content: [{ type: 'text', text }] } },
+  },
+];
+const planSkipProblems = [];
+if (!planReviewDismissed({ events: planReviewEvents(1, 'pd1', dismissedPlanText), turn: 1 })) {
+  planSkipProblems.push('the dismissed review in the current turn was not recognized');
+}
+if (planReviewDismissed({ events: planReviewEvents(1, 'pa1', approvedPlanText), turn: 1 })) {
+  planSkipProblems.push('an approved plan suppressed the checker');
+}
+if (planReviewDismissed({ events: planReviewEvents(1, 'pe1', dismissedPlanText, true), turn: 1 })) {
+  planSkipProblems.push('a failed exit_plan_mode result suppressed the checker');
+}
+if (planReviewDismissed({ events: planReviewEvents(1, 'pp1', dismissedPlanText), turn: 2 })) {
+  planSkipProblems.push('a dismissal from the previous turn suppressed the checker');
+}
+if (
+  planReviewDismissed({
+    events: [...planReviewEvents(1, 'pd2', dismissedPlanText), ...planReviewEvents(1, 'pa2', approvedPlanText)],
+    turn: 1,
+  })
+) {
+  planSkipProblems.push('a later approval in the same turn did not re-enable the checker');
+}
+if (planSkipProblems.length > 0) failures.push({ name: 'plan-review-skip-predicate', problems: planSkipProblems });
+
+resetJudgeCache();
+const beforePlanSkip = fake.state.calls;
+await runCase(ctx, {
+  tool: 'conclusion',
+  turn: 6,
+  events: [
+    ...planReviewEvents(6, 'pr6', dismissedPlanText),
+    { type: 'assistant/message', data: { turn: 6, message: { content: [{ type: 'text', text: 'Plano enviado para revisão.' }] } } },
+  ],
+});
+const planSkipCalls = fake.state.calls - beforePlanSkip;
+if (planSkipCalls !== 0) {
+  failures.push({
+    name: 'plan-review-no-provider-call',
+    problems: [`expected 0 calls for a dismissed review, there were ${planSkipCalls}`],
+  });
 }
 
 // The privacy guard must stop the call before the wire, so the counter stays put.

@@ -347,7 +347,7 @@ test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'locale', 'pt-BR.json')), false);
   assert.match(JSON.parse(fs.readFileSync(path.join(ROOT, 'locale', 'pt.json'), 'utf8')).meta.title, /Ferramentas de Decisão/);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(manifest.version, '1.7.0');
+  assert.equal(manifest.version, '1.7.1');
   assert.equal(manifest.exports['./locale/*.json'], './locale/*.json');
 });
 
