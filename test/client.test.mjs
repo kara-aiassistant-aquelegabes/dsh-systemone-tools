@@ -174,6 +174,8 @@ function baseState() {
     conclusion: { enabled: true, runInSubagents: true, blockBelow: 0.5 },
     bashRisk: { enabled: true, runInSubagents: true, blockAtRisk: 2, scopeBelow: 0.75 },
     injection: { enabled: true, runInSubagents: true, blockAbove: 0.6, noteAbove: 0.4 },
+    toolFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxTools: 3 },
+    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -244,20 +246,32 @@ function nativeInput(root, natives, id) {
   return findAll(root, (node) => node.type === natives.Input && node.props?.id === id)[0];
 }
 
-const GATES_FIELDS = [
-  'model',
+const TOOLS_FIELDS = [
   'conclusionEnabled',
   'conclusionSubagents',
-  'conclusionBlock',
   'bashRiskEnabled',
   'bashRiskSubagents',
-  'riskScore',
-  'bashScope',
   'injectionEnabled',
   'injectionSubagents',
+  'toolFitEnabled',
+  'toolFitSubagents',
+  'toolsEnabled',
+  'toolCommandRisk',
+  'toolConclusionCheck',
+  'toolInjectionScan',
+  'toolDecide',
+  'toolToolFit',
+];
+const THRESHOLD_FIELDS = [
+  'model',
+  'conclusionBlock',
+  'riskScore',
+  'bashScope',
   'injectionBlock',
   'injectionNote',
   'askBelow',
+  'toolFitAbove',
+  'toolFitMaxTools',
 ];
 const FREE_FIELDS = ['freeModel', 'freeConfirm', 'freeOptions', 'freePerMinute', 'freeStateChars'];
 
@@ -291,8 +305,26 @@ test('dictionaries keep key and placeholder parity across en, pt, es and zh', ()
   const keys = Object.keys(dictionaries.en).sort();
   const required = [
     'tabsLabel',
-    'tabGates',
+    'tabTools',
+    'tabThresholds',
     'tabFree',
+    'sectionGates',
+    'sectionModelTools',
+    'toolsEnabled',
+    'toolFitEnabled',
+    'toolFitSubagents',
+    'toolFitAbove',
+    'toolFitMaxTools',
+    'toolCommandRisk',
+    'toolCommandRiskDescription',
+    'toolConclusionCheck',
+    'toolConclusionCheckDescription',
+    'toolInjectionScan',
+    'toolInjectionScanDescription',
+    'toolDecide',
+    'toolDecideDescription',
+    'toolToolFit',
+    'toolToolFitDescription',
     'modelSearchLabel',
     'modelSearchEmpty',
     'modelSearchClear',
@@ -330,8 +362,10 @@ test('dictionaries keep key and placeholder parity across en, pt, es and zh', ()
   assert.match(dictionaries.es.modelsError, /no está disponible/);
   assert.match(dictionaries.zh.summary, /[\u4e00-\u9fff]/);
   assert.equal(dictionaries.en.tabsLabel, 'Settings categories');
-  assert.equal(dictionaries.en.tabGates, 'Gates');
+  assert.equal(dictionaries.en.tabTools, 'Tools');
+  assert.equal(dictionaries.en.tabThresholds, 'Thresholds');
   assert.equal(dictionaries.en.tabFree, 'Free consultation');
+  assert.equal(dictionaries.en.toolToolFitDescription.includes('user request'), true);
 });
 
 test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
@@ -347,7 +381,7 @@ test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'locale', 'pt-BR.json')), false);
   assert.match(JSON.parse(fs.readFileSync(path.join(ROOT, 'locale', 'pt.json'), 'utf8')).meta.title, /Ferramentas de Decisão/);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(manifest.version, '1.7.1');
+  assert.equal(manifest.version, '1.8.0');
   assert.equal(manifest.exports['./locale/*.json'], './locale/*.json');
 });
 
@@ -369,27 +403,66 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   assert.equal(segmented.length, 1);
   const tabProps = segmented[0].props;
   assert.equal(tabProps.label, 'Settings categories');
-  assert.equal(tabProps.value, 'gates');
+  assert.equal(tabProps.value, 'tools');
   assert.equal(typeof tabProps.onChange, 'function');
   assert.deepEqual(tabProps.items, [
-    { value: 'gates', label: 'Gates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
+    { value: 'tools', label: 'Tools', id: 'systemone-tab-tools', panelId: 'systemone-panel-tools' },
+    { value: 'thresholds', label: 'Thresholds', id: 'systemone-tab-thresholds', panelId: 'systemone-panel-thresholds' },
     { value: 'free', label: 'Free consultation', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
   ]);
 
   let panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
   assert.equal(panels.length, 1);
-  assert.equal(panels[0].props.id, 'systemone-panel-gates');
-  assert.equal(panels[0].props['aria-labelledby'], 'systemone-tab-gates');
-  assert.deepEqual(fieldKeys(tree), GATES_FIELDS);
+  assert.equal(panels[0].props.id, 'systemone-panel-tools');
+  assert.equal(panels[0].props['aria-labelledby'], 'systemone-tab-tools');
+  assert.deepEqual(fieldKeys(tree), TOOLS_FIELDS);
   assert.equal(findAll(tree, (node) => node.type === 'select').length, 0);
   assert.equal(findAll(tree, (node) => ['select', 'button', 'input'].includes(node.type)).length, 0);
+  const sectionHeadings = findAll(tree, (node) => node.type === 'h3');
+  assert.deepEqual(
+    sectionHeadings.map((node) => node.props.children),
+    ['Automatic gates', 'Model-callable tools'],
+  );
+  const descriptions = findAll(tree, (node) => node.props?.['data-tool-description'] === true);
+  assert.deepEqual(
+    descriptions.map((node) => node.props.children),
+    [
+      'Scores a shell command for risk and scope before it runs, without executing it.',
+      'Checks whether a final claim is supported by the evidence you pass.',
+      'Scans an external text for hidden instructions aimed at the reader.',
+      'Asks the decision model a free question and returns probabilities.',
+      'Ranks the tools available in this context against a user request.',
+    ],
+  );
+  const tools = findAll(tree, (node) => typeof node.props?.['data-tool'] === 'string');
+  assert.deepEqual(
+    tools.map((node) => node.props['data-tool']),
+    [
+      'systemone_command_risk',
+      'systemone_conclusion_check',
+      'systemone_injection_scan',
+      'systemone_decide',
+      'systemone_tool_fit',
+    ],
+  );
 
   const buttons = findAll(tree, (node) => node.type === client.natives.Button);
   const buttonTexts = buttons.map((button) => button.props.children);
   assert.ok(buttonTexts.includes('Save'), 'save uses a native Button');
   assert.ok(buttonTexts.includes('Restore defaults'), 'restore uses a native Button');
-  assert.ok(buttonTexts.includes('Refresh'), 'refresh uses a native Button');
+  assert.equal(buttonTexts.includes('Refresh'), false, 'the model field lives in the thresholds tab');
 
+  findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('thresholds');
+  tree = client.render();
+  panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
+  assert.equal(panels.length, 1);
+  assert.equal(panels[0].props.id, 'systemone-panel-thresholds');
+  assert.equal(panels[0].props['aria-labelledby'], 'systemone-tab-thresholds');
+  assert.deepEqual(fieldKeys(tree), THRESHOLD_FIELDS);
+  const thresholdButtonTexts = findAll(tree, (node) => node.type === client.natives.Button).map(
+    (button) => button.props.children,
+  );
+  assert.ok(thresholdButtonTexts.includes('Refresh'), 'refresh uses a native Button');
   const conclusion = nativeInput(tree, client.natives, 'systemone-conclusionBlock');
   assert.ok(conclusion, 'numeric field uses a native Input');
   assert.equal(conclusion.props.type, 'number');
@@ -401,6 +474,12 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
     '42',
     'the edit lands in the parent draft',
   );
+  const toolFitAbove = nativeInput(tree, client.natives, 'systemone-toolFitAbove');
+  assert.ok(toolFitAbove, 'tool fit threshold uses a native Input');
+  assert.equal(toolFitAbove.props.value, '65');
+  const toolFitMax = nativeInput(tree, client.natives, 'systemone-toolFitMaxTools');
+  assert.ok(toolFitMax, 'tool fit max tools uses a native Input');
+  assert.equal(toolFitMax.props.value, '3');
 
   findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('free');
   tree = client.render();
@@ -415,9 +494,12 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   const status = findAll(tree, (node) => node.props?.role === 'status')[0];
   assert.equal(status.props.children, 'Unsaved changes');
 
-  findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('gates');
+  findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('tools');
   tree = client.render();
-  assert.deepEqual(fieldKeys(tree), GATES_FIELDS);
+  assert.deepEqual(fieldKeys(tree), TOOLS_FIELDS);
+  findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('thresholds');
+  tree = client.render();
+  assert.deepEqual(fieldKeys(tree), THRESHOLD_FIELDS);
   assert.equal(
     nativeInput(tree, client.natives, 'systemone-conclusionBlock').props.value,
     '42',
@@ -449,8 +531,31 @@ test('the summary still runs hooks and the form handles missing and read-only st
   assert.ok(buttons.length > 0);
   for (const button of buttons) assert.equal(button.props.disabled, true);
   const switches = findAll(readOnly, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 6);
+  assert.equal(switches.length, 14);
   for (const toggle of switches) assert.equal(toggle.props.disabled, true);
+});
+
+test('model-callable tool switches follow the master switch', async (t) => {
+  const client = setup({
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ models: ['typesafe/jev'] }) }),
+  });
+  t.after(() => client.restore());
+  const state = {
+    ...baseState(),
+    tools: { ...baseState().tools, enabled: false },
+  };
+  let tree = client.render({ state });
+  await settle();
+  tree = client.render({ state });
+  const switches = findAll(tree, (node) => node.type === client.natives.Switch);
+  const toolLabels = ['Command risk', 'Conclusion check', 'Injection scan', 'Free consultation', 'Tool fit'];
+  for (const label of toolLabels) {
+    const toggle = switches.find((node) => node.props.label === label);
+    assert.ok(toggle, `missing switch ${label}`);
+    assert.equal(toggle.props.disabled, true, `${label} must be disabled when the master is off`);
+  }
+  const gate = switches.find((node) => node.props.label === 'Enable the conclusion checker');
+  assert.equal(gate.props.disabled, false, 'gate switches stay independent of the tools master');
 });
 
 test('gate and subagent switches are native Switches bound to the config booleans', async (t) => {
@@ -470,7 +575,7 @@ test('gate and subagent switches are native Switches bound to the config boolean
   tree = client.render({ mutate });
 
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 6);
+  assert.equal(switches.length, 14);
   const labels = switches.map((node) => node.props.label);
   assert.deepEqual(labels, [
     'Enable the conclusion checker',
@@ -479,6 +584,14 @@ test('gate and subagent switches are native Switches bound to the config boolean
     'Run the shell risk gate in subagents',
     'Enable the injection filter',
     'Run the injection filter in subagents',
+    'Enable the tool fit gate',
+    'Run the tool fit gate in subagents',
+    'Offer model-callable tools',
+    'Command risk',
+    'Conclusion check',
+    'Injection scan',
+    'Free consultation',
+    'Tool fit',
   ]);
   for (const toggle of switches) {
     assert.equal(toggle.props.checked, true);
@@ -487,7 +600,9 @@ test('gate and subagent switches are native Switches bound to the config boolean
   const byLabel = (label) => switches.find((node) => node.props.label === label);
   byLabel('Enable the conclusion checker').props.onChange(false);
   byLabel('Run the shell risk gate in subagents').props.onChange(false);
-  byLabel('Run the injection filter in subagents').props.onChange(false);
+  byLabel('Enable the tool fit gate').props.onChange(false);
+  byLabel('Command risk').props.onChange(false);
+  byLabel('Tool fit').props.onChange(false);
   tree = client.render({ mutate });
   const save = findAll(tree, (node) => node.type === client.natives.Button).find(
     (button) => button.props.children === 'Save',
@@ -500,7 +615,9 @@ test('gate and subagent switches are native Switches bound to the config boolean
   assert.deepEqual(calls[0].ops, [
     { op: 'set', path: ['conclusion', 'enabled'], value: false },
     { op: 'set', path: ['bashRisk', 'runInSubagents'], value: false },
-    { op: 'set', path: ['injection', 'runInSubagents'], value: false },
+    { op: 'set', path: ['toolFit', 'enabled'], value: false },
+    { op: 'set', path: ['tools', 'commandRisk'], value: false },
+    { op: 'set', path: ['tools', 'toolFit'], value: false },
   ]);
 });
 
@@ -520,6 +637,7 @@ test('boolean switches default to true when the snapshot omits them and restore 
     conclusion: { blockBelow: 0.5 },
     bashRisk: { blockAtRisk: 2, scopeBelow: 0.75 },
     injection: { blockAbove: 0.6, noteAbove: 0.4 },
+    toolFit: { fitAbove: 0.65, maxTools: 3 },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -527,7 +645,7 @@ test('boolean switches default to true when the snapshot omits them and restore 
   await settle();
   tree = client.render({ state, mutate });
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 6);
+  assert.equal(switches.length, 14);
   for (const toggle of switches) assert.equal(toggle.props.checked, true);
   const save = findAll(tree, (node) => node.type === client.natives.Button).find(
     (button) => button.props.children === 'Save',
@@ -548,6 +666,14 @@ test('boolean switches default to true when the snapshot omits them and restore 
     'bashRisk.runInSubagents',
     'injection.enabled',
     'injection.runInSubagents',
+    'toolFit.enabled',
+    'toolFit.runInSubagents',
+    'tools.enabled',
+    'tools.commandRisk',
+    'tools.conclusionCheck',
+    'tools.injectionScan',
+    'tools.decide',
+    'tools.toolFit',
   ]) {
     assert.ok(paths.includes(path), `restore unsets ${path}`);
   }
@@ -567,6 +693,8 @@ test('the model selector is the adapted SearchableSelect on native Menu and Butt
 
   let tree = client.render({ state });
   await settle();
+  tree = client.render({ state });
+  findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0].props.onChange('thresholds');
   tree = client.render({ state });
 
   const selects = findAll(
@@ -656,6 +784,8 @@ test('freeModel keeps the inherit option and an empty provider list falls back t
   t.after(() => empty.restore());
   let emptyTree = empty.render({ state });
   await settle();
+  emptyTree = empty.render({ state });
+  findAll(emptyTree, (node) => node.type === empty.natives.SegmentedTabs)[0].props.onChange('thresholds');
   emptyTree = empty.render({ state });
   const gateInput = nativeInput(emptyTree, empty.natives, 'systemone-model');
   assert.ok(gateInput, 'empty provider list uses the native Input fallback');

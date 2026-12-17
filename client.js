@@ -31,22 +31,43 @@ window.__ModuleLoader__.load({
     const ROW_KEY = '@kara/dsh-systemone-tools#systemone-tools';
 
     const en = {
-      summary: 'Switches and thresholds for the gates and the free consultation',
+      summary: 'Tools, switches and thresholds for the gates and the free consultation',
       title: 'Thresholds',
       intro:
-        'Each gate has an on/off switch and, below it, the probability from 0 to 100% above which the tool acts. Turning a gate off also disables its on-demand tool. The subagent switches apply to the three automatic gates only; the on-demand tools stay available. The shell gate risk score runs from 0 to 3. The consultation fields are its own: the certainty floor before it asks you, how many alternatives a question may carry, how many calls per minute, and how much state it may send. Changes apply to the next judgement, without restarting.',
+        'The Tools tab switches the automatic gates and chooses which model-callable tools are offered in the model context. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. Changes apply to the next judgement, without restarting.',
+      toolsEnabled: 'Offer model-callable tools',
       conclusionEnabled: 'Enable the conclusion checker',
       conclusionSubagents: 'Run the conclusion checker in subagents',
       bashRiskEnabled: 'Enable the shell risk gate',
       bashRiskSubagents: 'Run the shell risk gate in subagents',
       injectionEnabled: 'Enable the injection filter',
       injectionSubagents: 'Run the injection filter in subagents',
+      toolFitEnabled: 'Enable the tool fit gate',
+      toolFitSubagents: 'Run the tool fit gate in subagents',
       riskScore: 'Shell gate: risk score that blocks (0 to 3)',
       askBelow: 'Minimum certainty of a verdict',
       conclusionBlock: 'Conclusion checker: "unsupported" that returns the turn',
       bashScope: 'Shell gate: minimum scope of a command',
       injectionBlock: 'Injection filter: explicit instruction that removes the block',
       injectionNote: 'Injection filter: suspicion that annotates the block',
+      toolFitAbove: 'Tool fit: probability that a tool fits the request',
+      toolFitMaxTools: 'Tool fit: maximum tools suggested per request',
+      toolCommandRisk: 'Command risk',
+      toolCommandRiskDescription:
+        'Scores a shell command for risk and scope before it runs, without executing it.',
+      toolConclusionCheck: 'Conclusion check',
+      toolConclusionCheckDescription:
+        'Checks whether a final claim is supported by the evidence you pass.',
+      toolInjectionScan: 'Injection scan',
+      toolInjectionScanDescription:
+        'Scans an external text for hidden instructions aimed at the reader.',
+      toolDecide: 'Free consultation',
+      toolDecideDescription:
+        'Asks the decision model a free question and returns probabilities.',
+      toolToolFit: 'Tool fit',
+      toolToolFitDescription:
+        'Ranks the tools available in this context against a user request.',
+      tools: 'tools',
       freeConfirm: 'Consultation: minimum certainty before acting (below it, ask the user)',
       freeOptions: 'Consultation: maximum alternatives per question',
       freePerMinute: 'Consultation: maximum calls per minute',
@@ -74,8 +95,11 @@ window.__ModuleLoader__.load({
       modelsHint: '{n} models listed by the provider',
       modelsError: 'The provider list is unavailable, type an id',
       tabsLabel: 'Settings categories',
-      tabGates: 'Gates',
+      tabTools: 'Tools',
+      tabThresholds: 'Thresholds',
       tabFree: 'Free consultation',
+      sectionGates: 'Automatic gates',
+      sectionModelTools: 'Model-callable tools',
       modelSearchLabel: 'Search models',
       modelSearchEmpty: 'No matching models',
       modelSearchClear: 'Clear search',
@@ -88,22 +112,43 @@ window.__ModuleLoader__.load({
     };
 
     const pt = {
-      summary: 'Chaves e limiares dos portões e da consulta livre',
+      summary: 'Ferramentas, chaves e limiares dos portões e da consulta livre',
       title: 'Limiares',
       intro:
-        'Cada portão tem uma chave de liga/desliga e, abaixo dela, a probabilidade de 0 a 100% a partir da qual a ferramenta age. Desligar um portão também desliga a ferramenta sob demanda equivalente. As chaves de subagentes valem só para os três portões automáticos; as ferramentas sob demanda continuam disponíveis. A nota de risco do shell vai de 0 a 3. Os campos da consulta são dela: a certeza mínima antes de perguntar a você, o máximo de alternativas por pergunta, quantas chamadas por minuto e quanto estado pode sair. A mudança vale no próximo julgamento, sem reiniciar.',
+        'A aba Ferramentas liga e desliga os portões automáticos e escolhe quais ferramentas o modelo pode chamar no contexto. A aba Limiares reúne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decisão geral, e o portão de tool fit também a inclui no catálogo que pode sugerir. As mudanças valem no próximo julgamento, sem reiniciar.',
+      toolsEnabled: 'Oferecer ferramentas chamáveis pelo modelo',
       conclusionEnabled: 'Ativar o checador de conclusão',
       conclusionSubagents: 'Rodar o checador de conclusão em subagentes',
       bashRiskEnabled: 'Ativar o porteiro do shell',
       bashRiskSubagents: 'Rodar o porteiro do shell em subagentes',
       injectionEnabled: 'Ativar o filtro de injeção',
       injectionSubagents: 'Rodar o filtro de injeção em subagentes',
+      toolFitEnabled: 'Ativar o portão de tool fit',
+      toolFitSubagents: 'Rodar o portão de tool fit em subagentes',
       riskScore: 'Porteiro do shell: nota de risco que barra (0 a 3)',
       askBelow: 'Certeza mínima do veredito',
       conclusionBlock: 'Checador de conclusão: "não sustentada" que devolve o turno',
       bashScope: 'Porteiro do shell: escopo mínimo do comando',
       injectionBlock: 'Filtro de injeção: instrução explícita que remove o bloco',
       injectionNote: 'Filtro de injeção: suspeita que anota o bloco',
+      toolFitAbove: 'Tool fit: probabilidade de uma ferramenta servir ao pedido',
+      toolFitMaxTools: 'Tool fit: máximo de ferramentas sugeridas por pedido',
+      toolCommandRisk: 'Risco de comando',
+      toolCommandRiskDescription:
+        'Avalia risco e escopo de um comando de shell antes de executá-lo.',
+      toolConclusionCheck: 'Checar conclusão',
+      toolConclusionCheckDescription:
+        'Verifica se uma afirmação final é sustentada pelas evidências enviadas.',
+      toolInjectionScan: 'Escanear injeção',
+      toolInjectionScanDescription:
+        'Procura instruções ocultas dirigidas ao leitor em um texto externo.',
+      toolDecide: 'Consulta livre',
+      toolDecideDescription:
+        'Faz uma pergunta livre ao modelo de decisão e devolve probabilidades.',
+      toolToolFit: 'Tool fit',
+      toolToolFitDescription:
+        'Classifica as ferramentas disponíveis neste contexto contra um pedido do usuário.',
+      tools: 'ferramentas',
       freeConfirm: 'Consulta: certeza mínima para agir (abaixo disso, perguntar ao usuário)',
       freeOptions: 'Consulta: máximo de alternativas por pergunta',
       freePerMinute: 'Consulta: máximo de chamadas por minuto',
@@ -131,8 +176,11 @@ window.__ModuleLoader__.load({
       modelsHint: '{n} modelos listados pelo provedor',
       modelsError: 'A lista do provedor não está disponível, digite um id',
       tabsLabel: 'Categorias de configuração',
-      tabGates: 'Portões',
+      tabTools: 'Ferramentas',
+      tabThresholds: 'Limiares',
       tabFree: 'Consulta livre',
+      sectionGates: 'Portões automáticos',
+      sectionModelTools: 'Ferramentas chamáveis pelo modelo',
       modelSearchLabel: 'Buscar modelos',
       modelSearchEmpty: 'Nenhum modelo encontrado',
       modelSearchClear: 'Limpar busca',
@@ -145,22 +193,43 @@ window.__ModuleLoader__.load({
     };
 
     const es = {
-      summary: 'Interruptores y umbrales de las compuertas y de la consulta libre',
+      summary: 'Herramientas, interruptores y umbrales de las compuertas y de la consulta libre',
       title: 'Umbrales',
       intro:
-        'Cada compuerta tiene un interruptor de encendido y apagado y, debajo, la probabilidad de 0 a 100 % a partir de la cual la herramienta actúa. Apagar una compuerta también desactiva su herramienta bajo demanda. Los interruptores de subagentes valen solo para las tres compuertas automáticas; las herramientas bajo demanda siguen disponibles. La puntuación de riesgo del shell va de 0 a 3. Los campos de la consulta son propios: la certeza mínima antes de preguntarte, el máximo de alternativas por pregunta, cuántas llamadas por minuto y cuánto estado puede enviar. El cambio se aplica en el próximo juicio, sin reiniciar.',
+        'La pestaña Herramientas enciende y apaga las compuertas automáticas y elige qué herramientas puede llamar el modelo en el contexto. La pestaña Umbrales reúne las probabilidades de corte y el selector de modelo. La pestaña Consulta libre configura la herramienta de decisión general, y la compuerta de tool fit también la incluye en el catálogo que puede sugerir. Los cambios se aplican en el próximo juicio, sin reiniciar.',
+      toolsEnabled: 'Ofrecer herramientas que el modelo puede llamar',
       conclusionEnabled: 'Activar el verificador de conclusión',
       conclusionSubagents: 'Ejecutar el verificador de conclusión en subagentes',
       bashRiskEnabled: 'Activar la compuerta de riesgo del shell',
       bashRiskSubagents: 'Ejecutar la compuerta de riesgo del shell en subagentes',
       injectionEnabled: 'Activar el filtro de inyección',
       injectionSubagents: 'Ejecutar el filtro de inyección en subagentes',
+      toolFitEnabled: 'Activar la compuerta de tool fit',
+      toolFitSubagents: 'Ejecutar la compuerta de tool fit en subagentes',
       riskScore: 'Compuerta del shell: puntuación de riesgo que bloquea (0 a 3)',
       askBelow: 'Certeza mínima del veredicto',
       conclusionBlock: 'Verificador de conclusión: "no sustentada" que devuelve el turno',
       bashScope: 'Compuerta del shell: alcance mínimo del comando',
       injectionBlock: 'Filtro de inyección: instrucción explícita que quita el bloqueo',
       injectionNote: 'Filtro de inyección: sospecha que anota el bloqueo',
+      toolFitAbove: 'Tool fit: probabilidad de que una herramienta sirva a la solicitud',
+      toolFitMaxTools: 'Tool fit: máximo de herramientas sugeridas por solicitud',
+      toolCommandRisk: 'Riesgo del comando',
+      toolCommandRiskDescription:
+        'Evalúa el riesgo y el alcance de un comando de shell antes de ejecutarlo.',
+      toolConclusionCheck: 'Verificar conclusión',
+      toolConclusionCheckDescription:
+        'Comprueba si una afirmación final está respaldada por la evidencia que envías.',
+      toolInjectionScan: 'Escanear inyección',
+      toolInjectionScanDescription:
+        'Busca instrucciones ocultas dirigidas al lector en un texto externo.',
+      toolDecide: 'Consulta libre',
+      toolDecideDescription:
+        'Hace una pregunta libre al modelo de decisión y devuelve probabilidades.',
+      toolToolFit: 'Tool fit',
+      toolToolFitDescription:
+        'Clasifica las herramientas disponibles en este contexto frente a una solicitud del usuario.',
+      tools: 'herramientas',
       freeConfirm: 'Consulta: certeza mínima para actuar (por debajo, preguntar al usuario)',
       freeOptions: 'Consulta: máximo de alternativas por pregunta',
       freePerMinute: 'Consulta: máximo de llamadas por minuto',
@@ -188,8 +257,11 @@ window.__ModuleLoader__.load({
       modelsHint: '{n} modelos listados por el proveedor',
       modelsError: 'La lista del proveedor no está disponible, escribe un id',
       tabsLabel: 'Categorías de configuración',
-      tabGates: 'Compuertas',
+      tabTools: 'Herramientas',
+      tabThresholds: 'Umbrales',
       tabFree: 'Consulta libre',
+      sectionGates: 'Compuertas automáticas',
+      sectionModelTools: 'Herramientas que el modelo puede llamar',
       modelSearchLabel: 'Buscar modelos',
       modelSearchEmpty: 'Ningún modelo coincide',
       modelSearchClear: 'Limpiar búsqueda',
@@ -202,22 +274,38 @@ window.__ModuleLoader__.load({
     };
 
     const zh = {
-      summary: '门禁与自由咨询的开关和阈值',
+      summary: '门禁和自由咨询的工具、开关与阈值',
       title: '阈值',
       intro:
-        '每个门禁都有一个开关，下方是工具采取行动的概率，范围为 0 到 100%。关闭门禁也会禁用其按需工具。子代理开关仅作用于三个自动门禁，按需工具仍然可用。shell 门禁的风险评分范围是 0 到 3。咨询字段归它自己管：提问前的最低确定度、每个问题最多可带几个备选项、每分钟最多调用几次，以及最多可以发送多少字符的状态。修改会在下一次判断时生效，无需重启。',
+        '“工具”选项卡开关自动门禁，并选择模型上下文中提供哪些可调用工具。“阈值”选项卡保存判定概率阈值和模型选择器。“自由咨询”选项卡配置通用决策工具，tool fit 门禁也会把它纳入可建议的目录。修改会在下一次判断时生效，无需重启。',
+      toolsEnabled: '提供模型可调用工具',
       conclusionEnabled: '启用结论检查器',
       conclusionSubagents: '在子代理中运行结论检查器',
       bashRiskEnabled: '启用 shell 风险门禁',
       bashRiskSubagents: '在子代理中运行 shell 风险门禁',
       injectionEnabled: '启用注入过滤器',
       injectionSubagents: '在子代理中运行注入过滤器',
+      toolFitEnabled: '启用 tool fit 门禁',
+      toolFitSubagents: '在子代理中运行 tool fit 门禁',
       riskScore: 'Shell 门禁：触发拦截的风险评分（0 到 3）',
       askBelow: '裁决的最低确定度',
       conclusionBlock: '结论检查器：判定“无依据”并退回本轮的概率',
       bashScope: 'Shell 门禁：命令的最低范围',
       injectionBlock: '注入过滤器：明确指令而移除拦截的概率',
       injectionNote: '注入过滤器：可疑而标记拦截的概率',
+      toolFitAbove: 'Tool fit：工具适合请求的概率',
+      toolFitMaxTools: 'Tool fit：每次请求建议的最大工具数',
+      toolCommandRisk: '命令风险',
+      toolCommandRiskDescription: '在执行前评估 shell 命令的风险和范围。',
+      toolConclusionCheck: '结论检查',
+      toolConclusionCheckDescription: '检查最终论断是否有你提供的证据支持。',
+      toolInjectionScan: '注入扫描',
+      toolInjectionScanDescription: '扫描外部文本中针对读者的隐藏指令。',
+      toolDecide: '自由咨询',
+      toolDecideDescription: '向决策模型提出自由问题并返回概率。',
+      toolToolFit: 'Tool fit',
+      toolToolFitDescription: '根据用户请求对当前上下文中可用的工具进行排序。',
+      tools: '个工具',
       freeConfirm: '咨询：行动前的最低确定度（低于此值则询问用户）',
       freeOptions: '咨询：每个问题最多的备选项数量',
       freePerMinute: '咨询：每分钟最多调用次数',
@@ -245,8 +333,11 @@ window.__ModuleLoader__.load({
       modelsHint: '提供方列出了 {n} 个模型',
       modelsError: '提供方列表不可用，请输入 id',
       tabsLabel: '配置分类',
-      tabGates: '门禁',
+      tabTools: '工具',
+      tabThresholds: '阈值',
       tabFree: '自由咨询',
+      sectionGates: '自动门禁',
+      sectionModelTools: '模型可调用工具',
       modelSearchLabel: '搜索模型',
       modelSearchEmpty: '没有匹配的模型',
       modelSearchClear: '清除搜索',
@@ -259,12 +350,25 @@ window.__ModuleLoader__.load({
     };
 
     /** Categories shown as native SegmentedTabs; each field belongs to one. */
-    const CATEGORY_GATES = 'gates';
+    const CATEGORY_TOOLS = 'tools';
+    const CATEGORY_THRESHOLDS = 'thresholds';
     const CATEGORY_FREE = 'free';
 
     const TABS = [
-      { value: CATEGORY_GATES, labelKey: 'tabGates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
+      { value: CATEGORY_TOOLS, labelKey: 'tabTools', id: 'systemone-tab-tools', panelId: 'systemone-panel-tools' },
+      {
+        value: CATEGORY_THRESHOLDS,
+        labelKey: 'tabThresholds',
+        id: 'systemone-tab-thresholds',
+        panelId: 'systemone-panel-thresholds',
+      },
       { value: CATEGORY_FREE, labelKey: 'tabFree', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
+    ];
+
+    /** Labeled subsections inside the switches tab, in display order. */
+    const SECTIONS = [
+      { key: 'gates', labelKey: 'sectionGates' },
+      { key: 'modelTools', labelKey: 'sectionModelTools' },
     ];
 
     /**
@@ -283,19 +387,84 @@ window.__ModuleLoader__.load({
      * registry knows: the form never learns a provider name.
      */
     const FIELDS = [
-      { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_GATES },
-      { key: 'conclusionEnabled', path: ['conclusion', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'conclusionSubagents', path: ['conclusion', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
-      { key: 'bashRiskEnabled', path: ['bashRisk', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'bashRiskSubagents', path: ['bashRisk', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_GATES },
-      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
-      { key: 'injectionEnabled', path: ['injection', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES },
-      { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
-      { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
-      { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_GATES },
+      { key: 'conclusionEnabled', path: ['conclusion', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'conclusionSubagents', path: ['conclusion', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'bashRiskEnabled', path: ['bashRisk', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'bashRiskSubagents', path: ['bashRisk', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'injectionEnabled', path: ['injection', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'toolFitEnabled', path: ['toolFit', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'toolFitSubagents', path: ['toolFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
+      { key: 'toolsEnabled', path: ['tools', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'modelTools' },
+      {
+        key: 'toolCommandRisk',
+        path: ['tools', 'commandRisk'],
+        kind: 'boolean',
+        unit: null,
+        defaultValue: true,
+        category: CATEGORY_TOOLS,
+        section: 'modelTools',
+        toolName: 'systemone_command_risk',
+        descriptionKey: 'toolCommandRiskDescription',
+        dependsOn: 'toolsEnabled',
+      },
+      {
+        key: 'toolConclusionCheck',
+        path: ['tools', 'conclusionCheck'],
+        kind: 'boolean',
+        unit: null,
+        defaultValue: true,
+        category: CATEGORY_TOOLS,
+        section: 'modelTools',
+        toolName: 'systemone_conclusion_check',
+        descriptionKey: 'toolConclusionCheckDescription',
+        dependsOn: 'toolsEnabled',
+      },
+      {
+        key: 'toolInjectionScan',
+        path: ['tools', 'injectionScan'],
+        kind: 'boolean',
+        unit: null,
+        defaultValue: true,
+        category: CATEGORY_TOOLS,
+        section: 'modelTools',
+        toolName: 'systemone_injection_scan',
+        descriptionKey: 'toolInjectionScanDescription',
+        dependsOn: 'toolsEnabled',
+      },
+      {
+        key: 'toolDecide',
+        path: ['tools', 'decide'],
+        kind: 'boolean',
+        unit: null,
+        defaultValue: true,
+        category: CATEGORY_TOOLS,
+        section: 'modelTools',
+        toolName: 'systemone_decide',
+        descriptionKey: 'toolDecideDescription',
+        dependsOn: 'toolsEnabled',
+      },
+      {
+        key: 'toolToolFit',
+        path: ['tools', 'toolFit'],
+        kind: 'boolean',
+        unit: null,
+        defaultValue: true,
+        category: CATEGORY_TOOLS,
+        section: 'modelTools',
+        toolName: 'systemone_tool_fit',
+        descriptionKey: 'toolToolFitDescription',
+        dependsOn: 'toolsEnabled',
+      },
+      { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_THRESHOLDS },
+      { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },
+      { key: 'bashScope', path: ['bashRisk', 'scopeBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'injectionBlock', path: ['injection', 'blockAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'injectionNote', path: ['injection', 'noteAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'toolFitAbove', path: ['toolFit', 'fitAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+      { key: 'toolFitMaxTools', path: ['toolFit', 'maxTools'], kind: 'count', unit: 'tools', min: 1, max: 10, step: 1, category: CATEGORY_THRESHOLDS },
       { key: 'freeModel', path: ['free', 'model'], kind: 'model', unit: null, inherit: true, category: CATEGORY_FREE },
       { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_FREE },
       { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1, category: CATEGORY_FREE },
@@ -575,7 +744,16 @@ window.__ModuleLoader__.load({
       panel: { display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '14px', color: 'var(--dsw-alias-label-primary)' },
       intro: { margin: '0', color: 'var(--dsw-alias-label-secondary)', fontSize: '13px', lineHeight: 1.5, maxWidth: '62ch' },
       tabpanel: { display: 'flex', flexDirection: 'column', gap: '12px' },
+      section: { display: 'flex', flexDirection: 'column', gap: '10px' },
+      sectionTitle: {
+        margin: '4px 0 0',
+        fontSize: '13px',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-primary)',
+      },
       field: fieldStyle,
+      switchRow: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' },
+      switchText: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
       label: labelStyle,
       numberInput: { width: '8em' },
       helper: { fontSize: '12px', color: 'var(--dsw-alias-label-tertiary)', margin: '0' },
@@ -815,10 +993,29 @@ window.__ModuleLoader__.load({
       }
 
       function renderBooleanField(field, id) {
+        const description = field.descriptionKey === undefined ? '' : t(field.descriptionKey);
+        const disabled =
+          !editable || (field.dependsOn !== undefined && draft[field.dependsOn] === false);
         return h(
           'div',
-          { key: field.key, style: styles.field, 'data-field': field.key },
-          h('span', { id: id + '-label', style: styles.label }, t(field.key)),
+          {
+            key: field.key,
+            style: styles.switchRow,
+            'data-field': field.key,
+            ...(field.toolName === undefined ? {} : { 'data-tool': field.toolName }),
+          },
+          h(
+            'div',
+            { style: styles.switchText },
+            h('span', { id: id + '-label', style: styles.label }, t(field.key)),
+            description === ''
+              ? null
+              : h(
+                  'span',
+                  { style: styles.helper, 'data-tool-description': true },
+                  description,
+                ),
+          ),
           h(Switch, {
             id,
             checked: draft[field.key] === true,
@@ -826,7 +1023,7 @@ window.__ModuleLoader__.load({
               setField(field.key, Boolean(next));
             },
             label: t(field.key),
-            disabled: !editable,
+            disabled,
           }),
         );
       }
@@ -857,6 +1054,21 @@ window.__ModuleLoader__.load({
       const tabFields = FIELDS.filter(function (field) {
         return field.category === activeTabDef.value;
       });
+      const tabContent =
+        activeTabDef.value === CATEGORY_TOOLS
+          ? SECTIONS.map(function (sectionDef) {
+              const fields = tabFields.filter(function (field) {
+                return field.section === sectionDef.key;
+              });
+              if (fields.length === 0) return null;
+              return h(
+                'div',
+                { key: sectionDef.key, style: styles.section },
+                h('h3', { style: styles.sectionTitle }, t(sectionDef.labelKey)),
+                fields.map(renderField),
+              );
+            })
+          : tabFields.map(renderField);
 
       const statusText =
         status === 'saved'
@@ -889,7 +1101,7 @@ window.__ModuleLoader__.load({
             'aria-labelledby': activeTabDef.id,
             style: styles.tabpanel,
           },
-          tabFields.map(renderField),
+          tabContent,
         ),
         state?.writable === true
           ? null
