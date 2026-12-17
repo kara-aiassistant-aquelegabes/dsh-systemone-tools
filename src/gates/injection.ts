@@ -40,7 +40,7 @@ export function mountInjectionGate(
   ctx: PluginContext,
   deps: { configOf: () => ConfigShape; judge: JudgeFn },
 ): void {
-  const logger = ctx.logger?.('systemone-tools');
+  const logger = ctx.logger;
 
   ctx.on('tools/post-execute', async (exec, result, next) => {
     try {

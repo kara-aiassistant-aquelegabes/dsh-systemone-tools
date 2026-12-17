@@ -132,6 +132,6 @@ test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
     version: string;
     exports: Record<string, unknown>;
   };
-  assert.equal(manifest.version, '1.9.0');
+  assert.equal(manifest.version, '1.9.1');
   assert.equal(manifest.exports['./locale/*.json'], './locale/*.json');
 });

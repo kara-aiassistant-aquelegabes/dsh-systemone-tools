@@ -84,9 +84,7 @@ export async function resolveKey(ctx, envName) {
             return resolved.value;
     }
     catch (error) {
-        ctx
-            .logger?.('systemone-tools')
-            ?.warn?.(`credential lookup failed: ${error instanceof Error ? error.message : String(error)}`);
+        ctx.logger?.warn?.(`credential lookup failed: ${error instanceof Error ? error.message : String(error)}`);
     }
     const fromEnv = process.env[envName];
     return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : undefined;

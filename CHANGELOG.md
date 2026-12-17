@@ -4,6 +4,18 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.9.1 - 2026-12-17
+
+### Logger contract fix
+
+- **Cordis exposes `ctx.logger` as an object, not a callable.** The 1.9.0 port
+  read it as `ctx.logger('systemone-tools')` at mount time, so `apply` threw
+  before writing the mount record and the gates stopped during the live
+  profile reload. Every access now goes through `ctx.logger.warn`, including
+  the credential fallback in `judge`, and the test context double exposes a
+  logger object so the suite fails on the old shape.
+- **Dist and lockfile** rebuilt for 1.9.1; otherwise unchanged.
+
 ## 1.9.0 - 2026-12-17
 
 ### Audit and TypeScript port

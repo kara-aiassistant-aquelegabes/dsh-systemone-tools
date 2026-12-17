@@ -36,7 +36,7 @@ function sourceOf(args) {
  * @param deps - effective config reader and shared judge.
  */
 export function mountInjectionGate(ctx, deps) {
-    const logger = ctx.logger?.('systemone-tools');
+    const logger = ctx.logger;
     ctx.on('tools/post-execute', async (exec, result, next) => {
         try {
             const config = deps.configOf();

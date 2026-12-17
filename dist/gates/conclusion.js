@@ -50,7 +50,7 @@ function prune() {
  * @param deps - effective config reader and shared judge.
  */
 export function mountConclusionGate(ctx, deps) {
-    const logger = ctx.logger?.('systemone-tools');
+    const logger = ctx.logger;
     ctx.on('agent/turn-stopping', async (payload) => {
         try {
             const config = deps.configOf();
