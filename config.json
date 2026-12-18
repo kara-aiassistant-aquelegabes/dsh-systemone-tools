@@ -4,6 +4,11 @@
     "maxDescriptionChars": 160,
     "maxRequestChars": 2000
   },
+  "skillFit": {
+    "skillsPerCall": 24,
+    "maxDescriptionChars": 500,
+    "maxRequestChars": 2000
+  },
   "circuitBreaker": {
     "failures": 3,
     "parkMs": 120000

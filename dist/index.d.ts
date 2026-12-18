@@ -4,7 +4,7 @@ import type { PluginContext } from './types.js';
 export declare const name = "systemone-tools";
 export { Config, resetJudgeCache };
 /**
- * Mount the four gates, the model route and the on-demand tools.
+ * Mount the five gates, the embedded skill, the model route and the on-demand tools.
  *
  * @param ctx - cordis context.
  * @param applied - configuration resolved by the loader.

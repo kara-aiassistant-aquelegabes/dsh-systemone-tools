@@ -23,6 +23,7 @@ import { extractFake } from './route-tools.ts';
 
 export * from './harness-types.ts';
 export * from './route-tools.ts';
+export { createFakeSkills } from './fake-skills.ts';
 
 /** A fake decision endpoint answering the probability set a case declared. */
 export function startFake(): Promise<FakeServer> {
@@ -67,6 +68,7 @@ export function startFake(): Promise<FakeServer> {
  */
 export function createFakeContext(): FakeContext {
   const handlers = new Map<string, Handler>();
+  const listeners = new Map<string, Handler[]>();
   const registered = new Map<string, FakeTool>();
   const routes = new Map<string, { kind: string; path: string; handler: unknown }>();
   const ctx: FakeContext = {
@@ -74,6 +76,7 @@ export function createFakeContext(): FakeContext {
     registered,
     routes,
     registerCalls: 0,
+    disposers: [],
     tools: {
       register(definition: unknown) {
         ctx.registerCalls += 1;
@@ -94,10 +97,19 @@ export function createFakeContext(): FakeContext {
       },
     },
     on(event, handler) {
-      handlers.set(event, handler);
+      const list = listeners.get(event) ?? [];
+      list.push(handler);
+      listeners.set(event, list);
+      handlers.set(event, list.length === 1 ? handler : chainHandlers(list));
     },
     inject(_deps, callback) {
-      callback(ctx);
+      const disposer = callback(ctx);
+      if (typeof disposer === 'function') {
+        ctx.disposers.push(disposer as () => void);
+        return () => {
+          (disposer as () => void)();
+        };
+      }
       return () => {};
     },
     effect(callback) {
@@ -108,8 +120,43 @@ export function createFakeContext(): FakeContext {
     },
     get: () => undefined,
     logger: { warn() {} },
+    dispose() {
+      while (ctx.disposers.length > 0) {
+        const disposer = ctx.disposers.pop();
+        try {
+          disposer?.();
+        } catch {
+          // The scope may already be unwinding.
+        }
+      }
+    },
   };
   return ctx;
+}
+
+/**
+ * Chain waterfall hook listeners in registration order for the fake context.
+ *
+ * @param list - listeners registered for one event.
+ * @returns one handler that runs every listener around the continuation.
+ */
+function chainHandlers(list: Handler[]): Handler {
+  return async (...args: unknown[]) => {
+    const next = args[1];
+    /** Run one listener and hand the continuation to the next listener. */
+    const dispatch = async (position: number): Promise<unknown> => {
+      if (position >= list.length) {
+        return typeof next === 'function' ? (next as () => unknown)() : undefined;
+      }
+      const listener = list[position];
+      if (listener === undefined) return undefined;
+      if (typeof next === 'function') {
+        return listener(args[0], () => dispatch(position + 1), ...args.slice(2));
+      }
+      return listener(...args);
+    };
+    return dispatch(0);
+  };
 }
 
 /**

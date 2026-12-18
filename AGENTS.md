@@ -1,7 +1,8 @@
 # dsh-systemone-tools
 
-System One Decision Tools for DSH: four automatic gates, five model-callable
-tools, a tabbed Plugins settings page and a typed Host configuration.
+System One Decision Tools for DSH: five automatic gates, six model-callable
+tools, an embedded `systemone-tools` skill, a tabbed Plugins settings page and
+a typed Host configuration.
 
 ## Project notes
 

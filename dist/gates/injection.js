@@ -6,9 +6,9 @@
  * a marker before the model sees the content.
  */
 import { logDirOf, makeRecorder } from '../log.js';
-import { isSubagent } from '../session.js';
 import { textOf } from '../state.js';
 import * as injection from '../tools/injection.js';
+import { gateApplies } from './switch.js';
 /**
  * Read the origin of a tool call for the injection state.
  *
@@ -41,9 +41,7 @@ export function mountInjectionGate(ctx, deps) {
         try {
             const config = deps.configOf();
             const section = config.injection;
-            if (section?.enabled !== true)
-                return await next();
-            if (section.runInSubagents === false && isSubagent(exec.agent, logger))
+            if (!gateApplies(config, 'injection', exec.agent, logger))
                 return await next();
             if (exec.name === undefined || !section.tools.includes(exec.name))
                 return await next();

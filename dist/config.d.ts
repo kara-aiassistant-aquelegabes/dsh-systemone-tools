@@ -16,6 +16,8 @@ export declare const DEFAULT_CONFIRM_BELOW = 0.65;
 export declare const DEFAULT_FIT_ABOVE = 0.65;
 /** Default ceiling of tools suggested per request. */
 export declare const DEFAULT_MAX_TOOLS = 3;
+/** Default ceiling of skills suggested per request. */
+export declare const DEFAULT_MAX_SKILLS = 3;
 /** Default character budget for one tool-fit provider call. */
 export declare const DEFAULT_MAX_CATALOG_CHARS = 8000;
 /** Host Config schema for the System One tools. */
@@ -43,6 +45,13 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         dir: z<string, string, "defined">;
+    }>>, "plain">;
+    gates: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     conclusion: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
@@ -177,6 +186,23 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         excludeTools: z<string[], string[], "defined">;
         maxPerMinute: z<number, number, "defined">;
     }>>, "plain">;
+    skillFit: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+        fitAbove: z<number, number, "volatile-defined">;
+        maxSkills: z<number, number, "volatile-defined">;
+        maxCatalogChars: z<number, number, "defined">;
+        excludeSkills: z<string[], string[], "defined">;
+        maxPerMinute: z<number, number, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+        fitAbove: z<number, number, "volatile-defined">;
+        maxSkills: z<number, number, "volatile-defined">;
+        maxCatalogChars: z<number, number, "defined">;
+        excludeSkills: z<string[], string[], "defined">;
+        maxPerMinute: z<number, number, "defined">;
+    }>>, "plain">;
     tools: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -184,6 +210,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         injectionScan: z<boolean, boolean, "volatile-defined">;
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
+        skillFit: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -191,6 +218,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         injectionScan: z<boolean, boolean, "volatile-defined">;
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
+        skillFit: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;
@@ -222,6 +250,13 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         dir: z<string, string, "defined">;
     }>>, "plain">;
+    gates: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+    }>>, "plain">;
     conclusion: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         runInSubagents: z<boolean, boolean, "volatile-defined">;
@@ -355,6 +390,23 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         excludeTools: z<string[], string[], "defined">;
         maxPerMinute: z<number, number, "defined">;
     }>>, "plain">;
+    skillFit: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+        fitAbove: z<number, number, "volatile-defined">;
+        maxSkills: z<number, number, "volatile-defined">;
+        maxCatalogChars: z<number, number, "defined">;
+        excludeSkills: z<string[], string[], "defined">;
+        maxPerMinute: z<number, number, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        runInSubagents: z<boolean, boolean, "volatile-defined">;
+        fitAbove: z<number, number, "volatile-defined">;
+        maxSkills: z<number, number, "volatile-defined">;
+        maxCatalogChars: z<number, number, "defined">;
+        excludeSkills: z<string[], string[], "defined">;
+        maxPerMinute: z<number, number, "defined">;
+    }>>, "plain">;
     tools: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -362,6 +414,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         injectionScan: z<boolean, boolean, "volatile-defined">;
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
+        skillFit: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -369,6 +422,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         injectionScan: z<boolean, boolean, "volatile-defined">;
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
+        skillFit: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;

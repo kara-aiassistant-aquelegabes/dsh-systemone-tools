@@ -6,9 +6,9 @@
  * a marker before the model sees the content.
  */
 import { logDirOf, makeRecorder } from '../log.js';
-import { isSubagent } from '../session.js';
 import { textOf } from '../state.js';
 import * as injection from '../tools/injection.js';
+import { gateApplies } from './switch.js';
 import type { JudgeFn } from '../judge.js';
 import type { ConfigShape, PluginContext } from '../types.js';
 
@@ -46,8 +46,7 @@ export function mountInjectionGate(
     try {
       const config = deps.configOf();
       const section = config.injection;
-      if (section?.enabled !== true) return await next();
-      if (section.runInSubagents === false && isSubagent(exec.agent, logger)) return await next();
+      if (!gateApplies(config, 'injection', exec.agent, logger)) return await next();
       if (exec.name === undefined || !section.tools.includes(exec.name)) return await next();
       if (result?.isError === true) return await next();
 

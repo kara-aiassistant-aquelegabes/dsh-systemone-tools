@@ -9,6 +9,7 @@ import type { Draft, FieldOperation, FormState, ModelOption, ModelError, Transla
 
 /** Categories shown as native SegmentedTabs. */
 export const CATEGORY_TOOLS = 'tools';
+export const CATEGORY_GATES = 'gates';
 export const CATEGORY_THRESHOLDS = 'thresholds';
 export const CATEGORY_FREE = 'free';
 
@@ -24,6 +25,7 @@ export interface TabDefinition {
 export interface SectionDefinition {
   key: string;
   labelKey: string;
+  category: string;
 }
 
 interface BaseFieldDefinition {
@@ -33,7 +35,7 @@ interface BaseFieldDefinition {
   section?: string;
   toolName?: string;
   descriptionKey?: string;
-  dependsOn?: string;
+  dependsOn?: string | readonly string[];
 }
 
 /** Boolean switch field driven by a native Switch. */
@@ -65,6 +67,7 @@ export type FieldDefinition = BooleanFieldDefinition | NumericFieldDefinition | 
 /** Tabs, in display order. */
 export const TABS: TabDefinition[] = [
   { value: CATEGORY_TOOLS, labelKey: 'tabTools', id: 'systemone-tab-tools', panelId: 'systemone-panel-tools' },
+  { value: CATEGORY_GATES, labelKey: 'tabGates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
   {
     value: CATEGORY_THRESHOLDS,
     labelKey: 'tabThresholds',
@@ -76,8 +79,9 @@ export const TABS: TabDefinition[] = [
 
 /** Labeled subsections inside the switches tab, in display order. */
 export const SECTIONS: SectionDefinition[] = [
-  { key: 'gates', labelKey: 'sectionGates' },
-  { key: 'modelTools', labelKey: 'sectionModelTools' },
+  { key: 'modelTools', labelKey: 'sectionModelTools', category: CATEGORY_TOOLS },
+  { key: 'gates', labelKey: 'sectionGates', category: CATEGORY_GATES },
+  { key: 'subagents', labelKey: 'sectionSubagents', category: CATEGORY_GATES },
 ];
 
 /**
@@ -91,14 +95,6 @@ export const SECTIONS: SectionDefinition[] = [
  * the control.
  */
 export const FIELDS: FieldDefinition[] = [
-  { key: 'conclusionEnabled', path: ['conclusion', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'conclusionSubagents', path: ['conclusion', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'bashRiskEnabled', path: ['bashRisk', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'bashRiskSubagents', path: ['bashRisk', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'injectionEnabled', path: ['injection', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'toolFitEnabled', path: ['toolFit', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
-  { key: 'toolFitSubagents', path: ['toolFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'gates' },
   { key: 'toolsEnabled', path: ['tools', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: 'modelTools' },
   {
     key: 'toolCommandRisk',
@@ -160,6 +156,30 @@ export const FIELDS: FieldDefinition[] = [
     descriptionKey: 'toolToolFitDescription',
     dependsOn: 'toolsEnabled',
   },
+  {
+    key: 'toolSkillFit',
+    path: ['tools', 'skillFit'],
+    kind: 'boolean',
+    unit: null,
+    defaultValue: true,
+    category: CATEGORY_TOOLS,
+    section: 'modelTools',
+    toolName: 'systemone_skill_fit',
+    descriptionKey: 'toolSkillFitDescription',
+    dependsOn: 'toolsEnabled',
+  },
+  { key: 'gatesEnabled', path: ['gates', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates' },
+  { key: 'conclusionEnabled', path: ['conclusion', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates', dependsOn: 'gatesEnabled' },
+  { key: 'bashRiskEnabled', path: ['bashRisk', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates', dependsOn: 'gatesEnabled' },
+  { key: 'injectionEnabled', path: ['injection', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates', dependsOn: 'gatesEnabled' },
+  { key: 'toolFitEnabled', path: ['toolFit', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates', dependsOn: 'gatesEnabled' },
+  { key: 'skillFitEnabled', path: ['skillFit', 'enabled'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'gates', dependsOn: 'gatesEnabled' },
+  { key: 'gatesSubagents', path: ['gates', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: 'gatesEnabled' },
+  { key: 'conclusionSubagents', path: ['conclusion', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
+  { key: 'bashRiskSubagents', path: ['bashRisk', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
+  { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
+  { key: 'toolFitSubagents', path: ['toolFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
+  { key: 'skillFitSubagents', path: ['skillFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
   { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_THRESHOLDS },
   { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },
@@ -169,6 +189,8 @@ export const FIELDS: FieldDefinition[] = [
   { key: 'askBelow', path: ['askBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: 'toolFitAbove', path: ['toolFit', 'fitAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: 'toolFitMaxTools', path: ['toolFit', 'maxTools'], kind: 'count', unit: 'tools', min: 1, max: 10, step: 1, category: CATEGORY_THRESHOLDS },
+  { key: 'skillFitAbove', path: ['skillFit', 'fitAbove'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+  { key: 'skillFitMaxSkills', path: ['skillFit', 'maxSkills'], kind: 'count', unit: 'skills', min: 1, max: 10, step: 1, category: CATEGORY_THRESHOLDS },
   { key: 'freeModel', path: ['free', 'model'], kind: 'model', unit: null, inherit: true, category: CATEGORY_FREE },
   { key: 'freeConfirm', path: ['free', 'confirmBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_FREE },
   { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1, category: CATEGORY_FREE },

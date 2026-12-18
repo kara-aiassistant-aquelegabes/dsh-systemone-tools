@@ -135,6 +135,40 @@ export interface ToolRegistryService {
   [key: string]: unknown;
 }
 
+/** Invocation policy of one skill summary. */
+export interface SkillInvocationPolicy {
+  modelInvocable?: boolean;
+  userInvocable?: boolean;
+  [key: string]: unknown;
+}
+
+/** One skill summary returned by the DSH skill registry. */
+export interface SkillSummary {
+  name: string;
+  description: string;
+  whenToUse?: string;
+  invocation?: SkillInvocationPolicy;
+  [key: string]: unknown;
+}
+
+/** Runtime skill registration accepted by the DSH skill registry. */
+export interface SkillRegistration {
+  name: string;
+  description: string;
+  content: string;
+  source?: string;
+  provider?: string;
+  invocation?: { modelInvocable: boolean; userInvocable: boolean };
+  [key: string]: unknown;
+}
+
+/** Skill registry service exposed by the host context. */
+export interface SkillRegistryService {
+  list(options?: { cwd?: string; scope?: unknown; signal?: AbortSignal }): Promise<SkillSummary[]>;
+  register(skill: SkillRegistration): (() => void) | void;
+  [key: string]: unknown;
+}
+
 /** Read-only route surface exposed by the web server. */
 export interface WebServerService {
   register(route: {
@@ -172,6 +206,7 @@ export interface PluginContext {
   get?(name: string): unknown;
   logger?: Logger;
   tools?: ToolRegistryService;
+  skills?: SkillRegistryService;
   webServer?: WebServerService;
   [key: string]: unknown;
 }
@@ -246,6 +281,11 @@ export interface ListModelsOptions {
 }
 
 /** Settings sections consumed by the gates and tools. */
+export interface GatesConfig {
+  enabled: boolean;
+  runInSubagents: boolean;
+}
+
 export interface ConclusionConfig {
   enabled: boolean;
   runInSubagents: boolean;
@@ -302,6 +342,16 @@ export interface ToolFitConfig {
   maxPerMinute: number;
 }
 
+export interface SkillFitConfig {
+  enabled: boolean;
+  runInSubagents: boolean;
+  fitAbove: number;
+  maxSkills: number;
+  maxCatalogChars: number;
+  excludeSkills: string[];
+  maxPerMinute: number;
+}
+
 export interface ToolsConfig {
   enabled: boolean;
   commandRisk: boolean;
@@ -309,6 +359,7 @@ export interface ToolsConfig {
   injectionScan: boolean;
   decide: boolean;
   toolFit: boolean;
+  skillFit: boolean;
 }
 
 /** Effective plugin configuration after schema defaults and volatile unwrapping. */
@@ -323,11 +374,13 @@ export interface ConfigShape {
   failOpen: boolean;
   privacy: { guard: boolean; action: 'skip' | 'deny'; markers: string[] };
   log: { enabled: boolean; dir: string };
+  gates: GatesConfig;
   conclusion: ConclusionConfig;
   bashRisk: BashRiskConfig;
   injection: InjectionConfig;
   free: FreeConfig;
   toolFit: ToolFitConfig;
+  skillFit: SkillFitConfig;
   tools: ToolsConfig;
   cache: { ttlMs: number };
 }

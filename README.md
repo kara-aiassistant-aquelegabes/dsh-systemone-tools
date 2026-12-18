@@ -3,20 +3,22 @@
 Decision tools for the [DeepSeek Harness](https://github.com/deepseek-ai/dsh) agent loop, driven by a
 decision model that answers with calibrated probabilities instead of prose.
 
-An agent that grades its own work grades it generously. This plugin moves four judgements out of the
+An agent that grades its own work grades it generously. This plugin moves five judgements out of the
 model's head and into a separate decision call, where the answer is a probability the plugin turns into
-policy: return the turn, deny the command, drop the paragraph, suggest the tools that fit the request.
+policy: return the turn, deny the command, drop the paragraph, suggest the tools that fit the request,
+suggest the skills that fit the request.
 
-It also exposes five tools the model can call on demand. `systemone_decide` is the general case: the
+It also exposes six tools the model can call on demand. `systemone_decide` is the general case: the
 model brings its own situation and question, reads the probabilities back, and is told to ask the human
 when the answer is not confident enough to act on. `systemone_tool_fit` ranks the tools available in the
-agent context against a user request.
+agent context against a user request, and `systemone_skill_fit` ranks the model-invocable skills available
+in the session. The plugin also registers the `systemone-tools` skill, explaining when to use each tool.
 
 It works with any decision endpoint and with any OpenAI-compatible chat API that can be asked for JSON.
 
 ## What it installs
 
-Four gates that run by themselves:
+Five gates that run by themselves:
 
 | Gate | Hook | Question it answers |
 |---|---|---|
@@ -24,20 +26,25 @@ Four gates that run by themselves:
 | Shell risk gate | `tools/pre-execute` | How risky and how far out of scope is this command? |
 | Injection filter | `tools/post-execute` | Is this block of fetched text data, or an instruction aimed at the reader? |
 | Tool fit gate | `agent/pre-step` | Which available tools can resolve the user request? |
+| Skill fit gate | `agent/pre-step` | Which model-invocable skills can resolve the user request? |
 
 ### Turning the automatic gates off
 
-Each automatic gate has its own switch in the `Tools` tab of the settings page: `conclusion.enabled`,
-`bashRisk.enabled`, `injection.enabled` and `toolFit.enabled` (all default `true`). Turning a gate off
-skips its hook and also makes the fixed-question on-demand tool that shares the section answer
-`unavailable`; `systemone_decide` stays under `free.enabled`.
+The `Gates` tab of the settings page has a master switch for every automatic gate (`gates.enabled`), a
+master switch for gates in subagents (`gates.runInSubagents`), and one switch per gate:
+`conclusion.enabled`, `bashRisk.enabled`, `injection.enabled`, `toolFit.enabled` and `skillFit.enabled`
+(all default `true`). Turning a gate off skips its hook and also makes the fixed-question on-demand tool
+that shares the section answer `unavailable`; `systemone_decide` stays under `free.enabled`. Turning the
+master switch off disables every gate and the five fixed-question tools; `systemone_decide` stays
+available. The per-gate switches keep their saved values while a master is off.
 
-Each gate also has a switch for subagent sessions: `conclusion.runInSubagents`, `bashRisk.runInSubagents`
-`injection.runInSubagents` and `toolFit.runInSubagents`, all default `true`. Turned off, only that gate's
-hook skips an agent whose session header marks it as a subagent (`origin: "subagent"`, a delegation depth
-above zero, or the runtime `subagentDepth`). Root sessions, side conversations and rewind children keep
-every gate, a call without an agent keeps its gate, and the five on-demand tools stay available to
-subagents.
+Each gate also has a switch for subagent sessions in the `Subagents` subsection of the `Gates` tab:
+`conclusion.runInSubagents`, `bashRisk.runInSubagents`, `injection.runInSubagents`,
+`toolFit.runInSubagents` and `skillFit.runInSubagents`, all default `true`. With `gates.runInSubagents`
+off, every gate skips subagents regardless of the per-gate switches. A gate turned off for subagents
+skips an agent whose session header marks it as a subagent (`origin: "subagent"`, a delegation depth above
+zero, or the runtime `subagentDepth`). Root sessions, side conversations and rewind children keep every
+gate, a call without an agent keeps its gate, and the six on-demand tools stay available to subagents.
 
 ### Git and installs are carved out of the shell gate
 
@@ -103,7 +110,33 @@ selected names, threshold and counts, never the request text or the catalog. The
 `systemone_tool_fit` tool runs the same scoring for its caller and is limited by
 `toolFit.maxPerMinute` (default `20` per session).
 
-Five tools the model can call on demand:
+### Skill fit gate and `systemone_skill_fit`
+
+The skill fit gate uses the same human-message trigger as the tool fit gate, but reads the session skill
+catalog through `ctx.skills.list({ cwd, scope: agent, signal })`. Only skills whose invocation policy
+marks them model-invocable enter the catalog; `skillFit.excludeSkills` (default `[]`) removes names the
+deployment does not want suggested. Each entry carries `name` and `description`, with optional
+`whenToUse` guidance appended, clipped to `skillFit.maxDescriptionChars` (500). The decision model scores
+the catalog in parallel batches bounded by 24 skills and `skillFit.maxCatalogChars` (default `8000`).
+
+Skills whose probability reaches `skillFit.fitAbove` (default `0.65`) are selected, up to
+`skillFit.maxSkills` (default `3`). The gate appends an advisory `[systemone skill fit]` notice naming
+the skills and percentages; it does not load or restrict a skill. The model loads a suggested skill with
+the `skill` tool. The audit log records selected names, counts, threshold and model, never the request or
+the catalog. The on-demand `systemone_skill_fit` tool runs the same scoring and is limited by
+`skillFit.maxPerMinute` (default `20` per session). Both fail open on provider or registry errors.
+
+### Embedded `systemone-tools` skill
+
+While the plugin is mounted and the host exposes `ctx.skills`, the plugin registers a runtime skill named
+`systemone-tools` with the provider label `systemone-tools`. Its description triggers on System One
+tools and on the plugin's notices; its body, shipped in `assets/systemone-tools.md`, covers the six
+tools, their arguments, returns and when to call each, the automatic gates, the advisory nature of the
+fit notices, the `confirm` rule of `systemone_decide`, privacy and limits. A project skill with the same
+name takes precedence under the DSH registry rules. If the skill service is absent or the asset cannot
+be read, the plugin still mounts its gates and tools and logs a warning.
+
+Six tools the model can call on demand:
 
 | Tool | Arguments | Returns |
 |---|---|---|
@@ -112,8 +145,10 @@ Five tools the model can call on demand:
 | `systemone_injection_scan` | `text`, `source` | `verdict`, `judged`, `blocks[]` |
 | `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold` |
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` |
+| `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` |
 
-And a tabbed settings form on the Plugins page, with `Tools`, `Thresholds` and `Free consultation` tabs.
+And a tabbed settings form on the Plugins page, with `Tools`, `Gates`, `Thresholds` and `Free
+consultation` tabs.
 
 ## The free consultation
 
@@ -205,16 +240,20 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `gates.enabled` | `true` | master switch for every automatic gate and its fixed-question tool |
+| `gates.runInSubagents` | `true` | master switch for running every gate in subagent sessions |
 | `conclusion.enabled` | `true` | switches the conclusion checker hook and its fixed-question tool |
 | `bashRisk.enabled` | `true` | switches the shell risk gate hook and its fixed-question tool |
 | `injection.enabled` | `true` | switches the injection filter hook and its fixed-question tool |
 | `toolFit.enabled` | `true` | switches the tool fit gate hook and its on-demand tool |
+| `skillFit.enabled` | `true` | switches the skill fit gate hook and its on-demand tool |
 | `conclusion.runInSubagents` | `true` | runs the conclusion checker in subagent sessions |
 | `bashRisk.runInSubagents` | `true` | runs the shell risk gate in subagent sessions |
 | `injection.runInSubagents` | `true` | runs the injection filter in subagent sessions |
 | `toolFit.runInSubagents` | `true` | runs the tool fit gate in subagent sessions |
-| `tools.enabled` | `true` | master switch for the five model-callable tools |
-| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide` and `toolFit`; takes effect on the next step |
+| `skillFit.runInSubagents` | `true` | runs the skill fit gate in subagent sessions |
+| `tools.enabled` | `true` | master switch for the six model-callable tools |
+| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide`, `toolFit` and `skillFit`; takes effect on the next step |
 
 ### Thresholds
 
@@ -234,16 +273,26 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `toolFit.maxTools` | `3` | ceiling of tools suggested per request |
 | `toolFit.maxCatalogChars` | `8000` | character budget for the tool catalog sent in each decision call |
 | `toolFit.maxPerMinute` | `20` | ceiling of on-demand tool fit calls per minute, per session |
+| `skillFit.fitAbove` | `0.65` | probability that a skill fits the request for it to be suggested |
+| `skillFit.maxSkills` | `3` | ceiling of skills suggested per request |
+| `skillFit.maxCatalogChars` | `8000` | character budget for the skill catalog sent in each decision call |
+| `skillFit.maxPerMinute` | `20` | ceiling of on-demand skill fit calls per minute, per session |
 
-The form exposes the fourteen switches (eight gate and subagent switches, the tools master and the five
-per-tool visibility switches), the twelve numbers and the two model selectors. Everything else stays in
-YAML: `log`, `free.enabled`, the provider, the pattern lists, the git, install and GitHub lists,
-`toolFit.maxCatalogChars`, `toolFit.excludeTools` and `toolFit.maxPerMinute`.
+The form exposes the nineteen switches (the two gate masters, the ten gate and subagent switches, the
+tools master and the six per-tool visibility switches), the fourteen numbers and the two model
+selectors. Everything else stays in YAML: `log`, `free.enabled`, the provider, the pattern lists, the
+git, install and GitHub lists, `toolFit.maxCatalogChars`, `toolFit.excludeTools`,
+`toolFit.maxPerMinute`, `skillFit.maxCatalogChars`, `skillFit.excludeSkills` and
+`skillFit.maxPerMinute`.
 
-The page opens on the `Tools` tab, which holds every switch in two labeled subsections (`Automatic
-gates` and `Model-callable tools`) and the description of each tool; with the tools master off, the
-five per-tool switches are disabled. The `Thresholds` tab holds `model` and the eight gate numbers
-(including the shell risk score, `toolFit.fitAbove` and `toolFit.maxTools`). The
+The page opens on the `Tools` tab, which holds the tools master switch (`Enable all tools`) and the six
+per-tool switches under `Model-callable tools`, with a description for each tool; with the tools master
+off, the six per-tool switches are disabled. The `Gates` tab holds two subsections: `Automatic gates`
+contains the `Enable all gates` master and the five gate switches, and `Subagents` contains the
+`Run all gates in subagents` master and the five gate subagent switches. With the gate master off, every
+other gate control is disabled; with the subagent master off, the per-gate subagent switches are
+disabled. The `Thresholds` tab holds `model`, the ten gate numbers (including the shell risk score,
+`toolFit.fitAbove`, `toolFit.maxTools`, `skillFit.fitAbove` and `skillFit.maxSkills`). The
 `Free consultation` tab carries `freeModel` and the four consultation numbers. Native `SegmentedTabs`
 switch the panels, and draft, status and model loading state stay in the page parent, so unsaved edits
 survive a tab switch. Labels, tool descriptions, model search strings, errors and plugin metadata ship
@@ -285,6 +334,9 @@ per verdict is visible in the log.
 - The tool fit gate sends the user request and the clipped tool catalog to the provider; the guard
   applies to that state, and the audit log records selected tool names and hashes, not the request or
   the catalog.
+- The skill fit gate sends the user request and the clipped skill catalog to the provider; the guard
+  applies to that state, and the audit log records selected skill names, counts, threshold and model,
+  not the request or the catalog.
 - The audit log records the verdict, the model and a hash of the state, never the state itself.
 - `log.dir` empty writes to `systemone-logs` inside the system temporary directory.
 
@@ -298,21 +350,23 @@ npm test
 tests, and runs both suites on Node 24. The Host suite runs every gate and every tool against a local
 fake endpoint: 48 cases plus the privacy guard,
 the circuit breaker, the log format, the two-turn evidence window, the partial-config merge, the disabled
-gates, the per-gate subagent switches, the partial settings carrying switches, the consultation ceiling and
-the disabled-consultation path. The plan-review skip predicate, the tool fit catalog, batching,
-thresholding and multi-tool merge, the tool fit gate, `systemone_tool_fit`, the rate limit and the
-per-tool registration switches are covered too, along with the structured route error codes and the
-registry-failure path. No network, no provider credit.
+gates, the master gate and subagent switches, the per-gate subagent switches, the partial settings
+carrying switches, the consultation ceiling and the disabled-consultation path. The plan-review skip
+predicate, the tool fit and skill fit catalogs, batching, thresholding and multi-tool merge, both fit
+gates, `systemone_tool_fit`, `systemone_skill_fit`, the rate limits, the embedded skill registration and
+disposal and the per-tool registration switches are covered too, along with the structured route error
+codes and the registry-failure path. No network, no provider credit.
 
 `npm test` also runs `test/client.test.ts`, an offline suite against the built `dist/client.js` with
 stubs for React and the native primitives. It checks the `plugins.row.config` registration, the
 `en`/`pt`/`es`/`zh` dictionary ids and
-key and placeholder parity, the locale metadata files, the `Tools`, `Thresholds` and
-`Free consultation` tabs and tabpanel attributes, the fourteen native `Switch` controls, their save and
-restore operations, the tool descriptions, the master-switch dependency, the adapted `SearchableSelect`
-and the native `Input` fallback, the localized route error mapping, parity between the client field
-bounds and the Host schema, the failure detail on a rejected save, malformed model responses, and that
-the client renders no raw `select`, `button` or `input` element.
+key and placeholder parity, the locale metadata files, the `Tools`, `Gates`, `Thresholds` and
+`Free consultation` tabs and tabpanel attributes, the nineteen native `Switch`
+controls, their save and restore operations, the tool descriptions, the master-switch dependencies
+(tools, gates and subagents), the adapted `SearchableSelect` and the native `Input` fallback, the
+localized route error mapping, parity between the client field bounds and the Host schema, the failure
+detail on a rejected save, malformed model responses, and that the client renders no raw `select`,
+`button` or `input` element.
 
 ## Development
 
@@ -326,9 +380,9 @@ index files `AGENTS.md` are generated with the coding-standards index script.
 ## Costs
 
 One decision call per inspected command, per turn that claims completion, per judged paragraph, per
-consultation, and one or more batched calls per user request in the tool fit gate. A state is a few
-hundred tokens. With the reference provider's decision model at US$ 0.042 per million input tokens, a
-thousand verdicts cost well under two cents.
+consultation, and one or more batched calls per user request in the tool fit and skill fit gates. A state
+is a few hundred tokens. With the reference provider's decision model at US$ 0.042 per million input
+tokens, a thousand verdicts cost well under two cents.
 
 ## Limits worth knowing
 
@@ -350,13 +404,18 @@ thousand verdicts cost well under two cents.
 - The tool fit gate only recommends tools. It does not execute them, restrict the visible set or extract
   arguments such as "5 carrots"; the model still makes the call. Under a PTC root `ctx.tools.getAll()`
   only offers `run_code`, so the gate sees no individual tools there.
+- The skill fit gate only recommends skills. It does not load them or restrict the skill catalog; the
+  model still calls the `skill` tool. The catalog comes from the session skill registry, so skills from
+  a provider that is unavailable during discovery are absent from that call.
+- The embedded `systemone-tools` skill is a runtime skill. A project skill with the same name takes
+  precedence, and the skill is registered only while the plugin's skill scope is live.
 - Per-tool visibility switches synchronize through `loader/volatile-update` and apply to the next model
   step. A tool already declared in a step in progress can fail as `UNKNOWN_TOOL` after its switch is
   turned off.
-- The tool fit gate acts only on real text in messages with `source.kind: 'user'`, and it ignores the
-  known synthetic DSH timeline and goal-reference notices. A third-party plugin that injects
-  conversational text under `source.kind: 'user'` with a new wording can still trigger it; that
-  residual limitation is the price of DSH not tagging those notices with their own source kind.
+- The tool fit and skill fit gates act only on real text in messages with `source.kind: 'user'`, and
+  they ignore the known synthetic DSH timeline and goal-reference notices. A third-party plugin that
+  injects conversational text under `source.kind: 'user'` with a new wording can still trigger them;
+  that residual limitation is the price of DSH not tagging those notices with their own source kind.
 - The hooks and `agent.steer` are DSH internals, not a stable public API. Run `npm test` after upgrading.
 
 ## License

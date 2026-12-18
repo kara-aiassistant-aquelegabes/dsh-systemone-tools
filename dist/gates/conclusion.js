@@ -8,9 +8,10 @@
 import crypto from 'node:crypto';
 import { tunables } from '../config-loader.js';
 import { logDirOf, makeRecorder, stateHash } from '../log.js';
-import { eventsOf, finalAssistantText, isSubagent } from '../session.js';
+import { eventsOf, finalAssistantText } from '../session.js';
 import { planReviewDismissed, turnEvidence } from '../state.js';
 import * as conclusion from '../tools/conclusion.js';
+import { gateApplies } from './switch.js';
 /** Steering rounds already spent per session and turn. */
 const rounds = new Map();
 /** Last evidence hash already steered per session and turn. */
@@ -55,9 +56,7 @@ export function mountConclusionGate(ctx, deps) {
         try {
             const config = deps.configOf();
             const section = config.conclusion;
-            if (section?.enabled !== true)
-                return;
-            if (section.runInSubagents === false && isSubagent(payload?.agent, logger))
+            if (!gateApplies(config, 'conclusion', payload?.agent, logger))
                 return;
             const agent = payload?.agent;
             const turn = typeof payload?.turn === 'number' ? payload.turn : 0;
