@@ -23,23 +23,23 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RowConfigPage` | 31-215 | `props: RowConfigProps` | Render the row configuration page. |
+| `RowConfigPage` | 31-227 | `props: RowConfigProps` | Render the row configuration page. |
 | `RowConfigPage.setField` | 55-59 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
 | `RowConfigPage.runMutation` | 62-76 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
 | `RowConfigPage.save` | 79-83 | none | Save every field whose draft differs from the Host snapshot. |
 | `RowConfigPage.reset` | 86-88 | none | Remove every override written by the form so schema defaults apply. |
-| `RowConfigPage.renderField` | 91-128 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+| `RowConfigPage.renderField` | 91-134 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
 
 ### `schema.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `readPath` | 200-207 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
-| `readDraft` | 215-234 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
-| `toConfigValue` | 243-254 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
-| `collectChanges` | 263-275 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
-| `buildModelOptions` | 291-315 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
-| `modelErrorText` | 328-348 | `error: unknown, t: Translate` | Localized text for a model-list error. |
+| `readPath` | 222-229 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
+| `readDraft` | 237-256 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
+| `toConfigValue` | 265-276 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
+| `collectChanges` | 285-297 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
+| `buildModelOptions` | 313-337 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
+| `modelErrorText` | 350-370 | `error: unknown, t: Translate` | Localized text for a model-list error. |
 
 ### `ui.ts`
 

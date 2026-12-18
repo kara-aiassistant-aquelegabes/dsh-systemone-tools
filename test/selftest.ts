@@ -16,9 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { Config } from '../dist/index.js';
 import { runBashChecks } from './selftest-bash.ts';
 import { runConclusionChecks, type SelftestEnv } from './selftest-conclusion.ts';
+import { runGateMasterChecks } from './selftest-gates.ts';
 import { runLiveChecks } from './selftest-live.ts';
 import { runRouteChecks } from './selftest-route.ts';
 import { runSettingsChecks } from './selftest-settings.ts';
+import { runSkillFitChecks } from './selftest-skill-fit.ts';
 import { runToolFitChecks } from './selftest-tool-fit.ts';
 import {
   KEY,
@@ -99,6 +101,7 @@ const expectedTools = [
   'systemone_injection_scan',
   'systemone_decide',
   'systemone_tool_fit',
+  'systemone_skill_fit',
 ];
 const missingTools = expectedTools.filter((name) => !ctx.registered.has(name));
 if (missingTools.length > 0) {
@@ -124,7 +127,9 @@ await runConclusionChecks(env);
 await runBashChecks(env);
 await runRouteChecks(env);
 await runSettingsChecks(env);
+await runGateMasterChecks(env);
 await runToolFitChecks(env);
+await runSkillFitChecks(env);
 await runLiveChecks(env);
 
 fake.server.close();

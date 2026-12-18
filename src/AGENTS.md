@@ -26,18 +26,25 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 54-56 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
-| `objectAt` | 59-65 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
-| `positiveInteger` | 68-74 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
-| `parseConfig` | 77-117 | `raw: unknown` | Validate the parsed JSON document once at startup. |
+| `fail` | 61-63 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
+| `objectAt` | 66-72 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
+| `positiveInteger` | 75-81 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
+| `parseConfig` | 84-130 | `raw: unknown` | Validate the parsed JSON document once at startup. |
+
+### `config-sections.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `buildGatesSection` | 14-29 | none | Build the master gate switches section. |
+| `buildSkillFitSection` | 37-90 | `defaults: { fitAbove: number; maxSkills: number; maxCatalogChars: number; }` | Build the skill fit gate section. |
 
 ### `exposed.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `registerTools` | 28-74 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
-| `registerTools.sync` | 40-59 | none | Register or remove tools so the registry matches the visibility switches. |
-| `registerTools.dispose` | 62-71 | none | Remove every registered tool. |
+| `registerTools` | 29-75 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
+| `registerTools.sync` | 41-60 | none | Register or remove tools so the registry matches the visibility switches. |
+| `registerTools.dispose` | 63-72 | none | Remove every registered tool. |
 
 ### `guard.ts`
 
@@ -49,13 +56,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 57-172 | `ctx: PluginContext, applied?: unknown` | Mount the four gates, the model route and the on-demand tools. |
-| `apply.configOf` | 60-60 | none | Read the effective configuration, resolving live overrides each time. |
-| `apply.syncTools` | 63-63 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
-| `apply.recordDecision` | 93-96 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 123-130 | none | Register the read-only models route and return its disposer. |
-| `apply.listTools` | 152-152 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 154-165 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply` | 65-203 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply.configOf` | 68-68 | none | Read the effective configuration, resolving live overrides each time. |
+| `apply.syncTools` | 72-72 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
+| `apply.recordDecision` | 106-109 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
+| `apply.mount` | 137-144 | none | Register the read-only models route and return its disposer. |
+| `apply.listTools` | 166-166 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 168-180 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 192-196 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
 
 ### `judge.ts`
 
@@ -136,6 +144,12 @@
 | `cwdOf` | 61-68 | `agent: AgentLike \| undefined, logger?: Logger` | Working directory of an agent session. |
 | `isSubagent` | 82-92 | `agent: AgentLike \| undefined, logger?: Logger` | Whether an agent drives a subagent session. |
 
+### `skill.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `registerSystemoneSkill` | 28-43 | `ctx: PluginContext, logger?: Logger` | Register the embedded skill on a context that carries `skills`. |
+
 ### `state.ts`
 
 | Function | Lines | Parameters | Description |
@@ -149,13 +163,36 @@
 | `planReviewDismissed` | 323-349 | `options: { events: readonly SessionEvent[]; turn: number }` | Whether the current turn ended with a dismissed plan review. |
 | `safeJSON` | 357-363 | `value: unknown` | Serialize tool arguments without throwing on circular values. |
 
+### `tool-decide.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `buildDecideToolDefinition` | 16-89 | `deps: Pick<ToolDependencies, 'configOf' \| 'judge' \| 'record'>` | Build the free consultation definition. |
+
 ### `tool-definitions.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `jsonSafe` | 37-50 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
-| `round` | 53-55 | `value: number` | Round a number to three decimals for the wire. |
-| `renderJson` | 58-60 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
-| `agentOf` | 63-65 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
-| `buildToolDefinitions` | 73-367 | `deps: ToolDependencies` | Build the five tool definitions. |
+| `buildToolDefinitions` | 23-29 | `deps: ToolDependencies` | Build the six tool definitions. |
+
+### `tool-fit-tools.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `buildFitToolDefinitions` | 23-223 | `deps: Pick<ToolDependencies, 'configOf' \| 'judge' \| 'record' \| 'listTools' \| 'skillsOf'>` | Build the tool fit and skill fit definitions. |
+
+### `tool-gates.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `buildGateToolDefinitions` | 22-157 | `deps: Pick<ToolDependencies, 'configOf' \| 'judge'>` | Build the command risk, conclusion check and injection scan definitions. |
+
+### `tool-support.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `jsonSafe` | 25-38 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
+| `round` | 41-43 | `value: number` | Round a number to three decimals for the wire. |
+| `renderJson` | 46-48 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
+| `agentOf` | 51-53 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
 <!-- agents-index:end -->

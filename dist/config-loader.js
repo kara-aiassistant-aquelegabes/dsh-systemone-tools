@@ -33,6 +33,7 @@ function parseConfig(raw) {
     }
     const root = raw;
     const toolFit = objectAt(root, 'toolFit');
+    const skillFit = objectAt(root, 'skillFit');
     const circuitBreaker = objectAt(root, 'circuitBreaker');
     const verdictCache = objectAt(root, 'verdictCache');
     const liveConfig = objectAt(root, 'liveConfig');
@@ -43,6 +44,11 @@ function parseConfig(raw) {
             toolsPerCall: positiveInteger(toolFit, 'toolsPerCall', 'toolFit.'),
             maxDescriptionChars: positiveInteger(toolFit, 'maxDescriptionChars', 'toolFit.'),
             maxRequestChars: positiveInteger(toolFit, 'maxRequestChars', 'toolFit.'),
+        }),
+        skillFit: Object.freeze({
+            skillsPerCall: positiveInteger(skillFit, 'skillsPerCall', 'skillFit.'),
+            maxDescriptionChars: positiveInteger(skillFit, 'maxDescriptionChars', 'skillFit.'),
+            maxRequestChars: positiveInteger(skillFit, 'maxRequestChars', 'skillFit.'),
         }),
         circuitBreaker: Object.freeze({
             failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),

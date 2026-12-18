@@ -3,6 +3,11 @@ export interface ToolFitLimits {
     readonly maxDescriptionChars: number;
     readonly maxRequestChars: number;
 }
+export interface SkillFitLimits {
+    readonly skillsPerCall: number;
+    readonly maxDescriptionChars: number;
+    readonly maxRequestChars: number;
+}
 export interface CircuitBreakerLimits {
     readonly failures: number;
     readonly parkMs: number;
@@ -24,6 +29,7 @@ export interface RateLimitLimits {
 }
 export interface Tunables {
     readonly toolFit: ToolFitLimits;
+    readonly skillFit: SkillFitLimits;
     readonly circuitBreaker: CircuitBreakerLimits;
     readonly verdictCache: VerdictCacheLimits;
     readonly liveConfig: LiveConfigLimits;

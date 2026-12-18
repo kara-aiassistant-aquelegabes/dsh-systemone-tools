@@ -6,9 +6,10 @@
  * reason so the agent can rewrite the command reversibly or ask the user.
  */
 import { logDirOf, makeRecorder, stateHash } from '../log.js';
-import { cwdOf, eventsOf, isSubagent } from '../session.js';
+import { cwdOf, eventsOf } from '../session.js';
 import { requestContext } from '../state.js';
 import * as bashRisk from '../tools/bash-risk.js';
+import { gateApplies } from './switch.js';
 import type { JudgeFn } from '../judge.js';
 import type { ConfigShape, PluginContext } from '../types.js';
 
@@ -28,8 +29,7 @@ export function mountBashRiskGate(
     try {
       const config = deps.configOf();
       const section = config.bashRisk;
-      if (section?.enabled !== true) return await next();
-      if (section.runInSubagents === false && isSubagent(exec.agent, logger)) return await next();
+      if (!gateApplies(config, 'bashRisk', exec.agent, logger)) return await next();
       if (exec.name === undefined || !bashRisk.toolNames.includes(exec.name)) return await next();
       const command = exec.arguments?.command;
       if (typeof command !== 'string' || !bashRisk.shouldInspect(command, section)) return await next();

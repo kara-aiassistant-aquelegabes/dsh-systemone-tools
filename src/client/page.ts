@@ -105,7 +105,13 @@ export function RowConfigPage(props: RowConfigProps): React.ReactElement {
     }
     if (field.kind === 'boolean') {
       const checked = draft[field.key] === true;
-      const disabledByParent = field.dependsOn !== undefined && draft[field.dependsOn] === false;
+      const parents =
+        field.dependsOn === undefined
+          ? []
+          : typeof field.dependsOn === 'string'
+            ? [field.dependsOn]
+            : [...field.dependsOn];
+      const disabledByParent = parents.some((key) => draft[key] === false);
       return renderBooleanField({
         field,
         id,
@@ -134,11 +140,17 @@ export function RowConfigPage(props: RowConfigProps): React.ReactElement {
     panelId: tab.panelId,
   }));
   const activeTabDef = TABS.find((tab) => tab.value === activeTab) ?? TABS[0];
-  const currentTab = activeTabDef ?? { value: CATEGORY_TOOLS, labelKey: 'tabTools', id: 'systemone-tab-tools', panelId: 'systemone-panel-tools' };
+  const currentTab = activeTabDef ?? {
+    value: TABS[0]?.value ?? 'tools',
+    labelKey: 'tabTools',
+    id: 'systemone-tab-tools',
+    panelId: 'systemone-panel-tools',
+  };
   const tabFields = FIELDS.filter((field) => field.category === currentTab.value);
+  const tabSections = SECTIONS.filter((sectionDef) => sectionDef.category === currentTab.value);
   const tabContent =
-    currentTab.value === CATEGORY_TOOLS
-      ? SECTIONS.map((sectionDef) => {
+    tabSections.length > 0
+      ? tabSections.map((sectionDef) => {
           const fields = tabFields.filter((field) => field.section === sectionDef.key);
           if (fields.length === 0) return null;
           return React.createElement(

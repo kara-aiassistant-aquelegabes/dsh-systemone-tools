@@ -1,5 +1,5 @@
 /**
- * System One tools: four decision gates and the configuration that governs
+ * System One tools: five decision gates and the configuration that governs
  * them.
  *
  * Every gate turns a typed question about a bounded piece of state into a
@@ -21,6 +21,7 @@ import { Config } from './config.js';
 import { mountBashRiskGate } from './gates/bash-risk.js';
 import { mountConclusionGate } from './gates/conclusion.js';
 import { mountInjectionGate } from './gates/injection.js';
+import { mountSkillFitGate } from './gates/skill-fit.js';
 import { mountToolFitGate } from './gates/tool-fit.js';
 import { createJudge, resetJudgeCache, resolveKey } from './judge.js';
 import { liveConfig, resetLiveConfig } from './live.js';
@@ -28,7 +29,14 @@ import { logDirOf, makeRecorder } from './log.js';
 import { plain } from './plain.js';
 import { PREFIX, createRouteHandler } from './route.js';
 import { registerTools } from './exposed.js';
-import type { AgentLike, ConfigShape, PluginContext, ToolRegistryService } from './types.js';
+import { registerSystemoneSkill } from './skill.js';
+import type {
+  AgentLike,
+  ConfigShape,
+  PluginContext,
+  SkillRegistryService,
+  ToolRegistryService,
+} from './types.js';
 
 /** Profile entry id; the settings namespace the live read goes through. */
 const NS = 'systemone-tools';
@@ -49,7 +57,7 @@ export const name = 'systemone-tools';
 export { Config, resetJudgeCache };
 
 /**
- * Mount the four gates, the model route and the on-demand tools.
+ * Mount the five gates, the embedded skill, the model route and the on-demand tools.
  *
  * @param ctx - cordis context.
  * @param applied - configuration resolved by the loader.
@@ -59,6 +67,7 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
   /** Read the effective configuration, resolving live overrides each time. */
   const configOf = (): ConfigShape => plain<ConfigShape>(liveConfig<ConfigShape>(ctx, NS, fallback));
   let toolsService: ToolRegistryService | undefined;
+  let skillsService: SkillRegistryService | undefined;
   /** Reconcile registered tools with the visibility switches; replaced on mount. */
   let syncTools: () => void = () => {};
   const logger = ctx.logger;
@@ -73,6 +82,8 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       model: config.model,
       askBelow: config.askBelow,
       settingsService: typeof ctx.get === 'function' && ctx.get('settings') !== undefined,
+      gates: config.gates?.enabled !== false,
+      gatesInSubagents: config.gates?.runInSubagents !== false,
       conclusion: config.conclusion?.enabled === true,
       bashRisk: config.bashRisk?.enabled === true,
       injection: config.injection?.enabled === true,
@@ -81,6 +92,8 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       injectionInSubagents: config.injection?.runInSubagents !== false,
       toolFit: config.toolFit?.enabled === true,
       toolFitInSubagents: config.toolFit?.runInSubagents !== false,
+      skillFit: config.skillFit?.enabled === true,
+      skillFitInSubagents: config.skillFit?.runInSubagents !== false,
       free: config.free?.enabled === true,
       tools: config.tools?.enabled === true,
     });
@@ -101,6 +114,7 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
   mountInjectionGate(ctx, { configOf, judge });
   mountConclusionGate(ctx, { configOf, judge });
   mountToolFitGate(ctx, { configOf, judge, toolsOf: () => toolsService });
+  mountSkillFitGate(ctx, { configOf, judge, skillsOf: () => skillsService });
 
   ctx.on('loader/volatile-update', () => {
     resetLiveConfig();
@@ -158,6 +172,7 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       judge,
       record: recordDecision,
       listTools,
+      skillsOf: () => skillsService,
     });
     syncTools = handle.sync;
     syncTools();
@@ -168,5 +183,21 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
     else if (ctx.tools !== undefined) mountTools(ctx);
   } catch (error) {
     logger?.warn?.(`tool registration failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  // The embedded skill is optional to this plugin in the same way as the tool
+  // registry: without a skill service the gates and tools still mount, and the
+  // skill fit gate simply has no catalog to score.
+  /** Mount the embedded skill on an injected scope and return its disposer. */
+  const mountSkills = (skillsCtx: PluginContext): (() => void) | void => {
+    skillsService = skillsCtx.skills;
+    if (skillsService === undefined) return;
+    return registerSystemoneSkill(skillsCtx, logger);
+  };
+  try {
+    if (typeof ctx.inject === 'function') ctx.inject(['skills'], mountSkills);
+    else if (ctx.skills !== undefined) mountSkills(ctx);
+  } catch (error) {
+    logger?.warn?.(`skill registration failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

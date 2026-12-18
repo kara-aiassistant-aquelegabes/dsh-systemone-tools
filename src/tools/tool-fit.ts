@@ -13,9 +13,16 @@ import {
   DEFAULT_MAX_TOOLS,
 } from '../config.js';
 import { tunables } from '../config-loader.js';
-import { certaintyOf, yesOf } from '../policy.js';
-import { clip } from '../state.js';
-import type { AnswerMap, JudgeOutcome, ProviderAnswer, Questions, ToolFitConfig } from '../types.js';
+import {
+  buildQuestions as catalogQuestions,
+  buildState as catalogState,
+  mergeSelected as catalogMerge,
+  scoreCatalog,
+  selectFitting as catalogSelect,
+  splitBatches as catalogBatches,
+} from './catalog-fit.js';
+import type { CatalogItem, FitBatch, FitOutcome, FitPrompt, ScoredItem } from './catalog-fit.js';
+import type { AnswerMap, JudgeOutcome, Questions, ToolFitConfig } from '../types.js';
 
 /** Gate identifier used in logs and circuit breaker keys. */
 export const id = 'toolFit';
@@ -27,38 +34,29 @@ export const DEFAULT_EXCLUDE = DEFAULT_EXCLUDED_TOOLS;
 export const TOOLS_PER_CALL = tunables.toolFit.toolsPerCall;
 
 /** One tool as sent to the decision model. */
-export interface CatalogTool {
-  name: string;
-  description: string;
-}
+export type CatalogTool = CatalogItem;
 
 /** One scored tool selected by the fitter. */
-export interface ScoredTool {
-  name: string;
-  probability: number;
-  certainty: number;
-}
+export type ScoredTool = ScoredItem;
 
 /** One provider-call batch of catalog tools. */
-export interface ToolBatch {
+export interface ToolBatch extends Omit<FitBatch, 'items'> {
   tools: CatalogTool[];
-  index: number;
-  total: number;
 }
 
 /** Result of scoring one tool catalog. */
-export interface ToolFitOutcome {
-  ok: boolean;
-  offered: number;
-  evaluated: number;
-  batches: number;
-  selected: ScoredTool[];
-  model?: string;
-  reason?: string;
-}
+export type ToolFitOutcome = FitOutcome;
 
-/** Round a number to three decimals for the wire. */
-const round = (value: number): number => (typeof value === 'number' ? Math.round(value * 1000) / 1000 : value);
+/** Tool-specific prompt labels of the shared catalog fitter. */
+const PROMPT: FitPrompt = {
+  catalogTitle: 'AVAILABLE TOOLS',
+  itemPrefix: 'tool',
+  question: (position, name) =>
+    `The user request in the state can be resolved, fully or in part, by calling tool_${position} ` +
+    `(${name}). Answer the probability that this tool should be used for the request.`,
+  trueCriterion: 'the tool directly helps resolve at least part of the user request',
+  falseCriterion: 'the tool does not help resolve the user request',
+};
 
 /**
  * Normalize the tools the fitter may recommend.
@@ -108,34 +106,11 @@ export function splitBatches(
   items: readonly CatalogTool[],
   config: Partial<Pick<ToolFitConfig, 'maxCatalogChars'>> = {},
 ): ToolBatch[] {
-  const maxChars =
-    typeof config.maxCatalogChars === 'number' && config.maxCatalogChars >= 1000
-      ? config.maxCatalogChars
-      : DEFAULT_MAX_CATALOG_CHARS;
-  const groups: CatalogTool[][] = [];
-  let current: CatalogTool[] = [];
-  let chars = 0;
-
-  for (const item of Array.isArray(items) ? items : []) {
-    const lineLength = item.name.length + 2 + String(item.description ?? '').length;
-    if (
-      current.length > 0 &&
-      (current.length >= TOOLS_PER_CALL || chars + lineLength + 1 > maxChars)
-    ) {
-      groups.push(current);
-      current = [];
-      chars = 0;
-    }
-    current.push(item);
-    chars += lineLength + 1;
-  }
-  if (current.length > 0) groups.push(current);
-
-  return groups.map((tools, position) => ({
-    tools,
-    index: position + 1,
-    total: groups.length,
-  }));
+  return catalogBatches(items, {
+    maxCatalogChars: config.maxCatalogChars,
+    perCall: TOOLS_PER_CALL,
+    defaultMaxCatalogChars: DEFAULT_MAX_CATALOG_CHARS,
+  }).map((batch) => ({ tools: batch.items, index: batch.index, total: batch.total }));
 }
 
 /**
@@ -151,19 +126,14 @@ export function buildState(options: {
   total: number;
   maxRequestChars?: number;
 }): string {
-  const { request, tools, index, total } = options;
-  const maxRequestChars = options.maxRequestChars ?? tunables.toolFit.maxRequestChars;
-  const lines = (Array.isArray(tools) ? tools : []).map(
-    (tool, position) =>
-      `tool_${position + 1}: ${tool.name}${tool.description ? `: ${tool.description}` : ''}`,
-  );
-  return [
-    'USER REQUEST:',
-    clip(String(request ?? '').trim(), maxRequestChars),
-    '',
-    `AVAILABLE TOOLS (batch ${index} of ${total}):`,
-    ...lines,
-  ].join('\n');
+  return catalogState({
+    request: options.request,
+    items: options.tools,
+    index: options.index,
+    total: options.total,
+    maxRequestChars: options.maxRequestChars ?? tunables.toolFit.maxRequestChars,
+    prompt: PROMPT,
+  });
 }
 
 /**
@@ -173,20 +143,7 @@ export function buildState(options: {
  * @returns typed questions keyed `tool_1`..`tool_n`.
  */
 export function buildQuestions(tools: readonly CatalogTool[]): Questions {
-  const questions: Questions = {};
-  (Array.isArray(tools) ? tools : []).forEach((tool, position) => {
-    questions[`tool_${position + 1}`] = {
-      type: 'noul',
-      instructions:
-        `The user request in the state can be resolved, fully or in part, by calling tool_${position + 1} ` +
-        `(${tool.name}). Answer the probability that this tool should be used for the request.`,
-      criteria: {
-        true: 'the tool directly helps resolve at least part of the user request',
-        false: 'the tool does not help resolve the user request',
-      },
-    };
-  });
-  return questions;
+  return catalogQuestions(tools, PROMPT);
 }
 
 /**
@@ -203,19 +160,7 @@ export function selectFitting(
   config: Partial<Pick<ToolFitConfig, 'fitAbove'>> = {},
 ): ScoredTool[] {
   const threshold = typeof config.fitAbove === 'number' ? config.fitAbove : DEFAULT_FIT_ABOVE;
-  const selected: ScoredTool[] = [];
-  (Array.isArray(tools) ? tools : []).forEach((tool, position) => {
-    const answer: ProviderAnswer | undefined = answers?.[`tool_${position + 1}`];
-    if (answer === null || answer === undefined || typeof answer !== 'object') return;
-    const probability = yesOf(answer);
-    if (!Number.isFinite(probability) || probability < threshold) return;
-    selected.push({
-      name: tool.name,
-      probability: round(probability),
-      certainty: round(certaintyOf(answer)),
-    });
-  });
-  return selected;
+  return catalogSelect(answers, tools, PROMPT, threshold);
 }
 
 /**
@@ -229,23 +174,7 @@ export function mergeSelected(
   lists: readonly (readonly ScoredTool[])[],
   maxTools: number = DEFAULT_MAX_TOOLS,
 ): ScoredTool[] {
-  const best = new Map<string, ScoredTool>();
-  for (const list of Array.isArray(lists) ? lists : []) {
-    for (const entry of Array.isArray(list) ? list : []) {
-      const current = best.get(entry.name);
-      if (current === undefined || entry.probability > current.probability) {
-        best.set(entry.name, entry);
-      }
-    }
-  }
-  const limit =
-    typeof maxTools === 'number' && maxTools > 0 ? Math.floor(maxTools) : DEFAULT_MAX_TOOLS;
-  return [...best.values()]
-    .sort(
-      (left, right) =>
-        right.probability - left.probability || left.name.localeCompare(right.name),
-    )
-    .slice(0, limit);
+  return catalogMerge(lists, maxTools);
 }
 
 /**
@@ -268,66 +197,20 @@ export async function scoreTools(options: {
   judgeTool?: string;
 }): Promise<ToolFitOutcome> {
   const { tools, request, config = {}, judge, signal, judgeTool = 'toolFit' } = options;
-  const items = catalog(tools, config);
-  const requestText = String(request ?? '').trim();
-  if (items.length === 0 || requestText.length === 0) {
-    return { ok: true, offered: 0, evaluated: 0, batches: 0, selected: [] };
-  }
-
-  const groups = splitBatches(items, config);
-  const outcomes = await Promise.all(
-    groups.map(async (group) => {
-      const state = buildState({
-        request: requestText,
-        tools: group.tools,
-        index: group.index,
-        total: group.total,
-      });
-      const questions = buildQuestions(group.tools);
-      try {
-        return { group, outcome: await judge(judgeTool, state, questions, signal) };
-      } catch (error) {
-        return {
-          group,
-          outcome: { failed: String(error instanceof Error ? error.message : error) } satisfies JudgeOutcome,
-        };
-      }
-    }),
-  );
-
-  const selected: ScoredTool[][] = [];
-  let evaluated = 0;
-  let answered = 0;
-  let model: string | undefined;
-  let reason: string | undefined;
-  for (const { group, outcome } of outcomes) {
-    if (outcome?.answers === undefined) {
-      reason = outcome?.skipped ?? outcome?.failed ?? reason;
-      continue;
-    }
-    answered += 1;
-    evaluated += group.tools.length;
-    if (typeof outcome.model === 'string' && outcome.model.length > 0) model = outcome.model;
-    selected.push(selectFitting(outcome.answers, group.tools, config));
-  }
-
-  if (answered === 0) {
-    return {
-      ok: false,
-      offered: items.length,
-      evaluated: 0,
-      batches: groups.length,
-      selected: [],
-      reason: String(reason ?? 'no answer'),
-    };
-  }
-
-  return {
-    ok: true,
-    offered: items.length,
-    evaluated,
-    batches: groups.length,
-    selected: mergeSelected(selected, config.maxTools),
-    ...(model === undefined ? {} : { model }),
-  };
+  return scoreCatalog({
+    items: catalog(tools, config),
+    request,
+    judge,
+    signal,
+    judgeTool,
+    prompt: PROMPT,
+    limits: {
+      perCall: TOOLS_PER_CALL,
+      maxDescriptionChars: tunables.toolFit.maxDescriptionChars,
+      maxRequestChars: tunables.toolFit.maxRequestChars,
+    },
+    threshold: config.fitAbove ?? DEFAULT_FIT_ABOVE,
+    maxItems: config.maxTools ?? DEFAULT_MAX_TOOLS,
+    maxCatalogChars: config.maxCatalogChars,
+  });
 }

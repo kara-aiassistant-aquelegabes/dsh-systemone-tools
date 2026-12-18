@@ -1,11 +1,11 @@
 /**
- * Client switch, save and restore behaviour checks.
+ * Client switch, master dependency, save and restore behaviour checks.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baseState, findAll, settle, setup } from './client-harness.ts';
 
-test('gate and subagent switches are native Switches bound to the config booleans', async (t) => {
+test('the Tools tab has a master switch and six native tool switches', async (t) => {
   const calls: Array<{ ops: unknown[]; revision: number | undefined }> = [];
   /** Record one form mutation for later assertions. */
   const mutate = (ops: unknown[], revision: number | undefined): Promise<boolean> => {
@@ -23,37 +23,25 @@ test('gate and subagent switches are native Switches bound to the config boolean
   tree = client.render({ mutate });
 
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 14);
+  assert.equal(switches.length, 7);
   const labels = switches.map((node) => node.props.label);
   assert.deepEqual(labels, [
-    'Enable the conclusion checker',
-    'Run the conclusion checker in subagents',
-    'Enable the shell risk gate',
-    'Run the shell risk gate in subagents',
-    'Enable the injection filter',
-    'Run the injection filter in subagents',
-    'Enable the tool fit gate',
-    'Run the tool fit gate in subagents',
-    'Offer model-callable tools',
+    'Enable all tools',
     'Command risk',
     'Conclusion check',
     'Injection scan',
     'Free consultation',
     'Tool fit',
+    'Skill fit',
   ]);
   for (const toggle of switches) {
     assert.equal(toggle.props.checked, true);
     assert.equal(toggle.props.disabled, false);
   }
+
   /** Find one switch by its accessible label. */
   const byLabel = (label: string) => switches.find((node) => node.props.label === label);
-  for (const label of [
-    'Enable the conclusion checker',
-    'Run the shell risk gate in subagents',
-    'Enable the tool fit gate',
-    'Command risk',
-    'Tool fit',
-  ]) {
+  for (const label of ['Command risk', 'Skill fit']) {
     const toggle = byLabel(label);
     assert.ok(toggle, label);
     (toggle.props.onChange as (next: boolean) => void)(false);
@@ -70,15 +58,96 @@ test('gate and subagent switches are native Switches bound to the config boolean
   assert.ok(calls[0]);
   assert.equal(calls[0].revision, 1);
   assert.deepEqual(calls[0].ops, [
-    { op: 'set', path: ['conclusion', 'enabled'], value: false },
-    { op: 'set', path: ['bashRisk', 'runInSubagents'], value: false },
-    { op: 'set', path: ['toolFit', 'enabled'], value: false },
     { op: 'set', path: ['tools', 'commandRisk'], value: false },
-    { op: 'set', path: ['tools', 'toolFit'], value: false },
+    { op: 'set', path: ['tools', 'skillFit'], value: false },
   ]);
+
+  // Turning the master off disables every per-tool switch without changing it.
+  const master = byLabel('Enable all tools');
+  assert.ok(master);
+  (master.props.onChange as (next: boolean) => void)(false);
+  tree = client.render({ mutate });
+  const afterMasterOff = findAll(tree, (node) => node.type === client.natives.Switch);
+  const masterAfter = afterMasterOff.find((node) => node.props.label === 'Enable all tools');
+  assert.ok(masterAfter);
+  assert.equal(masterAfter.props.disabled, false);
+  for (const node of afterMasterOff) {
+    if (node.props.label === 'Enable all tools') continue;
+    assert.equal(node.props.disabled, true, `${String(node.props.label)} must be disabled when the master is off`);
+  }
 });
 
-test('boolean switches default to true when the snapshot omits them and restore unsets them', async (t) => {
+test('the Gates tab holds the two master switches and the gate and subagent switches', async (t) => {
+  const client = setup({
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ models: ['typesafe/jev'] }) }),
+  });
+  t.after(() => client.restore());
+
+  let tree = client.render();
+  await settle();
+  tree = client.render();
+  const tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('gates');
+  tree = client.render();
+
+  const switches = findAll(tree, (node) => node.type === client.natives.Switch);
+  assert.equal(switches.length, 12);
+  assert.deepEqual(
+    switches.map((node) => node.props.label),
+    [
+      'Enable all gates',
+      'Enable the conclusion checker',
+      'Enable the shell risk gate',
+      'Enable the injection filter',
+      'Enable the tool fit gate',
+      'Enable the skill fit gate',
+      'Run all gates in subagents',
+      'Run the conclusion checker in subagents',
+      'Run the shell risk gate in subagents',
+      'Run the injection filter in subagents',
+      'Run the tool fit gate in subagents',
+      'Run the skill fit gate in subagents',
+    ],
+  );
+  for (const toggle of switches) {
+    assert.equal(toggle.props.checked, true);
+    assert.equal(toggle.props.disabled, false);
+  }
+
+  const master = switches.find((node) => node.props.label === 'Enable all gates');
+  assert.ok(master);
+  (master.props.onChange as (next: boolean) => void)(false);
+  tree = client.render();
+  const afterOff = findAll(tree, (node) => node.type === client.natives.Switch);
+  for (const node of afterOff) {
+    if (node.props.label === 'Enable all gates') continue;
+    assert.equal(node.props.disabled, true, `${String(node.props.label)} disabled when all gates are off`);
+  }
+  const masterAfter = afterOff.find((node) => node.props.label === 'Enable all gates');
+  assert.ok(masterAfter);
+  (masterAfter.props.onChange as (next: boolean) => void)(true);
+  tree = client.render();
+  const masterBack = findAll(tree, (node) => node.type === client.natives.Switch);
+  const subMaster = masterBack.find((node) => node.props.label === 'Run all gates in subagents');
+  assert.ok(subMaster);
+  (subMaster.props.onChange as (next: boolean) => void)(false);
+  tree = client.render();
+  const afterSubOff = findAll(tree, (node) => node.type === client.natives.Switch);
+  for (const node of afterSubOff) {
+    if (node.props.label === 'Enable all gates' || node.props.label === 'Run all gates in subagents') continue;
+    if (String(node.props.label).includes('subagents')) {
+      assert.equal(node.props.disabled, true, `${String(node.props.label)} disabled when subagent master is off`);
+    }
+  }
+  for (const label of ['Enable the conclusion checker', 'Enable the shell risk gate']) {
+    const node = afterSubOff.find((item) => item.props.label === label);
+    assert.ok(node, label);
+    assert.equal(node.props.disabled, false, `${label} stays independent of the subagent master`);
+  }
+});
+
+test('boolean switches default to true when the snapshot omits them and restore unsets every field', async (t) => {
   const calls: Array<{ ops: unknown[]; revision: number | undefined }> = [];
   /** Record one form mutation for later assertions. */
   const mutate = (ops: unknown[], revision: number | undefined): Promise<boolean> => {
@@ -96,15 +165,25 @@ test('boolean switches default to true when the snapshot omits them and restore 
     bashRisk: { blockAtRisk: 2, scopeBelow: 0.75 },
     injection: { blockAbove: 0.6, noteAbove: 0.4 },
     toolFit: { fitAbove: 0.65, maxTools: 3 },
+    skillFit: { fitAbove: 0.65, maxSkills: 3 },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
   let tree = client.render({ state, mutate });
   await settle();
   tree = client.render({ state, mutate });
-  const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 14);
-  for (const toggle of switches) assert.equal(toggle.props.checked, true);
+  const toolSwitches = findAll(tree, (node) => node.type === client.natives.Switch);
+  assert.equal(toolSwitches.length, 7);
+  for (const toggle of toolSwitches) assert.equal(toggle.props.checked, true);
+
+  const tab = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tab);
+  (tab.props.onChange as (value: string) => void)('gates');
+  tree = client.render({ state, mutate });
+  const gateSwitches = findAll(tree, (node) => node.type === client.natives.Switch);
+  assert.equal(gateSwitches.length, 12);
+  for (const toggle of gateSwitches) assert.equal(toggle.props.checked, true);
+
   const save = findAll(tree, (node) => node.type === client.natives.Button).find(
     (button) => button.props.children === 'Save',
   );
@@ -123,6 +202,8 @@ test('boolean switches default to true when the snapshot omits them and restore 
   const ops = firstCall.ops as Array<{ op: string; path: string[] }>;
   const paths = ops.map((op) => op.path.join('.'));
   for (const path of [
+    'gates.enabled',
+    'gates.runInSubagents',
     'conclusion.enabled',
     'conclusion.runInSubagents',
     'bashRisk.enabled',
@@ -131,12 +212,15 @@ test('boolean switches default to true when the snapshot omits them and restore 
     'injection.runInSubagents',
     'toolFit.enabled',
     'toolFit.runInSubagents',
+    'skillFit.enabled',
+    'skillFit.runInSubagents',
     'tools.enabled',
     'tools.commandRisk',
     'tools.conclusionCheck',
     'tools.injectionScan',
     'tools.decide',
     'tools.toolFit',
+    'tools.skillFit',
   ]) {
     assert.ok(paths.includes(path), `restore unsets ${path}`);
   }

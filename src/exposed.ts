@@ -1,5 +1,5 @@
 /**
- * Registration of the five model-callable tools.
+ * Registration of the six model-callable tools.
  *
  * Keeps the registered set synchronized with the visibility switches: the
  * master `tools.enabled` and the per-tool booleans under `tools`, applied on
@@ -8,7 +8,7 @@
 import { buildToolDefinitions } from './tool-definitions.js';
 import { resetWindows } from './rate-limit.js';
 import type { JudgeFn } from './judge.js';
-import type { AgentLike, ConfigShape, PluginContext } from './types.js';
+import type { AgentLike, ConfigShape, PluginContext, SkillRegistryService } from './types.js';
 
 /** Dependencies passed by the plugin entry to the tool registry. */
 export interface RegisterToolsDependencies {
@@ -16,6 +16,7 @@ export interface RegisterToolsDependencies {
   judge: JudgeFn;
   record: (entry: Record<string, unknown>) => void;
   listTools: (agent?: AgentLike) => unknown[];
+  skillsOf: () => SkillRegistryService | undefined;
 }
 
 /**
