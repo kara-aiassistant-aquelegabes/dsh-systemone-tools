@@ -45,12 +45,34 @@ export interface FakeTool {
   ): Promise<unknown>;
 }
 
+/** One skill exposed by the fake skill registry. */
+export interface FakeSkill {
+  name: string;
+  description: string;
+  whenToUse?: string;
+  invocation?: { modelInvocable?: boolean; userInvocable?: boolean };
+  [key: string]: unknown;
+}
+
+/** Fake DSH skill registry service. */
+export interface FakeSkills {
+  catalog: FakeSkill[];
+  registered: Map<string, Record<string, unknown>>;
+  registerCalls: number;
+  fail: boolean;
+  lastListOptions: { cwd?: string; scope?: unknown; signal?: AbortSignal } | undefined;
+  list(options?: { cwd?: string; scope?: unknown; signal?: AbortSignal }): Promise<FakeSkill[]>;
+  register(skill: Record<string, unknown> & { name?: string }): () => void;
+}
+
 /** Context double implementing the plugin context surface. */
 export interface FakeContext {
   handlers: Map<string, Handler>;
   registered: Map<string, FakeTool>;
   routes: Map<string, { kind: string; path: string; handler: unknown }>;
   registerCalls: number;
+  skills?: FakeSkills;
+  disposers: Array<() => void>;
   tools: {
     register(definition: unknown): () => void;
     getAll(): unknown[];
@@ -63,6 +85,7 @@ export interface FakeContext {
   effect(callback: () => unknown): () => void;
   get: (name: string) => unknown;
   logger: { warn(message: string): void };
+  dispose(): void;
 }
 
 /** Agent double with a scripted steered list and session events. */
@@ -109,6 +132,7 @@ export interface ToolResult {
   blocks?: Array<{ index: number; action?: string; label?: string; certainty?: number; excerpt?: string }>;
   resolved?: boolean;
   tools?: Array<{ name: string; probability: number; certainty: number }>;
+  skills?: Array<{ name: string; probability: number; certainty: number }>;
   offered?: number;
   evaluated?: number;
   model?: string;

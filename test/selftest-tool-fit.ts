@@ -176,7 +176,7 @@ export async function runToolFitChecks(env: SelftestEnv): Promise<void> {
       fitResult?.resolved !== true ||
       fitResult?.tools?.[0]?.name !== 'systemone_decide' ||
       fitResult?.tools?.length !== 2 ||
-      fitResult?.evaluated !== 4 ||
+      fitResult?.evaluated !== 5 ||
       fitResult?.threshold !== 0.65
     ) {
       fitNoticeProblems.push(`tool fit result is wrong: ${JSON.stringify(fitResult)}`);

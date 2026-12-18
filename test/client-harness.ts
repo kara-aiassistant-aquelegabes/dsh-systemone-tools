@@ -10,11 +10,13 @@ import { applyClient } from './client-runtime.ts';
 export function baseState(): Record<string, unknown> {
   return {
     model: 'typesafe/jev',
+    gates: { enabled: true, runInSubagents: true },
     conclusion: { enabled: true, runInSubagents: true, blockBelow: 0.5 },
     bashRisk: { enabled: true, runInSubagents: true, blockAtRisk: 2, scopeBelow: 0.75 },
     injection: { enabled: true, runInSubagents: true, blockAbove: 0.6, noteAbove: 0.4 },
     toolFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxTools: 3 },
-    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true },
+    skillFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxSkills: 3 },
+    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true, skillFit: true },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -130,20 +132,29 @@ export function nativeInput(root: unknown, natives: NativeStubs, id: string): Te
 
 /** Tool field keys of the Tools tab. */
 export const TOOLS_FIELDS = [
-  'conclusionEnabled',
-  'conclusionSubagents',
-  'bashRiskEnabled',
-  'bashRiskSubagents',
-  'injectionEnabled',
-  'injectionSubagents',
-  'toolFitEnabled',
-  'toolFitSubagents',
   'toolsEnabled',
   'toolCommandRisk',
   'toolConclusionCheck',
   'toolInjectionScan',
   'toolDecide',
   'toolToolFit',
+  'toolSkillFit',
+];
+
+/** Field keys of the Gates tab. */
+export const GATE_FIELDS = [
+  'gatesEnabled',
+  'conclusionEnabled',
+  'bashRiskEnabled',
+  'injectionEnabled',
+  'toolFitEnabled',
+  'skillFitEnabled',
+  'gatesSubagents',
+  'conclusionSubagents',
+  'bashRiskSubagents',
+  'injectionSubagents',
+  'toolFitSubagents',
+  'skillFitSubagents',
 ];
 
 /** Field keys of the Thresholds tab. */
@@ -157,6 +168,8 @@ export const THRESHOLD_FIELDS = [
   'askBelow',
   'toolFitAbove',
   'toolFitMaxTools',
+  'skillFitAbove',
+  'skillFitMaxSkills',
 ];
 
 /** Field keys of the Free consultation tab. */

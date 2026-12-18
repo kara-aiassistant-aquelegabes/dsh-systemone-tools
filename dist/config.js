@@ -9,6 +9,7 @@
  */
 import z from '@deepseek-ai/schemastery';
 import { defaultBaseURL, defaultModel } from './ask.js';
+import { buildGatesSection, buildSkillFitSection } from './config-sections.js';
 import * as bashRisk from './tools/bash-risk.js';
 /** Tools that never count as evidence or as fit targets by default. */
 export const DEFAULT_EXCLUDED_TOOLS = ['todo_write', 'ask_user_question'];
@@ -18,6 +19,8 @@ export const DEFAULT_CONFIRM_BELOW = 0.65;
 export const DEFAULT_FIT_ABOVE = 0.65;
 /** Default ceiling of tools suggested per request. */
 export const DEFAULT_MAX_TOOLS = 3;
+/** Default ceiling of skills suggested per request. */
+export const DEFAULT_MAX_SKILLS = 3;
 /** Default character budget for one tool-fit provider call. */
 export const DEFAULT_MAX_CATALOG_CHARS = 8000;
 /** Host Config schema for the System One tools. */
@@ -35,6 +38,7 @@ export const Config = z.object({
         .number()
         .min(0)
         .max(1)
+        .step(0.01)
         .default(0.65)
         .description('Below this certainty the gate does not decide on its own: it applies the section low-confidence action.')
         .volatile(),
@@ -75,6 +79,7 @@ export const Config = z.object({
             .description('Audit log directory. Empty writes to systemone-logs inside the system temporary directory.'),
     })
         .description('Audit.'),
+    gates: buildGatesSection(),
     conclusion: z
         .object({
         enabled: z.boolean().default(true).description('Checks whether the final message carries evidence.').volatile(),
@@ -87,6 +92,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(0.5)
             .description('Minimum probability of "unsupported" before the turn goes back to the agent.')
             .volatile(),
@@ -115,6 +121,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(3)
+            .step(0.1)
             .default(2)
             .description('Risk score from which the command is blocked.')
             .volatile(),
@@ -122,6 +129,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(0.75)
             .description('Minimum scope for the command to count as what the user asked for.')
             .volatile(),
@@ -182,6 +190,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(0.6)
             .description('Probability of an explicit instruction that removes the block.')
             .volatile(),
@@ -189,6 +198,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(0.4)
             .description('Probability from which the block gets annotated.')
             .volatile(),
@@ -213,6 +223,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(DEFAULT_CONFIRM_BELOW)
             .description('Below this certainty the consultation returns action=confirm instead of deciding on its own.')
             .volatile(),
@@ -220,6 +231,7 @@ export const Config = z.object({
             .number()
             .min(500)
             .max(40_000)
+            .step(100)
             .default(8_000)
             .description('Character ceiling for the state sent by the free consultation.')
             .volatile(),
@@ -227,6 +239,7 @@ export const Config = z.object({
             .number()
             .min(2)
             .max(10)
+            .step(1)
             .default(6)
             .description('Ceiling of alternatives per consultation.')
             .volatile(),
@@ -234,6 +247,7 @@ export const Config = z.object({
             .number()
             .min(1)
             .max(200)
+            .step(1)
             .default(20)
             .description('Ceiling of consultations per minute per session, so a loop does not turn into a bill.')
             .volatile(),
@@ -259,6 +273,7 @@ export const Config = z.object({
             .number()
             .min(0)
             .max(1)
+            .step(0.01)
             .default(DEFAULT_FIT_ABOVE)
             .description('Minimum probability that a tool fits the user request for it to be suggested.')
             .volatile(),
@@ -266,6 +281,7 @@ export const Config = z.object({
             .number()
             .min(1)
             .max(10)
+            .step(1)
             .default(DEFAULT_MAX_TOOLS)
             .description('Ceiling of tools suggested per request, even when several cross the threshold.')
             .volatile(),
@@ -287,6 +303,11 @@ export const Config = z.object({
             .description('Ceiling of on-demand tool fit calls per minute per session.'),
     })
         .description('Tool fit gate: suggests available tools that fit the user request.'),
+    skillFit: buildSkillFitSection({
+        fitAbove: DEFAULT_FIT_ABOVE,
+        maxSkills: DEFAULT_MAX_SKILLS,
+        maxCatalogChars: DEFAULT_MAX_CATALOG_CHARS,
+    }),
     tools: z
         .object({
         enabled: z
@@ -318,6 +339,11 @@ export const Config = z.object({
             .boolean()
             .default(true)
             .description('Offers systemone_tool_fit to the model.')
+            .volatile(),
+        skillFit: z
+            .boolean()
+            .default(true)
+            .description('Offers systemone_skill_fit to the model.')
             .volatile(),
     })
         .description('Tools on demand, with one visibility switch per tool.'),

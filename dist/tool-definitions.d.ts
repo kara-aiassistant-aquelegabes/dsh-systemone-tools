@@ -6,20 +6,13 @@
  * the state and reads back the decision. Both paths share `judge()`, so the
  * privacy guard, the circuit breaker and the audit log apply here too.
  */
-import { defineTool } from '@deepseek-ai/dsh-tools';
-import type { JudgeFn } from './judge.js';
-import type { AgentLike, ConfigShape } from './types.js';
-/** Dependencies shared by the five tool definitions. */
-export interface ToolDependencies {
-    configOf: () => ConfigShape;
-    judge: JudgeFn;
-    record: (entry: Record<string, unknown>) => void;
-    listTools: (agent?: AgentLike) => unknown[];
-}
+import type { defineTool } from '@deepseek-ai/dsh-tools';
+import type { ToolDependencies } from './tool-support.js';
+export type { ToolDependencies } from './tool-support.js';
 /**
- * Build the five tool definitions.
+ * Build the six tool definitions.
  *
- * @param deps - config reader, judge, audit recorder and visible-tool lister.
+ * @param deps - config reader, judge, audit recorder, visible-tool lister and skill registry getter.
  * @returns definitions keyed by tool switch name.
  */
 export declare function buildToolDefinitions(deps: ToolDependencies): Record<string, ReturnType<typeof defineTool>>;

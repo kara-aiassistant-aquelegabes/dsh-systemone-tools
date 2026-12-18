@@ -7,28 +7,47 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `mountBashRiskGate` | 21-79 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the shell risk gate listener on one plugin context. |
+| `mountBashRiskGate` | 22-79 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the shell risk gate listener on one plugin context. |
 
 ### `conclusion.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `corrective` | 29-40 | `text: string` | Build the corrective user message the loop consumes at its next step. |
-| `prune` | 43-49 | none | Keep the per-session maps bounded. |
-| `mountConclusionGate` | 57-125 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the conclusion checker listener on one plugin context. |
+| `corrective` | 30-41 | `text: string` | Build the corrective user message the loop consumes at its next step. |
+| `prune` | 44-50 | none | Keep the per-session maps bounded. |
+| `mountConclusionGate` | 58-125 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the conclusion checker listener on one plugin context. |
 
 ### `injection.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `sourceOf` | 21-31 | `args: unknown` | Read the origin of a tool call for the injection state. |
-| `mountInjectionGate` | 39-90 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
+| `mountInjectionGate` | 39-89 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
+
+### `request.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `humanRequestOf` | 23-43 | `messages: readonly PreStepMessage[] \| undefined` | Extract user-authored text from the claimed messages, ignoring notices. |
+
+### `skill-fit.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `skillFitNotice` | 33-46 | `selected: readonly ScoredSkill[]` | Build the advisory notice appended to the accepted step. |
+| `mountSkillFitGate` | 54-133 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn; skillsOf: () => SkillRegistryService \| undefined; }` | Mount the skill fit gate listener on one plugin context. |
+
+### `switch.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `gateEnabled` | 21-24 | `config: ConfigShape, name: GateName` | Whether a gate is enabled by the master switch and its own switch. |
+| `gateApplies` | 38-47 | `config: ConfigShape, name: GateName, agent: AgentLike \| undefined, logger?: Logger` | Whether a gate applies to one agent call. |
 
 ### `tool-fit.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `humanRequestOf` | 39-59 | `messages: readonly PreStepMessage[] \| undefined` | Extract user-authored text from the claimed messages, ignoring notices. |
-| `toolFitNotice` | 67-80 | `selected: readonly ScoredTool[]` | Build the advisory notice appended to the accepted step. |
-| `mountToolFitGate` | 88-157 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn; toolsOf: () => ToolRegistryService \| undefined; }` | Mount the tool fit gate listener on one plugin context. |
+| `toolFitNotice` | 32-45 | `selected: readonly ScoredTool[]` | Build the advisory notice appended to the accepted step. |
+| `mountToolFitGate` | 53-121 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn; toolsOf: () => ToolRegistryService \| undefined; }` | Mount the tool fit gate listener on one plugin context. |
 <!-- agents-index:end -->

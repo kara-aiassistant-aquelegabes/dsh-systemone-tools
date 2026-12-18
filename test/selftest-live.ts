@@ -40,12 +40,12 @@ export async function runLiveChecks(env: SelftestEnv): Promise<void> {
     resetLiveConfig();
     switchFitCtx.handlers.get('loader/volatile-update')?.();
   };
-  if (switchFitCtx.registered.size !== 5) {
-    switchProblems.push(`expected 5 tools at mount, got ${switchFitCtx.registered.size}`);
+  if (switchFitCtx.registered.size !== 6) {
+    switchProblems.push(`expected 6 tools at mount, got ${switchFitCtx.registered.size}`);
   }
   fitLive = { tools: { commandRisk: false } };
   syncSwitch();
-  if (switchFitCtx.registered.has('systemone_command_risk') || switchFitCtx.registered.size !== 4) {
+  if (switchFitCtx.registered.has('systemone_command_risk') || switchFitCtx.registered.size !== 5) {
     switchProblems.push(`commandRisk switch did not hide only that tool: ${switchFitCtx.registered.size}`);
   }
   const callsAfterFirstSync = switchFitCtx.registerCalls;
@@ -58,13 +58,18 @@ export async function runLiveChecks(env: SelftestEnv): Promise<void> {
   if (switchFitCtx.registered.size !== 0) switchProblems.push('master switch did not hide every tool');
   fitLive = { tools: { enabled: true } };
   syncSwitch();
-  if (switchFitCtx.registered.size !== 5) {
+  if (switchFitCtx.registered.size !== 6) {
     switchProblems.push(`master switch did not register the tools back: ${switchFitCtx.registered.size}`);
   }
   fitLive = { tools: { toolFit: false } };
   syncSwitch();
   if (switchFitCtx.registered.has('systemone_tool_fit') || !switchFitCtx.registered.has('systemone_decide')) {
     switchProblems.push('toolFit per-tool switch did not hide only systemone_tool_fit');
+  }
+  fitLive = { tools: { skillFit: false } };
+  syncSwitch();
+  if (switchFitCtx.registered.has('systemone_skill_fit') || !switchFitCtx.registered.has('systemone_tool_fit')) {
+    switchProblems.push('skillFit per-tool switch did not hide only systemone_skill_fit');
   }
   if (switchProblems.length > 0) failures.push({ name: 'tool-registration-switches', problems: switchProblems });
   resetLiveConfig();

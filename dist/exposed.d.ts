@@ -1,12 +1,13 @@
 import { resetWindows } from './rate-limit.js';
 import type { JudgeFn } from './judge.js';
-import type { AgentLike, ConfigShape, PluginContext } from './types.js';
+import type { AgentLike, ConfigShape, PluginContext, SkillRegistryService } from './types.js';
 /** Dependencies passed by the plugin entry to the tool registry. */
 export interface RegisterToolsDependencies {
     configOf: () => ConfigShape;
     judge: JudgeFn;
     record: (entry: Record<string, unknown>) => void;
     listTools: (agent?: AgentLike) => unknown[];
+    skillsOf: () => SkillRegistryService | undefined;
 }
 /**
  * Register the tools on `ctx.tools` and return the sync and dispose handles.

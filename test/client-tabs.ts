@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   FREE_FIELDS,
+  GATE_FIELDS,
   THRESHOLD_FIELDS,
   TOOLS_FIELDS,
+  baseState,
   fieldKeys,
   findAll,
   nativeInput,
@@ -14,7 +16,7 @@ import {
   setup,
 } from './client-harness.ts';
 
-test('the page uses SegmentedTabs with tabpanels and preserves the draft across tabs', async (t) => {
+test('the page uses SegmentedTabs with four tabs and preserves the draft across tabs', async (t) => {
   const client = setup({
     fetchImpl: async () => ({
       ok: true,
@@ -38,6 +40,7 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   assert.equal(typeof tabProps.onChange, 'function');
   assert.deepEqual(tabProps.items, [
     { value: 'tools', label: 'Tools', id: 'systemone-tab-tools', panelId: 'systemone-panel-tools' },
+    { value: 'gates', label: 'Gates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
     { value: 'thresholds', label: 'Thresholds', id: 'systemone-tab-thresholds', panelId: 'systemone-panel-thresholds' },
     { value: 'free', label: 'Free consultation', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
   ]);
@@ -58,10 +61,9 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
     ).length,
     0,
   );
-  const sectionHeadings = findAll(tree, (node) => node.type === 'h3');
   assert.deepEqual(
-    sectionHeadings.map((node) => node.props.children),
-    ['Automatic gates', 'Model-callable tools'],
+    findAll(tree, (node) => node.type === 'h3').map((node) => node.props.children),
+    ['Model-callable tools'],
   );
   const descriptions = findAll(tree, (node) => node.props?.['data-tool-description'] === true);
   assert.deepEqual(
@@ -72,17 +74,18 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
       'Scans an external text for hidden instructions aimed at the reader.',
       'Asks the decision model a free question and returns probabilities.',
       'Ranks the tools available in this context against a user request.',
+      'Ranks the skills available in this context against a user request.',
     ],
   );
-  const tools = findAll(tree, (node) => typeof node.props?.['data-tool'] === 'string');
   assert.deepEqual(
-    tools.map((node) => node.props['data-tool']),
+    findAll(tree, (node) => typeof node.props?.['data-tool'] === 'string').map((node) => node.props['data-tool']),
     [
       'systemone_command_risk',
       'systemone_conclusion_check',
       'systemone_injection_scan',
       'systemone_decide',
       'systemone_tool_fit',
+      'systemone_skill_fit',
     ],
   );
 
@@ -92,9 +95,27 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   assert.ok(buttonTexts.includes('Restore defaults'), 'restore uses a native Button');
   assert.equal(buttonTexts.includes('Refresh'), false, 'the model field lives in the thresholds tab');
 
-  const switchTab = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
-  assert.ok(switchTab);
-  (switchTab.props.onChange as (value: string) => void)('thresholds');
+  // Gates tab has its own sections and fields.
+  let tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('gates');
+  tree = client.render();
+  panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
+  assert.equal(panels.length, 1);
+  const gatePanel = panels[0];
+  assert.ok(gatePanel);
+  assert.equal(gatePanel.props.id, 'systemone-panel-gates');
+  assert.equal(gatePanel.props['aria-labelledby'], 'systemone-tab-gates');
+  assert.deepEqual(fieldKeys(tree), GATE_FIELDS);
+  assert.deepEqual(
+    findAll(tree, (node) => node.type === 'h3').map((node) => node.props.children),
+    ['Automatic gates', 'Subagents'],
+  );
+
+  // Thresholds tab holds the threshold fields and keeps edits in the draft.
+  tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('thresholds');
   tree = client.render();
   panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
   assert.equal(panels.length, 1);
@@ -122,10 +143,16 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   const toolFitMax = nativeInput(tree, client.natives, 'systemone-toolFitMaxTools');
   assert.ok(toolFitMax, 'tool fit max tools uses a native Input');
   assert.equal(toolFitMax.props.value, '3');
+  const skillFitAbove = nativeInput(tree, client.natives, 'systemone-skillFitAbove');
+  assert.ok(skillFitAbove, 'skill fit threshold uses a native Input');
+  assert.equal(skillFitAbove.props.value, '65');
+  const skillFitMax = nativeInput(tree, client.natives, 'systemone-skillFitMaxSkills');
+  assert.ok(skillFitMax, 'skill fit max skills uses a native Input');
+  assert.equal(skillFitMax.props.value, '3');
 
-  const freeTab = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
-  assert.ok(freeTab);
-  (freeTab.props.onChange as (value: string) => void)('free');
+  tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('free');
   tree = client.render();
   panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
   assert.equal(panels.length, 1);
@@ -141,14 +168,14 @@ test('the page uses SegmentedTabs with tabpanels and preserves the draft across 
   assert.ok(status);
   assert.equal(status.props.children, 'Unsaved changes');
 
-  const backToTools = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
-  assert.ok(backToTools);
-  (backToTools.props.onChange as (value: string) => void)('tools');
+  tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('tools');
   tree = client.render();
   assert.deepEqual(fieldKeys(tree), TOOLS_FIELDS);
-  const backToThresholds = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
-  assert.ok(backToThresholds);
-  (backToThresholds.props.onChange as (value: string) => void)('thresholds');
+  tabs = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(tabs);
+  (tabs.props.onChange as (value: string) => void)('thresholds');
   tree = client.render();
   assert.deepEqual(fieldKeys(tree), THRESHOLD_FIELDS);
   const conclusionAfterTabs = nativeInput(tree, client.natives, 'systemone-conclusionBlock');
@@ -179,46 +206,38 @@ test('the summary still runs hooks and the form handles missing and read-only st
   const buttons = findAll(readOnly, (node) => node.type === client.natives.Button);
   assert.ok(buttons.length > 0);
   for (const button of buttons) assert.equal(button.props.disabled, true);
-  const switches = findAll(readOnly, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 14);
-  for (const toggle of switches) assert.equal(toggle.props.disabled, true);
+  const toolSwitches = findAll(readOnly, (node) => node.type === client.natives.Switch);
+  assert.equal(toolSwitches.length, 7);
+  for (const toggle of toolSwitches) assert.equal(toggle.props.disabled, true);
+  const readTabs = findAll(readOnly, (node) => node.type === client.natives.SegmentedTabs)[0];
+  assert.ok(readTabs);
+  (readTabs.props.onChange as (value: string) => void)('gates');
+  const gateTree = client.render({ writable: false });
+  const gateSwitches = findAll(gateTree, (node) => node.type === client.natives.Switch);
+  assert.equal(gateSwitches.length, 12);
+  for (const toggle of gateSwitches) assert.equal(toggle.props.disabled, true);
 });
 
-test('model-callable tool switches follow the master switch', async (t) => {
+test('model-callable tool switches follow the tools master switch', async (t) => {
   const client = setup({
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ models: ['typesafe/jev'] }) }),
   });
   t.after(() => client.restore());
   const state = {
-    ...clientState(),
-    tools: { ...(clientState().tools as Record<string, unknown>), enabled: false },
+    ...baseState(),
+    tools: { ...(baseState().tools as Record<string, unknown>), enabled: false },
   };
   let tree = client.render({ state });
   await settle();
   tree = client.render({ state });
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  const toolLabels = ['Command risk', 'Conclusion check', 'Injection scan', 'Free consultation', 'Tool fit'];
+  const toolLabels = ['Command risk', 'Conclusion check', 'Injection scan', 'Free consultation', 'Tool fit', 'Skill fit'];
   for (const label of toolLabels) {
     const toggle = switches.find((node) => node.props.label === label);
     assert.ok(toggle, `missing switch ${label}`);
     assert.equal(toggle.props.disabled, true, `${label} must be disabled when the master is off`);
   }
-  const gate = switches.find((node) => node.props.label === 'Enable the conclusion checker');
-  assert.ok(gate);
-  assert.equal(gate.props.disabled, false, 'gate switches stay independent of the tools master');
+  const master = switches.find((node) => node.props.label === 'Enable all tools');
+  assert.ok(master);
+  assert.equal(master.props.disabled, false);
 });
-
-/** Reuse the harness base snapshot with a typed tools map. */
-function clientState(): Record<string, unknown> & { tools: Record<string, unknown> } {
-  const state = {
-    model: 'typesafe/jev',
-    conclusion: { enabled: true, runInSubagents: true, blockBelow: 0.5 },
-    bashRisk: { enabled: true, runInSubagents: true, blockAtRisk: 2, scopeBelow: 0.75 },
-    injection: { enabled: true, runInSubagents: true, blockAbove: 0.6, noteAbove: 0.4 },
-    toolFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxTools: 3 },
-    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true },
-    askBelow: 0.65,
-    free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
-  };
-  return state;
-}

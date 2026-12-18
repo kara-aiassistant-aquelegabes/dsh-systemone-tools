@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "System One Decision Tools",
-    "description": "Decision tools over the typesafe/jev model: an automatic conclusion checker, shell risk gate, external-content injection filter and tool fit gate inside the loop, plus five tools the model can call on demand, including a free consultation and a tool fit router for available tools."
+    "description": "Decision tools over the typesafe/jev model: an automatic conclusion checker, shell risk gate, external-content injection filter, tool fit gate and skill fit gate inside the loop, plus six tools the model can call on demand, including a free consultation, tool fit and skill fit, an embedded systemone-tools skill and a tabbed settings page."
   }
 }

@@ -4,6 +4,43 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.10.0 - 2026-12-18
+
+### Skill fit gate, tool and embedded skill
+
+- **Skill fit gate and tool.** Added the `skillFit` automatic gate on
+  `agent/pre-step` and the `systemone_skill_fit` tool. Both score the
+  model-invocable skills visible to the session against the user request in
+  bounded parallel batches and return the selected skills with probabilities
+  and certainty. The gate appends an advisory `[systemone skill fit]` notice;
+  the tool returns `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`
+  and `model`. `skillFit` has its own switch, subagent switch, threshold,
+  `maxSkills`, catalog budget, exclusion list and per-minute ceiling. The
+  shared fit engine now backs both tool fit and skill fit without changing
+  the tool fit API.
+- **Embedded `systemone-tools` skill.** The plugin registers a runtime skill
+  explaining the six System One tools, the automatic gates, the advisory fit
+  notices, the consultation `confirm` rule, privacy and limits. The body ships
+  in `assets/systemone-tools.md` and is included in the package.
+
+### Gate master switches and settings layout
+
+- **Master gate switches.** Added `gates.enabled` to turn every automatic gate
+  and fixed-question gate tool off at once and `gates.runInSubagents` to skip
+  every gate in subagent sessions. Per-gate switches keep their saved values
+  while a master is off; `systemone_decide` stays governed by `free.enabled`,
+  and the on-demand tools remain available in subagents.
+- **Tools and Gates tabs.** The settings page now opens `Tools`, with the
+  `Enable all tools` master and the six per-tool switches, then `Gates`,
+  divided into `Automatic gates` and `Subagents` subsections, followed by
+  `Thresholds` and `Free consultation`. Thresholds now include
+  `skillFit.fitAbove` and `skillFit.maxSkills`; all four locales and locale
+  metadata were updated.
+- **Tests and parity.** Added Host checks for skill fit, embedded skill
+  registration, master gate switches and subagent masters, and client checks
+  for the new tabs, masters, dependencies, locales and 19 switches / 14
+  numbers. Form schema parity, plugin audit and generated folder indexes pass.
+
 ## 1.9.2 - 2026-12-17
 
 ### Documentation correction

@@ -1,5 +1,5 @@
 /**
- * Registration of the five model-callable tools.
+ * Registration of the six model-callable tools.
  *
  * Keeps the registered set synchronized with the visibility switches: the
  * master `tools.enabled` and the per-tool booleans under `tools`, applied on

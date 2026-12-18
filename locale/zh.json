@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "System One 决策工具",
-    "description": "基于 typesafe/jev 模型的决策工具：在循环内运行的结论检查器、shell 风险门禁、外部内容注入过滤器和 tool fit 门禁，另有五个模型可按需调用的工具，其中包括一个自由咨询和一个针对可用工具的 tool fit 路由器。"
+    "description": "基于 typesafe/jev 模型的决策工具：在循环内运行的结论检查器、shell 风险门禁、外部内容注入过滤器、tool fit 门禁和 skill fit 门禁，另有六个模型可按需调用的工具，其中包括自由咨询、tool fit 和 skill fit、内置 systemone-tools 技能以及带选项卡的设置页面。"
   }
 }

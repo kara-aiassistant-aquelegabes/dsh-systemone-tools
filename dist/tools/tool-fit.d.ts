@@ -1,3 +1,4 @@
+import type { CatalogItem, FitBatch, FitOutcome, ScoredItem } from './catalog-fit.js';
 import type { AnswerMap, JudgeOutcome, Questions, ToolFitConfig } from '../types.js';
 /** Gate identifier used in logs and circuit breaker keys. */
 export declare const id = "toolFit";
@@ -6,32 +7,15 @@ export declare const DEFAULT_EXCLUDE: string[];
 /** Ceiling of tools judged in one provider call. */
 export declare const TOOLS_PER_CALL: number;
 /** One tool as sent to the decision model. */
-export interface CatalogTool {
-    name: string;
-    description: string;
-}
+export type CatalogTool = CatalogItem;
 /** One scored tool selected by the fitter. */
-export interface ScoredTool {
-    name: string;
-    probability: number;
-    certainty: number;
-}
+export type ScoredTool = ScoredItem;
 /** One provider-call batch of catalog tools. */
-export interface ToolBatch {
+export interface ToolBatch extends Omit<FitBatch, 'items'> {
     tools: CatalogTool[];
-    index: number;
-    total: number;
 }
 /** Result of scoring one tool catalog. */
-export interface ToolFitOutcome {
-    ok: boolean;
-    offered: number;
-    evaluated: number;
-    batches: number;
-    selected: ScoredTool[];
-    model?: string;
-    reason?: string;
-}
+export type ToolFitOutcome = FitOutcome;
 /**
  * Normalize the tools the fitter may recommend.
  *

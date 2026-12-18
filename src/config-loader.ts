@@ -13,6 +13,12 @@ export interface ToolFitLimits {
   readonly maxRequestChars: number;
 }
 
+export interface SkillFitLimits {
+  readonly skillsPerCall: number;
+  readonly maxDescriptionChars: number;
+  readonly maxRequestChars: number;
+}
+
 export interface CircuitBreakerLimits {
   readonly failures: number;
   readonly parkMs: number;
@@ -39,6 +45,7 @@ export interface RateLimitLimits {
 
 export interface Tunables {
   readonly toolFit: ToolFitLimits;
+  readonly skillFit: SkillFitLimits;
   readonly circuitBreaker: CircuitBreakerLimits;
   readonly verdictCache: VerdictCacheLimits;
   readonly liveConfig: LiveConfigLimits;
@@ -80,6 +87,7 @@ function parseConfig(raw: unknown): Tunables {
   }
   const root = raw as UnknownRecord;
   const toolFit = objectAt(root, 'toolFit');
+  const skillFit = objectAt(root, 'skillFit');
   const circuitBreaker = objectAt(root, 'circuitBreaker');
   const verdictCache = objectAt(root, 'verdictCache');
   const liveConfig = objectAt(root, 'liveConfig');
@@ -91,6 +99,11 @@ function parseConfig(raw: unknown): Tunables {
       toolsPerCall: positiveInteger(toolFit, 'toolsPerCall', 'toolFit.'),
       maxDescriptionChars: positiveInteger(toolFit, 'maxDescriptionChars', 'toolFit.'),
       maxRequestChars: positiveInteger(toolFit, 'maxRequestChars', 'toolFit.'),
+    }),
+    skillFit: Object.freeze({
+      skillsPerCall: positiveInteger(skillFit, 'skillsPerCall', 'skillFit.'),
+      maxDescriptionChars: positiveInteger(skillFit, 'maxDescriptionChars', 'skillFit.'),
+      maxRequestChars: positiveInteger(skillFit, 'maxRequestChars', 'skillFit.'),
     }),
     circuitBreaker: Object.freeze({
       failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),

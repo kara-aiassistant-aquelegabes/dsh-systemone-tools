@@ -43,9 +43,11 @@ module.exports = __toCommonJS(entry_exports);
 
 // src/client/locales.ts
 var en = {
-  summary: "Tools, switches and thresholds for the gates and the free consultation",
-  intro: "The Tools tab switches the automatic gates and chooses which model-callable tools are offered in the model context. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. Changes apply to the next judgement, without restarting.",
-  toolsEnabled: "Offer model-callable tools",
+  summary: "Tools, gates, switches and thresholds for the System One plugin",
+  intro: "The Tools tab switches the model-callable tools and chooses which ones are offered in the model context; Enable all tools is its master switch. The Gates tab switches the automatic gates and separates the Subagents controls, with a master switch for each group. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. Changes apply to the next judgement, without restarting.",
+  toolsEnabled: "Enable all tools",
+  gatesEnabled: "Enable all gates",
+  gatesSubagents: "Run all gates in subagents",
   conclusionEnabled: "Enable the conclusion checker",
   conclusionSubagents: "Run the conclusion checker in subagents",
   bashRiskEnabled: "Enable the shell risk gate",
@@ -54,6 +56,8 @@ var en = {
   injectionSubagents: "Run the injection filter in subagents",
   toolFitEnabled: "Enable the tool fit gate",
   toolFitSubagents: "Run the tool fit gate in subagents",
+  skillFitEnabled: "Enable the skill fit gate",
+  skillFitSubagents: "Run the skill fit gate in subagents",
   riskScore: "Shell gate: risk score that blocks (0 to 3)",
   askBelow: "Minimum certainty of a verdict",
   conclusionBlock: 'Conclusion checker: "unsupported" that returns the turn',
@@ -62,6 +66,8 @@ var en = {
   injectionNote: "Injection filter: suspicion that annotates the block",
   toolFitAbove: "Tool fit: probability that a tool fits the request",
   toolFitMaxTools: "Tool fit: maximum tools suggested per request",
+  skillFitAbove: "Skill fit: probability that a skill fits the request",
+  skillFitMaxSkills: "Skill fit: maximum skills suggested per request",
   toolCommandRisk: "Command risk",
   toolCommandRiskDescription: "Scores a shell command for risk and scope before it runs, without executing it.",
   toolConclusionCheck: "Conclusion check",
@@ -72,7 +78,10 @@ var en = {
   toolDecideDescription: "Asks the decision model a free question and returns probabilities.",
   toolToolFit: "Tool fit",
   toolToolFitDescription: "Ranks the tools available in this context against a user request.",
+  toolSkillFit: "Skill fit",
+  toolSkillFitDescription: "Ranks the skills available in this context against a user request.",
   tools: "tools",
+  skills: "skills",
   freeConfirm: "Consultation: minimum certainty before acting (below it, ask the user)",
   freeOptions: "Consultation: maximum alternatives per question",
   freePerMinute: "Consultation: maximum calls per minute",
@@ -101,9 +110,11 @@ var en = {
   modelsError: "The provider list is unavailable, type an id",
   tabsLabel: "Settings categories",
   tabTools: "Tools",
+  tabGates: "Gates",
   tabThresholds: "Thresholds",
   tabFree: "Free consultation",
   sectionGates: "Automatic gates",
+  sectionSubagents: "Subagents",
   sectionModelTools: "Model-callable tools",
   modelSearchLabel: "Search models",
   modelSearchEmpty: "No matching models",
@@ -116,9 +127,11 @@ var en = {
   modelsErrorMethod: "Method not allowed on the model route"
 };
 var pt = {
-  summary: "Ferramentas, chaves e limiares dos port\xF5es e da consulta livre",
-  intro: "A aba Ferramentas liga e desliga os port\xF5es autom\xE1ticos e escolhe quais ferramentas o modelo pode chamar no contexto. A aba Limiares re\xFAne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decis\xE3o geral, e o port\xE3o de tool fit tamb\xE9m a inclui no cat\xE1logo que pode sugerir. As mudan\xE7as valem no pr\xF3ximo julgamento, sem reiniciar.",
-  toolsEnabled: "Oferecer ferramentas cham\xE1veis pelo modelo",
+  summary: "Ferramentas, port\xF5es, chaves e limiares do plugin System One",
+  intro: "A aba Ferramentas liga e desliga as ferramentas cham\xE1veis pelo modelo e escolhe quais delas o modelo pode chamar no contexto; Ativar todas as ferramentas \xE9 o interruptor mestre. A aba Port\xF5es liga e desliga os port\xF5es autom\xE1ticos e separa os controles de Subagentes, com um interruptor mestre para cada grupo. A aba Limiares re\xFAne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decis\xE3o geral, e o port\xE3o de tool fit tamb\xE9m a inclui no cat\xE1logo que pode sugerir. As mudan\xE7as valem no pr\xF3ximo julgamento, sem reiniciar.",
+  toolsEnabled: "Ativar todas as ferramentas",
+  gatesEnabled: "Ativar todos os port\xF5es",
+  gatesSubagents: "Rodar todos os port\xF5es em subagentes",
   conclusionEnabled: "Ativar o checador de conclus\xE3o",
   conclusionSubagents: "Rodar o checador de conclus\xE3o em subagentes",
   bashRiskEnabled: "Ativar o porteiro do shell",
@@ -127,6 +140,8 @@ var pt = {
   injectionSubagents: "Rodar o filtro de inje\xE7\xE3o em subagentes",
   toolFitEnabled: "Ativar o port\xE3o de tool fit",
   toolFitSubagents: "Rodar o port\xE3o de tool fit em subagentes",
+  skillFitEnabled: "Ativar o port\xE3o de skill fit",
+  skillFitSubagents: "Rodar o port\xE3o de skill fit em subagentes",
   riskScore: "Porteiro do shell: nota de risco que barra (0 a 3)",
   askBelow: "Certeza m\xEDnima do veredito",
   conclusionBlock: 'Checador de conclus\xE3o: "n\xE3o sustentada" que devolve o turno',
@@ -135,6 +150,8 @@ var pt = {
   injectionNote: "Filtro de inje\xE7\xE3o: suspeita que anota o bloco",
   toolFitAbove: "Tool fit: probabilidade de uma ferramenta servir ao pedido",
   toolFitMaxTools: "Tool fit: m\xE1ximo de ferramentas sugeridas por pedido",
+  skillFitAbove: "Skill fit: probabilidade de uma skill servir ao pedido",
+  skillFitMaxSkills: "Skill fit: m\xE1ximo de skills sugeridas por pedido",
   toolCommandRisk: "Risco de comando",
   toolCommandRiskDescription: "Avalia risco e escopo de um comando de shell antes de execut\xE1-lo.",
   toolConclusionCheck: "Checar conclus\xE3o",
@@ -145,7 +162,10 @@ var pt = {
   toolDecideDescription: "Faz uma pergunta livre ao modelo de decis\xE3o e devolve probabilidades.",
   toolToolFit: "Tool fit",
   toolToolFitDescription: "Classifica as ferramentas dispon\xEDveis neste contexto contra um pedido do usu\xE1rio.",
+  toolSkillFit: "Skill fit",
+  toolSkillFitDescription: "Classifica as skills dispon\xEDveis neste contexto contra um pedido do usu\xE1rio.",
   tools: "ferramentas",
+  skills: "skills",
   freeConfirm: "Consulta: certeza m\xEDnima para agir (abaixo disso, perguntar ao usu\xE1rio)",
   freeOptions: "Consulta: m\xE1ximo de alternativas por pergunta",
   freePerMinute: "Consulta: m\xE1ximo de chamadas por minuto",
@@ -174,9 +194,11 @@ var pt = {
   modelsError: "A lista do provedor n\xE3o est\xE1 dispon\xEDvel, digite um id",
   tabsLabel: "Categorias de configura\xE7\xE3o",
   tabTools: "Ferramentas",
+  tabGates: "Port\xF5es",
   tabThresholds: "Limiares",
   tabFree: "Consulta livre",
   sectionGates: "Port\xF5es autom\xE1ticos",
+  sectionSubagents: "Subagentes",
   sectionModelTools: "Ferramentas cham\xE1veis pelo modelo",
   modelSearchLabel: "Buscar modelos",
   modelSearchEmpty: "Nenhum modelo encontrado",
@@ -189,9 +211,11 @@ var pt = {
   modelsErrorMethod: "M\xE9todo n\xE3o permitido na rota de modelos"
 };
 var es = {
-  summary: "Herramientas, interruptores y umbrales de las compuertas y de la consulta libre",
-  intro: "La pesta\xF1a Herramientas enciende y apaga las compuertas autom\xE1ticas y elige qu\xE9 herramientas puede llamar el modelo en el contexto. La pesta\xF1a Umbrales re\xFAne las probabilidades de corte y el selector de modelo. La pesta\xF1a Consulta libre configura la herramienta de decisi\xF3n general, y la compuerta de tool fit tambi\xE9n la incluye en el cat\xE1logo que puede sugerir. Los cambios se aplican en el pr\xF3ximo juicio, sin reiniciar.",
-  toolsEnabled: "Ofrecer herramientas que el modelo puede llamar",
+  summary: "Herramientas, compuertas, interruptores y umbrales del plugin System One",
+  intro: "La pesta\xF1a Herramientas enciende y apaga las herramientas que el modelo puede llamar y elige cu\xE1les se ofrecen en el contexto; Activar todas las herramientas es su interruptor maestro. La pesta\xF1a Compuertas enciende y apaga las compuertas autom\xE1ticas y separa los controles de Subagentes, con un interruptor maestro para cada grupo. La pesta\xF1a Umbrales re\xFAne las probabilidades de corte y el selector de modelo. La pesta\xF1a Consulta libre configura la herramienta de decisi\xF3n general, y la compuerta de tool fit tambi\xE9n la incluye en el cat\xE1logo que puede sugerir. Los cambios se aplican en el pr\xF3ximo juicio, sin reiniciar.",
+  toolsEnabled: "Activar todas las herramientas",
+  gatesEnabled: "Activar todas las compuertas",
+  gatesSubagents: "Ejecutar todas las compuertas en subagentes",
   conclusionEnabled: "Activar el verificador de conclusi\xF3n",
   conclusionSubagents: "Ejecutar el verificador de conclusi\xF3n en subagentes",
   bashRiskEnabled: "Activar la compuerta de riesgo del shell",
@@ -200,6 +224,8 @@ var es = {
   injectionSubagents: "Ejecutar el filtro de inyecci\xF3n en subagentes",
   toolFitEnabled: "Activar la compuerta de tool fit",
   toolFitSubagents: "Ejecutar la compuerta de tool fit en subagentes",
+  skillFitEnabled: "Activar la compuerta de skill fit",
+  skillFitSubagents: "Ejecutar la compuerta de skill fit en subagentes",
   riskScore: "Compuerta del shell: puntuaci\xF3n de riesgo que bloquea (0 a 3)",
   askBelow: "Certeza m\xEDnima del veredicto",
   conclusionBlock: 'Verificador de conclusi\xF3n: "no sustentada" que devuelve el turno',
@@ -208,6 +234,8 @@ var es = {
   injectionNote: "Filtro de inyecci\xF3n: sospecha que anota el bloqueo",
   toolFitAbove: "Tool fit: probabilidad de que una herramienta sirva a la solicitud",
   toolFitMaxTools: "Tool fit: m\xE1ximo de herramientas sugeridas por solicitud",
+  skillFitAbove: "Skill fit: probabilidad de que una skill sirva a la solicitud",
+  skillFitMaxSkills: "Skill fit: m\xE1ximo de skills sugeridas por solicitud",
   toolCommandRisk: "Riesgo del comando",
   toolCommandRiskDescription: "Eval\xFAa el riesgo y el alcance de un comando de shell antes de ejecutarlo.",
   toolConclusionCheck: "Verificar conclusi\xF3n",
@@ -218,7 +246,10 @@ var es = {
   toolDecideDescription: "Hace una pregunta libre al modelo de decisi\xF3n y devuelve probabilidades.",
   toolToolFit: "Tool fit",
   toolToolFitDescription: "Clasifica las herramientas disponibles en este contexto frente a una solicitud del usuario.",
+  toolSkillFit: "Skill fit",
+  toolSkillFitDescription: "Clasifica las skills disponibles en este contexto frente a una solicitud del usuario.",
   tools: "herramientas",
+  skills: "skills",
   freeConfirm: "Consulta: certeza m\xEDnima para actuar (por debajo, preguntar al usuario)",
   freeOptions: "Consulta: m\xE1ximo de alternativas por pregunta",
   freePerMinute: "Consulta: m\xE1ximo de llamadas por minuto",
@@ -247,9 +278,11 @@ var es = {
   modelsError: "La lista del proveedor no est\xE1 disponible, escribe un id",
   tabsLabel: "Categor\xEDas de configuraci\xF3n",
   tabTools: "Herramientas",
+  tabGates: "Compuertas",
   tabThresholds: "Umbrales",
   tabFree: "Consulta libre",
   sectionGates: "Compuertas autom\xE1ticas",
+  sectionSubagents: "Subagentes",
   sectionModelTools: "Herramientas que el modelo puede llamar",
   modelSearchLabel: "Buscar modelos",
   modelSearchEmpty: "Ning\xFAn modelo coincide",
@@ -262,9 +295,11 @@ var es = {
   modelsErrorMethod: "M\xE9todo no permitido en la ruta de modelos"
 };
 var zh = {
-  summary: "\u95E8\u7981\u548C\u81EA\u7531\u54A8\u8BE2\u7684\u5DE5\u5177\u3001\u5F00\u5173\u4E0E\u9608\u503C",
-  intro: "\u201C\u5DE5\u5177\u201D\u9009\u9879\u5361\u5F00\u5173\u81EA\u52A8\u95E8\u7981\uFF0C\u5E76\u9009\u62E9\u6A21\u578B\u4E0A\u4E0B\u6587\u4E2D\u63D0\u4F9B\u54EA\u4E9B\u53EF\u8C03\u7528\u5DE5\u5177\u3002\u201C\u9608\u503C\u201D\u9009\u9879\u5361\u4FDD\u5B58\u5224\u5B9A\u6982\u7387\u9608\u503C\u548C\u6A21\u578B\u9009\u62E9\u5668\u3002\u201C\u81EA\u7531\u54A8\u8BE2\u201D\u9009\u9879\u5361\u914D\u7F6E\u901A\u7528\u51B3\u7B56\u5DE5\u5177\uFF0Ctool fit \u95E8\u7981\u4E5F\u4F1A\u628A\u5B83\u7EB3\u5165\u53EF\u5EFA\u8BAE\u7684\u76EE\u5F55\u3002\u4FEE\u6539\u4F1A\u5728\u4E0B\u4E00\u6B21\u5224\u65AD\u65F6\u751F\u6548\uFF0C\u65E0\u9700\u91CD\u542F\u3002",
-  toolsEnabled: "\u63D0\u4F9B\u6A21\u578B\u53EF\u8C03\u7528\u5DE5\u5177",
+  summary: "System One \u63D2\u4EF6\u7684\u5DE5\u5177\u3001\u95E8\u7981\u3001\u5F00\u5173\u4E0E\u9608\u503C",
+  intro: "\u201C\u5DE5\u5177\u201D\u9009\u9879\u5361\u5F00\u5173\u6A21\u578B\u53EF\u8C03\u7528\u5DE5\u5177\u5E76\u9009\u62E9\u5728\u4E0A\u4E0B\u6587\u4E2D\u63D0\u4F9B\u54EA\u4E9B\u5DE5\u5177\uFF1B\u542F\u7528\u6240\u6709\u5DE5\u5177\u662F\u603B\u5F00\u5173\u3002\u201C\u95E8\u7981\u201D\u9009\u9879\u5361\u5F00\u5173\u81EA\u52A8\u95E8\u7981\uFF0C\u5E76\u5C06\u5B50\u4EE3\u7406\u63A7\u5236\u5206\u5F00\uFF0C\u6BCF\u7EC4\u5404\u6709\u4E00\u4E2A\u603B\u5F00\u5173\u3002\u201C\u9608\u503C\u201D\u9009\u9879\u5361\u4FDD\u5B58\u5224\u5B9A\u6982\u7387\u9608\u503C\u548C\u6A21\u578B\u9009\u62E9\u5668\u3002\u201C\u81EA\u7531\u54A8\u8BE2\u201D\u9009\u9879\u5361\u914D\u7F6E\u901A\u7528\u51B3\u7B56\u5DE5\u5177\uFF0Ctool fit \u95E8\u7981\u4E5F\u4F1A\u628A\u5B83\u7EB3\u5165\u53EF\u5EFA\u8BAE\u7684\u76EE\u5F55\u3002\u4FEE\u6539\u4F1A\u5728\u4E0B\u4E00\u6B21\u5224\u65AD\u65F6\u751F\u6548\uFF0C\u65E0\u9700\u91CD\u542F\u3002",
+  toolsEnabled: "\u542F\u7528\u6240\u6709\u5DE5\u5177",
+  gatesEnabled: "\u542F\u7528\u6240\u6709\u95E8\u7981",
+  gatesSubagents: "\u5728\u6240\u6709\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C\u95E8\u7981",
   conclusionEnabled: "\u542F\u7528\u7ED3\u8BBA\u68C0\u67E5\u5668",
   conclusionSubagents: "\u5728\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C\u7ED3\u8BBA\u68C0\u67E5\u5668",
   bashRiskEnabled: "\u542F\u7528 shell \u98CE\u9669\u95E8\u7981",
@@ -273,6 +308,8 @@ var zh = {
   injectionSubagents: "\u5728\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C\u6CE8\u5165\u8FC7\u6EE4\u5668",
   toolFitEnabled: "\u542F\u7528 tool fit \u95E8\u7981",
   toolFitSubagents: "\u5728\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C tool fit \u95E8\u7981",
+  skillFitEnabled: "\u542F\u7528 skill fit \u95E8\u7981",
+  skillFitSubagents: "\u5728\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C skill fit \u95E8\u7981",
   riskScore: "Shell \u95E8\u7981\uFF1A\u89E6\u53D1\u62E6\u622A\u7684\u98CE\u9669\u8BC4\u5206\uFF080 \u5230 3\uFF09",
   askBelow: "\u88C1\u51B3\u7684\u6700\u4F4E\u786E\u5B9A\u5EA6",
   conclusionBlock: "\u7ED3\u8BBA\u68C0\u67E5\u5668\uFF1A\u5224\u5B9A\u201C\u65E0\u4F9D\u636E\u201D\u5E76\u9000\u56DE\u672C\u8F6E\u7684\u6982\u7387",
@@ -281,6 +318,8 @@ var zh = {
   injectionNote: "\u6CE8\u5165\u8FC7\u6EE4\u5668\uFF1A\u53EF\u7591\u800C\u6807\u8BB0\u62E6\u622A\u7684\u6982\u7387",
   toolFitAbove: "Tool fit\uFF1A\u5DE5\u5177\u9002\u5408\u8BF7\u6C42\u7684\u6982\u7387",
   toolFitMaxTools: "Tool fit\uFF1A\u6BCF\u6B21\u8BF7\u6C42\u5EFA\u8BAE\u7684\u6700\u5927\u5DE5\u5177\u6570",
+  skillFitAbove: "Skill fit\uFF1A\u6280\u80FD\u9002\u5408\u8BF7\u6C42\u7684\u6982\u7387",
+  skillFitMaxSkills: "Skill fit\uFF1A\u6BCF\u6B21\u8BF7\u6C42\u5EFA\u8BAE\u7684\u6700\u5927\u6280\u80FD\u6570",
   toolCommandRisk: "\u547D\u4EE4\u98CE\u9669",
   toolCommandRiskDescription: "\u5728\u6267\u884C\u524D\u8BC4\u4F30 shell \u547D\u4EE4\u7684\u98CE\u9669\u548C\u8303\u56F4\u3002",
   toolConclusionCheck: "\u7ED3\u8BBA\u68C0\u67E5",
@@ -291,7 +330,10 @@ var zh = {
   toolDecideDescription: "\u5411\u51B3\u7B56\u6A21\u578B\u63D0\u51FA\u81EA\u7531\u95EE\u9898\u5E76\u8FD4\u56DE\u6982\u7387\u3002",
   toolToolFit: "Tool fit",
   toolToolFitDescription: "\u6839\u636E\u7528\u6237\u8BF7\u6C42\u5BF9\u5F53\u524D\u4E0A\u4E0B\u6587\u4E2D\u53EF\u7528\u7684\u5DE5\u5177\u8FDB\u884C\u6392\u5E8F\u3002",
+  toolSkillFit: "Skill fit",
+  toolSkillFitDescription: "\u6839\u636E\u7528\u6237\u8BF7\u6C42\u5BF9\u5F53\u524D\u4E0A\u4E0B\u6587\u4E2D\u53EF\u7528\u7684\u6280\u80FD\u8FDB\u884C\u6392\u5E8F\u3002",
   tools: "\u4E2A\u5DE5\u5177",
+  skills: "\u4E2A\u6280\u80FD",
   freeConfirm: "\u54A8\u8BE2\uFF1A\u884C\u52A8\u524D\u7684\u6700\u4F4E\u786E\u5B9A\u5EA6\uFF08\u4F4E\u4E8E\u6B64\u503C\u5219\u8BE2\u95EE\u7528\u6237\uFF09",
   freeOptions: "\u54A8\u8BE2\uFF1A\u6BCF\u4E2A\u95EE\u9898\u6700\u591A\u7684\u5907\u9009\u9879\u6570\u91CF",
   freePerMinute: "\u54A8\u8BE2\uFF1A\u6BCF\u5206\u949F\u6700\u591A\u8C03\u7528\u6B21\u6570",
@@ -320,9 +362,11 @@ var zh = {
   modelsError: "\u63D0\u4F9B\u65B9\u5217\u8868\u4E0D\u53EF\u7528\uFF0C\u8BF7\u8F93\u5165 id",
   tabsLabel: "\u914D\u7F6E\u5206\u7C7B",
   tabTools: "\u5DE5\u5177",
+  tabGates: "\u95E8\u7981",
   tabThresholds: "\u9608\u503C",
   tabFree: "\u81EA\u7531\u54A8\u8BE2",
   sectionGates: "\u81EA\u52A8\u95E8\u7981",
+  sectionSubagents: "\u5B50\u4EE3\u7406",
   sectionModelTools: "\u6A21\u578B\u53EF\u8C03\u7528\u5DE5\u5177",
   modelSearchLabel: "\u641C\u7D22\u6A21\u578B",
   modelSearchEmpty: "\u6CA1\u6709\u5339\u914D\u7684\u6A21\u578B",
@@ -346,10 +390,12 @@ var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/schema.ts
 var CATEGORY_TOOLS = "tools";
+var CATEGORY_GATES = "gates";
 var CATEGORY_THRESHOLDS = "thresholds";
 var CATEGORY_FREE = "free";
 var TABS = [
   { value: CATEGORY_TOOLS, labelKey: "tabTools", id: "systemone-tab-tools", panelId: "systemone-panel-tools" },
+  { value: CATEGORY_GATES, labelKey: "tabGates", id: "systemone-tab-gates", panelId: "systemone-panel-gates" },
   {
     value: CATEGORY_THRESHOLDS,
     labelKey: "tabThresholds",
@@ -359,18 +405,11 @@ var TABS = [
   { value: CATEGORY_FREE, labelKey: "tabFree", id: "systemone-tab-free", panelId: "systemone-panel-free" }
 ];
 var SECTIONS = [
-  { key: "gates", labelKey: "sectionGates" },
-  { key: "modelTools", labelKey: "sectionModelTools" }
+  { key: "modelTools", labelKey: "sectionModelTools", category: CATEGORY_TOOLS },
+  { key: "gates", labelKey: "sectionGates", category: CATEGORY_GATES },
+  { key: "subagents", labelKey: "sectionSubagents", category: CATEGORY_GATES }
 ];
 var FIELDS = [
-  { key: "conclusionEnabled", path: ["conclusion", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "conclusionSubagents", path: ["conclusion", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "bashRiskEnabled", path: ["bashRisk", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "bashRiskSubagents", path: ["bashRisk", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "injectionEnabled", path: ["injection", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "injectionSubagents", path: ["injection", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "toolFitEnabled", path: ["toolFit", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
-  { key: "toolFitSubagents", path: ["toolFit", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "gates" },
   { key: "toolsEnabled", path: ["tools", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "modelTools" },
   {
     key: "toolCommandRisk",
@@ -432,6 +471,30 @@ var FIELDS = [
     descriptionKey: "toolToolFitDescription",
     dependsOn: "toolsEnabled"
   },
+  {
+    key: "toolSkillFit",
+    path: ["tools", "skillFit"],
+    kind: "boolean",
+    unit: null,
+    defaultValue: true,
+    category: CATEGORY_TOOLS,
+    section: "modelTools",
+    toolName: "systemone_skill_fit",
+    descriptionKey: "toolSkillFitDescription",
+    dependsOn: "toolsEnabled"
+  },
+  { key: "gatesEnabled", path: ["gates", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates" },
+  { key: "conclusionEnabled", path: ["conclusion", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
+  { key: "bashRiskEnabled", path: ["bashRisk", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
+  { key: "injectionEnabled", path: ["injection", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
+  { key: "toolFitEnabled", path: ["toolFit", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
+  { key: "skillFitEnabled", path: ["skillFit", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
+  { key: "gatesSubagents", path: ["gates", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: "gatesEnabled" },
+  { key: "conclusionSubagents", path: ["conclusion", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
+  { key: "bashRiskSubagents", path: ["bashRisk", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
+  { key: "injectionSubagents", path: ["injection", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
+  { key: "toolFitSubagents", path: ["toolFit", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
+  { key: "skillFitSubagents", path: ["skillFit", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
   { key: "model", path: ["model"], kind: "model", unit: null, category: CATEGORY_THRESHOLDS },
   { key: "conclusionBlock", path: ["conclusion", "blockBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: "riskScore", path: ["bashRisk", "blockAtRisk"], kind: "score", unit: "score", min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },
@@ -441,6 +504,8 @@ var FIELDS = [
   { key: "askBelow", path: ["askBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: "toolFitAbove", path: ["toolFit", "fitAbove"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: "toolFitMaxTools", path: ["toolFit", "maxTools"], kind: "count", unit: "tools", min: 1, max: 10, step: 1, category: CATEGORY_THRESHOLDS },
+  { key: "skillFitAbove", path: ["skillFit", "fitAbove"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
+  { key: "skillFitMaxSkills", path: ["skillFit", "maxSkills"], kind: "count", unit: "skills", min: 1, max: 10, step: 1, category: CATEGORY_THRESHOLDS },
   { key: "freeModel", path: ["free", "model"], kind: "model", unit: null, inherit: true, category: CATEGORY_FREE },
   { key: "freeConfirm", path: ["free", "confirmBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_FREE },
   { key: "freeOptions", path: ["free", "maxOptions"], kind: "count", unit: "options", min: 2, max: 10, step: 1, category: CATEGORY_FREE },
@@ -899,7 +964,8 @@ function RowConfigPage(props) {
     }
     if (field.kind === "boolean") {
       const checked = draft[field.key] === true;
-      const disabledByParent = field.dependsOn !== void 0 && draft[field.dependsOn] === false;
+      const parents = field.dependsOn === void 0 ? [] : typeof field.dependsOn === "string" ? [field.dependsOn] : [...field.dependsOn];
+      const disabledByParent = parents.some((key) => draft[key] === false);
       return renderBooleanField({
         field,
         id,
@@ -927,9 +993,15 @@ function RowConfigPage(props) {
     panelId: tab.panelId
   }));
   const activeTabDef = TABS.find((tab) => tab.value === activeTab) ?? TABS[0];
-  const currentTab = activeTabDef ?? { value: CATEGORY_TOOLS, labelKey: "tabTools", id: "systemone-tab-tools", panelId: "systemone-panel-tools" };
+  const currentTab = activeTabDef ?? {
+    value: TABS[0]?.value ?? "tools",
+    labelKey: "tabTools",
+    id: "systemone-tab-tools",
+    panelId: "systemone-panel-tools"
+  };
   const tabFields = FIELDS.filter((field) => field.category === currentTab.value);
-  const tabContent = currentTab.value === CATEGORY_TOOLS ? SECTIONS.map((sectionDef) => {
+  const tabSections = SECTIONS.filter((sectionDef) => sectionDef.category === currentTab.value);
+  const tabContent = tabSections.length > 0 ? tabSections.map((sectionDef) => {
     const fields = tabFields.filter((field) => field.section === sectionDef.key);
     if (fields.length === 0) return null;
     return React3.createElement(

@@ -9,54 +9,19 @@
 import crypto from 'node:crypto';
 import { logDirOf, makeRecorder } from '../log.js';
 import { pct } from '../policy.js';
-import { isSubagent } from '../session.js';
 import * as toolFit from '../tools/tool-fit.js';
 import type { ScoredTool } from '../tools/tool-fit.js';
 import type { JudgeFn } from '../judge.js';
+import { humanRequestOf } from './request.js';
+import { gateApplies } from './switch.js';
 import type {
   ConfigShape,
   InjectedMessage,
   PreStepPayload,
-  PreStepMessage,
   PreStepDecision,
   PluginContext,
   ToolRegistryService,
 } from '../types.js';
-
-/** DSH notices that reuse `source.kind: "user"` but were not typed by a human. */
-const SYNTHETIC_USER_NOTICES = [
-  /^Continue task tree .+ from its saved progress\./,
-  /^User removed task tree .+ from this session\./,
-  /^Reference attachments for the goal objective\.$/,
-];
-
-/**
- * Extract user-authored text from the claimed messages, ignoring notices.
- *
- * @param messages - messages of the pre-step payload.
- * @returns joined human request text.
- */
-function humanRequestOf(messages: readonly PreStepMessage[] | undefined): string {
-  if (!Array.isArray(messages)) return '';
-  const parts: string[] = [];
-  for (const message of messages) {
-    if (message?.role !== 'user' || message?.source?.kind !== 'user') continue;
-    const content = message.content;
-    const text =
-      typeof content === 'string'
-        ? content.trim()
-        : Array.isArray(content)
-          ? content
-              .filter((block) => block?.type === 'text' && typeof block.text === 'string')
-              .map((block) => block.text ?? '')
-              .join('\n')
-              .trim()
-          : '';
-    if (text.length === 0 || SYNTHETIC_USER_NOTICES.some((pattern) => pattern.test(text))) continue;
-    parts.push(text);
-  }
-  return parts.join('\n');
-}
 
 /**
  * Build the advisory notice appended to the accepted step.
@@ -103,8 +68,7 @@ export function mountToolFitGate(
       if (decision?.kind === 'reject' || payload?.signal?.aborted) return decision;
       const config = deps.configOf();
       const section = config.toolFit;
-      if (section?.enabled !== true) return decision;
-      if (section.runInSubagents === false && isSubagent(payload?.agent, logger)) return decision;
+      if (!gateApplies(config, 'toolFit', payload?.agent, logger)) return decision;
       const request = humanRequestOf(payload?.messages);
       const toolsService = deps.toolsOf();
       if (request.length === 0 || typeof toolsService?.getAll !== 'function') return decision;

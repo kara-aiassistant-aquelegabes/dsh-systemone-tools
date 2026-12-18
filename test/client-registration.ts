@@ -43,15 +43,23 @@ test('dictionaries keep key and placeholder parity across en, pt, es and zh', ()
   const required = [
     'tabsLabel',
     'tabTools',
+    'tabGates',
     'tabThresholds',
     'tabFree',
     'sectionGates',
+    'sectionSubagents',
     'sectionModelTools',
     'toolsEnabled',
+    'gatesEnabled',
+    'gatesSubagents',
     'toolFitEnabled',
     'toolFitSubagents',
+    'skillFitEnabled',
+    'skillFitSubagents',
     'toolFitAbove',
     'toolFitMaxTools',
+    'skillFitAbove',
+    'skillFitMaxSkills',
     'toolCommandRisk',
     'toolCommandRiskDescription',
     'toolConclusionCheck',
@@ -62,6 +70,8 @@ test('dictionaries keep key and placeholder parity across en, pt, es and zh', ()
     'toolDecideDescription',
     'toolToolFit',
     'toolToolFitDescription',
+    'toolSkillFit',
+    'toolSkillFitDescription',
     'modelSearchLabel',
     'modelSearchEmpty',
     'modelSearchClear',
@@ -132,6 +142,6 @@ test('locale metadata files cover en, pt, es and zh and pt-BR is gone', () => {
     version: string;
     exports: Record<string, unknown>;
   };
-  assert.equal(manifest.version, '1.9.2');
+  assert.equal(manifest.version, '1.10.0');
   assert.equal(manifest.exports['./locale/*.json'], './locale/*.json');
 });
