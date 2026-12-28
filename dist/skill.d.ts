@@ -2,7 +2,7 @@ import type { Logger, PluginContext } from './types.js';
 /** Skill name shown in the session catalog. */
 export declare const SKILL_NAME = "systemone-tools";
 /** Trigger description shown in the session catalog. */
-export declare const SKILL_DESCRIPTION = "Use when deciding whether to call a System One tool (systemone_command_risk, systemone_conclusion_check, systemone_injection_scan, systemone_decide, systemone_tool_fit, systemone_skill_fit) or when a System One tool-fit, skill-fit or conclusion notice appears. Explains each tool, when it can be used, what it returns and when a probability is not worth a call.";
+export declare const SKILL_DESCRIPTION = "Use when deciding whether to call one of the seven System One tools (systemone_command_risk, systemone_conclusion_check, systemone_injection_scan, systemone_decide, systemone_tool_fit, systemone_skill_fit, systemone_plugin_audit), when you installed or are about to install a plugin and need a static audit, or when a System One tool-fit, skill-fit or conclusion notice appears. Explains each tool, when to use it, what it returns and when a probability is not worth a call.";
 /**
  * Register the embedded skill on a context that carries `skills`.
  *

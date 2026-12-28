@@ -30,8 +30,9 @@ export declare function resolveProfileDir(profile: string, env?: NodeJS.ProcessE
 /**
  * Resolve the profile this host process serves.
  *
- * The desktop shell profile wins, then the launcher's `profileContext`,
- * then the `--profile` flag, then the `web` default.
+ * The desktop shell profile wins, then the launcher's `profileContext`
+ * (published directly or under `current`), then the `--profile` flag,
+ * then the `web` default.
  *
  * @param get - typed service accessor over the plugin context.
  * @param argv - process arguments.

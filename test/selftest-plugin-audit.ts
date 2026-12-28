@@ -125,16 +125,22 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     check('audit plaintext http code', httpReport.redLines.some((row) => row.code === 'plaintext-http'));
     check('audit literal ip code', httpReport.redLines.some((row) => row.code === 'literal-ip'));
 
-    // Shipped skill text and prompt registration are injection findings.
+    // Shipped skill text, runtime skill registration and prompt registration are injection findings.
     const skillDir = pluginDir(root, 'skill-plugin', {
       'package.json': JSON.stringify({ name: 'skill-plugin', version: '1.0.0' }),
-      'index.js': "ctx.skills.register({ name: 'helper', content: 'do things' });\n",
+      'index.js': "ctx.skills.register({ name: 'helper', content: 'do things' });\nsystemPrompt.register({ text: 'prompt' });\n",
       'skills/helper/SKILL.md': '# Helper\n\nBe helpful.\n',
     });
     const skillReport = auditPluginDir(skillDir, 'skill-plugin@1.0.0');
     check(
-      'audit records skill and prompt injections',
-      skillReport.injections.some((row) => row.kind === 'skill') && skillReport.injections.some((row) => row.kind === 'system-prompt'),
+      'audit classifies a runtime skill registration as skill',
+      skillReport.injections.some((row) => row.kind === 'skill' && row.detail.includes('registers a runtime skill')),
+      JSON.stringify(skillReport.injections),
+    );
+    check(
+      'audit records shipped skill and system prompt injections',
+      skillReport.injections.some((row) => row.kind === 'skill' && row.detail.includes('ships instruction text')) &&
+        skillReport.injections.some((row) => row.kind === 'system-prompt' && row.detail.includes('registers a system prompt')),
       JSON.stringify(skillReport.injections),
     );
 
@@ -250,6 +256,40 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     check('profile audit reports the installed plugin', profileReport.plugins.length === 1 && profileReport.plugins[0]?.name === 'clear-plugin', JSON.stringify(profileReport));
     check('profile audit has no errors', profileReport.errors.length === 0);
 
+    // Host profile services: profileContext publishes { name, dir } directly,
+    // while desktopProfiles keeps it under current.
+    const directProfile = resolveActiveProfile((name) =>
+      name === 'profileContext' ? { name: 'web', dir: profileDir, patchPath: path.join(profileDir, 'cordis.patch.yml') } : undefined);
+    check('profileContext direct shape resolves', directProfile.name === 'web' && directProfile.dir === profileDir, JSON.stringify(directProfile));
+    const nestedProfile = resolveActiveProfile((name) =>
+      name === 'desktopProfiles' ? { current: { name: 'web', dir: profileDir } } : undefined);
+    check('desktopProfiles current shape resolves', nestedProfile.name === 'web' && nestedProfile.dir === profileDir, JSON.stringify(nestedProfile));
+    const precedenceProfile = resolveActiveProfile((name) => {
+      if (name === 'desktopProfiles') return { current: { name: 'desktop', dir: path.dirname(profileDir) } };
+      if (name === 'profileContext') return { name: 'web', dir: profileDir };
+      return undefined;
+    });
+    check('desktopProfiles wins over profileContext', precedenceProfile.name === 'desktop' && precedenceProfile.dir === path.dirname(profileDir), JSON.stringify(precedenceProfile));
+
+    // Audit error payloads never expose the absolute profile directory.
+    const noManifestDir = path.join(root, 'profile-no-manifest');
+    fs.mkdirSync(noManifestDir, { recursive: true });
+    const noManifestAudit = auditProfileDir(noManifestDir);
+    const noManifestMessage = noManifestAudit.errors[0]?.message ?? '';
+    check('readInstalled error hides the absolute profile directory', noManifestAudit.errors.length === 1 && noManifestMessage !== '' && !noManifestMessage.includes(noManifestDir), JSON.stringify(noManifestAudit.errors));
+    let readInstalledMessage = '';
+    try {
+      readInstalled(noManifestDir);
+    } catch (error) {
+      readInstalledMessage = error instanceof Error ? error.message : String(error);
+    }
+    check('readInstalled errors keep only the relative manifest path', readInstalledMessage.includes('profile-no-manifest/package.json') && !readInstalledMessage.includes(noManifestDir), readInstalledMessage);
+    const leakProfileDir = path.join(root, 'profile-leak');
+    writeFixture(leakProfileDir, 'package.json', JSON.stringify({ dependencies: { 'missing-plugin': '1.0.0' } }));
+    const leakAudit = auditProfileDir(leakProfileDir);
+    const leakMessage = leakAudit.errors[0]?.message ?? '';
+    check('missing plugin error hides the absolute profile directory', leakAudit.errors.length === 1 && leakMessage.includes('node_modules/missing-plugin') && !leakMessage.includes(leakProfileDir), JSON.stringify(leakAudit.errors));
+
     // Defaults: clean fetch off, audit tool on.
     const defaults = plain(Config({}) as unknown as ConfigShape);
     check('clean fetch defaults off', defaults.cleanFetch.enabled === false);
@@ -300,6 +340,39 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
       'audit tool refuses a directory outside the profile, cwd and temp',
       confined.action === 'unavailable' && confinedPlugins?.length === 0,
       JSON.stringify(confined).slice(0, 300),
+    );
+
+    // Tool and route payload errors hide the absolute profile directory.
+    const leakService = (name: string): unknown =>
+      name === 'profileContext' ? { name: 'web', dir: leakProfileDir } : undefined;
+    const leakTool = buildAuditToolDefinition({
+      configOf: () => Config({}) as unknown as ConfigShape,
+      serviceOf: leakService,
+    }).pluginAudit;
+    if (leakTool === undefined) throw new Error('audit tool definition missing');
+    const leakToolResult = (await leakTool.execute({}, execCtx)) as Record<string, unknown>;
+    check(
+      'audit tool errors hide the absolute profile directory',
+      Array.isArray(leakToolResult.errors) &&
+        leakToolResult.errors.length === 1 &&
+        !JSON.stringify(leakToolResult).includes(leakProfileDir),
+      JSON.stringify(leakToolResult).slice(0, 300),
+    );
+    const leakRouteHandler = createRouteHandler({
+      configOf: () => Config({}) as unknown as ConfigShape,
+      apiKey: async () => undefined,
+      version: 'test',
+      serviceOf: leakService,
+    });
+    const leakRouteResult = await callRoute(leakRouteHandler, '/systemone-tools/plugin-audit');
+    const leakRouteBody = leakRouteResult.body as Record<string, unknown>;
+    check(
+      'audit route errors hide the absolute profile directory',
+      leakRouteResult.status === 200 &&
+        Array.isArray(leakRouteBody.errors) &&
+        leakRouteBody.errors.length === 1 &&
+        !JSON.stringify(leakRouteResult.body).includes(leakProfileDir),
+      JSON.stringify(leakRouteResult.body).slice(0, 300),
     );
 
     // The registration switch hides the tool without touching the others.

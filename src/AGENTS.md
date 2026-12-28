@@ -177,7 +177,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `registerSystemoneSkill` | 28-43 | `ctx: PluginContext, logger?: Logger` | Register the embedded skill on a context that carries `skills`. |
+| `registerSystemoneSkill` | 29-44 | `ctx: PluginContext, logger?: Logger` | Register the embedded skill on a context that carries `skills`. |
 
 ### `state.ts`
 

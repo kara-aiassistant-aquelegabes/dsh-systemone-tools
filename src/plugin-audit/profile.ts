@@ -3,8 +3,10 @@
  *
  * The active profile comes from the host services when they name one (the
  * desktop shell, then the launcher), then from the `--profile` argument,
- * then the `web` default, mirroring the standalone trust scanner. All of it
- * is read-only: this module never installs, removes or writes anything.
+ * then the `web` default, mirroring the standalone trust scanner. The
+ * launcher publishes the profile directly while the desktop shell nests it
+ * under `current`. All of it is read-only: this module never installs,
+ * removes or writes anything.
  *
  * @module @kara/dsh-systemone-tools/plugin-audit/profile
  */
@@ -78,23 +80,28 @@ function argvProfile(argv: readonly string[]): string | undefined {
 }
 
 /**
- * Read the `current` field of a host profile service payload.
+ * Read the profile a host service publishes.
+ *
+ * The real `profileContext` service publishes `{ name, dir, ... }` directly,
+ * while the desktop shell service exposes it under `current`. Both shapes
+ * are narrowed with the same guard.
  *
  * @param get - typed service accessor over the plugin context.
  * @param serviceName - service to read.
  * @returns the narrowed profile the service publishes, when any.
  */
-function currentOf(get: (name: string) => unknown, serviceName: string): ActiveProfile | undefined {
+function serviceProfile(get: (name: string) => unknown, serviceName: string): ActiveProfile | undefined {
   const service = get(serviceName);
   if (typeof service !== 'object' || service === null) return undefined;
-  return hostProfile((service as { current?: unknown }).current);
+  return hostProfile(service) ?? hostProfile((service as { current?: unknown }).current);
 }
 
 /**
  * Resolve the profile this host process serves.
  *
- * The desktop shell profile wins, then the launcher's `profileContext`,
- * then the `--profile` flag, then the `web` default.
+ * The desktop shell profile wins, then the launcher's `profileContext`
+ * (published directly or under `current`), then the `--profile` flag,
+ * then the `web` default.
  *
  * @param get - typed service accessor over the plugin context.
  * @param argv - process arguments.
@@ -106,12 +113,33 @@ export function resolveActiveProfile(
   argv: readonly string[] = process.argv,
   env: NodeJS.ProcessEnv = process.env,
 ): ActiveProfile {
-  const shellProfile = currentOf(get, 'desktopProfiles');
+  const shellProfile = serviceProfile(get, 'desktopProfiles');
   if (shellProfile !== undefined) return shellProfile;
-  const launched = currentOf(get, 'profileContext');
+  const launched = serviceProfile(get, 'profileContext');
   if (launched !== undefined) return launched;
   const name = argvProfile(argv) ?? 'web';
   return { name, dir: resolveProfileDir(name, env) };
+}
+
+/**
+ * Short label for a profile directory without exposing its absolute path.
+ *
+ * @param profileDir - the absolute profile directory.
+ * @returns the directory basename, or `profile` when it has none.
+ */
+function profileLabel(profileDir: string): string {
+  return path.basename(profileDir) || 'profile';
+}
+
+/**
+ * Replace one profile directory prefix in error text with a placeholder.
+ *
+ * @param text - raw error text.
+ * @param profileDir - absolute profile directory to hide.
+ * @returns the text with that prefix replaced by `<profile>`.
+ */
+function hideProfilePath(text: string, profileDir: string): string {
+  return profileDir === '' ? text : text.split(profileDir).join('<profile>');
 }
 
 /**
@@ -124,16 +152,17 @@ export function resolveActiveProfile(
 export function readInstalled(profileDir: string): Record<string, string> {
   const pkgPath = path.join(profileDir, 'package.json');
   if (!fs.existsSync(profileDir)) {
-    throw new Error(`profile directory does not exist: ${profileDir}`);
+    throw new Error(`profile directory does not exist: ${profileLabel(profileDir)}`);
   }
   if (!fs.existsSync(pkgPath)) {
-    throw new Error(`profile package.json missing: ${pkgPath}`);
+    throw new Error(`profile package.json missing: ${profileLabel(profileDir)}/package.json`);
   }
   let manifest: { dependencies?: Record<string, string> };
   try {
     manifest = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { dependencies?: Record<string, string> };
   } catch (error) {
-    throw new Error(`profile package.json corrupt: ${error instanceof Error ? error.message : String(error)}`);
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`profile package.json corrupt: ${hideProfilePath(detail, profileDir)}`);
   }
   const installed: Record<string, string> = {};
   for (const [name, spec] of Object.entries(manifest.dependencies ?? {})) {

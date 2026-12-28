@@ -40,11 +40,11 @@ export declare function stripComments(content: string): string;
  */
 export declare function scanCapabilities(file: string, stripped: string, maxSnippetChars: number): AuditEvidence[];
 /**
- * Find prompt registrations in one stripped source file.
+ * Find prompt and runtime-skill registrations in one stripped source file.
  *
  * @param file - path relative to the package root.
  * @param stripped - comment-stripped source text.
- * @returns one injection finding per registering line.
+ * @returns one injection finding per registering line, with its kind.
  */
 export declare function scanPromptRegistrations(file: string, stripped: string): AuditInjection[];
 /**

@@ -19,6 +19,36 @@ import { CAPABILITY_ORDER, } from './types.js';
 /** Scripts npm runs at install time on the consumer's machine. */
 const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
 /**
+ * Replace absolute profile directory prefixes in error text with a placeholder.
+ *
+ * @param message - raw error or note text.
+ * @param roots - absolute profile directory forms to hide.
+ * @returns the text with every root replaced by `<profile>`.
+ */
+function hideProfilePaths(message, roots) {
+    const ordered = [...new Set(roots.filter((root) => root !== ''))].sort((left, right) => right.length - left.length);
+    let result = message;
+    for (const root of ordered)
+        result = result.split(root).join('<profile>');
+    return result;
+}
+/**
+ * Absolute forms of one profile directory, for path scrubbing.
+ *
+ * @param profileDir - the profile directory as resolved by the caller.
+ * @returns the given, resolved and canonical forms, deduplicated.
+ */
+function profileRootsOf(profileDir) {
+    const roots = [profileDir, path.resolve(profileDir)];
+    try {
+        roots.push(fs.realpathSync(profileDir));
+    }
+    catch {
+        // Keep the resolved forms when the directory cannot be read.
+    }
+    return [...new Set(roots.filter((root) => root !== ''))];
+}
+/**
  * Scan the package `cordis.patch.yml` for bundle overrides and disables.
  *
  * @param dir - package root.
@@ -26,6 +56,8 @@ const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
  * @returns injection findings, core targets touched and an optional note.
  */
 function scanPatch(dir, manifest) {
+    /** Replace the package root prefix in one fs error message. */
+    const scrub = (text) => (dir === '' ? text : text.split(dir).join('<package>'));
     const dsh = manifest.dsh;
     let declared;
     if (dsh !== null && typeof dsh === 'object') {
@@ -51,14 +83,14 @@ function scanPatch(dir, manifest) {
         text = fs.readFileSync(absolute, 'utf8');
     }
     catch (error) {
-        return { injections: [], coreTargets: [], note: `patch unreadable: ${error instanceof Error ? error.message : String(error)}` };
+        return { injections: [], coreTargets: [], note: `patch unreadable: ${scrub(error instanceof Error ? error.message : String(error))}` };
     }
     let parsed;
     try {
         parsed = loadYaml(text);
     }
     catch (error) {
-        return { injections: [], coreTargets: [], note: `patch unreadable: ${error instanceof Error ? error.message : String(error)}` };
+        return { injections: [], coreTargets: [], note: `patch unreadable: ${scrub(error instanceof Error ? error.message : String(error))}` };
     }
     if (!Array.isArray(parsed))
         return { injections: [], coreTargets: [], note: 'patch unreadable: not a list of rows' };
@@ -115,7 +147,7 @@ function capEvidence(evidence, limit) {
  */
 export function auditPluginDir(dir, spec, options) {
     if (!fs.existsSync(dir))
-        throw new Error(`plugin directory missing: ${dir}`);
+        throw new Error(`plugin directory missing: ${path.basename(dir) || 'plugin'}`);
     let root = dir;
     try {
         root = fs.realpathSync(dir);
@@ -130,7 +162,7 @@ export function auditPluginDir(dir, spec, options) {
     notes.push(...collected.notes);
     const hasManifest = Object.keys(manifest).length > 0;
     if (!hasManifest && collected.sources.size === 0 && collected.skills.size === 0) {
-        throw new Error(`no readable manifest or source files in ${dir}`);
+        throw new Error(`no readable manifest or source files in ${path.basename(dir) || 'plugin'}`);
     }
     const evidence = [];
     const destinations = [];
@@ -238,17 +270,19 @@ export function auditPluginDir(dir, spec, options) {
  */
 export function auditProfileDir(profileDir, options) {
     const limits = limitsOf(options);
-    const profile = path.basename(profileDir);
+    const profile = path.basename(profileDir) || 'profile';
+    const roots = profileRootsOf(profileDir);
     let installed;
     try {
         installed = readInstalled(profileDir);
     }
     catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
         return {
             profile,
             dir: profileDir,
             plugins: [],
-            errors: [{ name: '(profile)', spec: profileDir, message: error instanceof Error ? error.message : String(error) }],
+            errors: [{ name: '(profile)', spec: '', message: hideProfilePaths(message, roots) }],
             truncated: false,
         };
     }
@@ -268,14 +302,15 @@ export function auditProfileDir(profileDir, options) {
         }
         const dir = path.join(profileDir, 'node_modules', name);
         if (!fs.existsSync(dir)) {
-            errors.push({ name, spec, message: `declared plugin directory missing: ${dir}` });
+            errors.push({ name, spec, message: `declared plugin directory missing: node_modules/${name}` });
             continue;
         }
         try {
             plugins.push(auditPluginDir(dir, spec, options));
         }
         catch (error) {
-            errors.push({ name, spec, message: error instanceof Error ? error.message : String(error) });
+            const message = error instanceof Error ? error.message : String(error);
+            errors.push({ name, spec, message: hideProfilePaths(message, roots) });
         }
     }
     const verdictRank = { red: 0, review: 1, unknown: 2, clear: 3 };

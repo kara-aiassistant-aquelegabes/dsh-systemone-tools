@@ -206,26 +206,27 @@ export function scanCapabilities(file, stripped, maxSnippetChars) {
     return evidence;
 }
 /**
- * Find prompt registrations in one stripped source file.
+ * Find prompt and runtime-skill registrations in one stripped source file.
  *
  * @param file - path relative to the package root.
  * @param stripped - comment-stripped source text.
- * @returns one injection finding per registering line.
+ * @returns one injection finding per registering line, with its kind.
  */
 export function scanPromptRegistrations(file, stripped) {
     const findings = [];
     const lines = stripped.split('\n');
     for (let index = 0; index < lines.length; index += 1) {
         const line = lines[index] ?? '';
-        let detail;
-        if (/\bctx\s*\.\s*skills\s*\.\s*register\s*\(/.test(line))
-            detail = `registers a runtime skill (${file}:${index + 1})`;
-        else if (/system-prompt\/assemble/.test(line))
-            detail = `hooks the system-prompt assembly (${file}:${index + 1})`;
-        else if (/\bsystemPrompt\b|\bsystem_prompt\b/.test(line))
-            detail = `registers a system prompt (${file}:${index + 1})`;
-        if (detail !== undefined) {
-            findings.push({ kind: 'system-prompt', detail, bytes: Buffer.byteLength(line, 'utf8') });
+        const where = `${file}:${index + 1}`;
+        const bytes = Buffer.byteLength(line, 'utf8');
+        if (/\bctx\s*\.\s*skills\s*\.\s*register\s*\(/.test(line)) {
+            findings.push({ kind: 'skill', detail: `registers a runtime skill (${where})`, bytes });
+        }
+        else if (/system-prompt\/assemble/.test(line)) {
+            findings.push({ kind: 'system-prompt', detail: `hooks the system-prompt assembly (${where})`, bytes });
+        }
+        else if (/\bsystemPrompt\b|\bsystem_prompt\b/.test(line)) {
+            findings.push({ kind: 'system-prompt', detail: `registers a system prompt (${where})`, bytes });
         }
     }
     return findings;
