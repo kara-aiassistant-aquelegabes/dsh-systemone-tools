@@ -29,6 +29,8 @@ export declare function createRouteHandler(deps: {
     configOf: () => ConfigShape;
     apiKey: () => Promise<string | undefined>;
     version: string;
+    serviceOf?: (name: string) => unknown;
+    auditPayload?: () => unknown;
 }): (req: unknown, res: unknown) => Promise<void>;
 /** Clear the route cache (tests only). */
 export declare function resetRouteCache(): void;

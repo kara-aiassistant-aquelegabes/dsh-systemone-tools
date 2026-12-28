@@ -61,7 +61,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         stateChars: z<number, number, "defined">;
         includeTools: z<string[], string[], "defined">;
         excludeTools: z<string[], string[], "defined">;
-        onLowConfidence: z<"log" | "allow", "log" | "allow", "defined">;
+        onLowConfidence: z<"allow" | "log", "allow" | "log", "defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         runInSubagents: z<boolean, boolean, "volatile-defined">;
@@ -70,7 +70,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         stateChars: z<number, number, "defined">;
         includeTools: z<string[], string[], "defined">;
         excludeTools: z<string[], string[], "defined">;
-        onLowConfidence: z<"log" | "allow", "log" | "allow", "defined">;
+        onLowConfidence: z<"allow" | "log", "allow" | "log", "defined">;
     }>>, "plain">;
     bashRisk: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
@@ -152,6 +152,21 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         blockChars: z<number, number, "defined">;
         prefilter: z<string, string, "defined">;
     }>>, "plain">;
+    cleanFetch: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        maxResponseBytes: z<number, number, "defined">;
+        maxBodyChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxRedirects: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        maxResponseBytes: z<number, number, "defined">;
+        maxBodyChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxRedirects: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+    }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         model: z<string, string, "volatile-defined">;
@@ -211,6 +226,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
+        pluginAudit: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -219,6 +235,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
+        pluginAudit: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;
@@ -265,7 +282,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         stateChars: z<number, number, "defined">;
         includeTools: z<string[], string[], "defined">;
         excludeTools: z<string[], string[], "defined">;
-        onLowConfidence: z<"log" | "allow", "log" | "allow", "defined">;
+        onLowConfidence: z<"allow" | "log", "allow" | "log", "defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         runInSubagents: z<boolean, boolean, "volatile-defined">;
@@ -274,7 +291,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         stateChars: z<number, number, "defined">;
         includeTools: z<string[], string[], "defined">;
         excludeTools: z<string[], string[], "defined">;
-        onLowConfidence: z<"log" | "allow", "log" | "allow", "defined">;
+        onLowConfidence: z<"allow" | "log", "allow" | "log", "defined">;
     }>>, "plain">;
     bashRisk: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
@@ -356,6 +373,21 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         blockChars: z<number, number, "defined">;
         prefilter: z<string, string, "defined">;
     }>>, "plain">;
+    cleanFetch: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        maxResponseBytes: z<number, number, "defined">;
+        maxBodyChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxRedirects: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        maxResponseBytes: z<number, number, "defined">;
+        maxBodyChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxRedirects: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+    }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         model: z<string, string, "volatile-defined">;
@@ -415,6 +447,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
+        pluginAudit: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -423,6 +456,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         decide: z<boolean, boolean, "volatile-defined">;
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
+        pluginAudit: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;

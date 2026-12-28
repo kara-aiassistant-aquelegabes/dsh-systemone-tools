@@ -7,11 +7,12 @@
  */
 import type { LocaleDictionaries } from './types';
 import { activityEn, activityEs, activityPt, activityZh } from './locales-activity';
+import { auditEn, auditEs, auditPt, auditZh } from './locales-audit';
 
 const en: Record<string, string> = {
   summary: 'Tools, gates, switches and thresholds for the System One plugin',
   intro:
-    'The Tools tab switches the model-callable tools and chooses which ones are offered in the model context; Enable all tools is its master switch. The Gates tab switches the automatic gates and separates the Subagents controls, with a master switch for each group. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. Changes apply to the next judgement, without restarting.',
+    'The Tools tab switches the model-callable tools and chooses which ones are offered in the model context; Enable all tools is its master switch. The Gates tab switches the automatic gates and separates the Subagents controls, with a master switch for each group. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. The Plugins tab statically audits the installed plugins. Changes apply to the next judgement, without restarting.',
   toolsEnabled: 'Enable all tools',
   gatesEnabled: 'Enable all gates',
   gatesSubagents: 'Run all gates in subagents',
@@ -103,7 +104,7 @@ const en: Record<string, string> = {
 const pt: Record<string, string> = {
   summary: 'Ferramentas, portões, chaves e limiares do plugin System One',
   intro:
-    'A aba Ferramentas liga e desliga as ferramentas chamáveis pelo modelo e escolhe quais delas o modelo pode chamar no contexto; Ativar todas as ferramentas é o interruptor mestre. A aba Portões liga e desliga os portões automáticos e separa os controles de Subagentes, com um interruptor mestre para cada grupo. A aba Limiares reúne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decisão geral, e o portão de tool fit também a inclui no catálogo que pode sugerir. As mudanças valem no próximo julgamento, sem reiniciar.',
+    'A aba Ferramentas liga e desliga as ferramentas chamáveis pelo modelo e escolhe quais delas o modelo pode chamar no contexto; Ativar todas as ferramentas é o interruptor mestre. A aba Portões liga e desliga os portões automáticos e separa os controles de Subagentes, com um interruptor mestre para cada grupo. A aba Limiares reúne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decisão geral, e o portão de tool fit também a inclui no catálogo que pode sugerir. A aba Plugins audita os plugins instalados de forma estática. As mudanças valem no próximo julgamento, sem reiniciar.',
   toolsEnabled: 'Ativar todas as ferramentas',
   gatesEnabled: 'Ativar todos os portões',
   gatesSubagents: 'Rodar todos os portões em subagentes',
@@ -195,7 +196,7 @@ const pt: Record<string, string> = {
 const es: Record<string, string> = {
   summary: 'Herramientas, compuertas, interruptores y umbrales del plugin System One',
   intro:
-    'La pestaña Herramientas enciende y apaga las herramientas que el modelo puede llamar y elige cuáles se ofrecen en el contexto; Activar todas las herramientas es su interruptor maestro. La pestaña Compuertas enciende y apaga las compuertas automáticas y separa los controles de Subagentes, con un interruptor maestro para cada grupo. La pestaña Umbrales reúne las probabilidades de corte y el selector de modelo. La pestaña Consulta libre configura la herramienta de decisión general, y la compuerta de tool fit también la incluye en el catálogo que puede sugerir. Los cambios se aplican en el próximo juicio, sin reiniciar.',
+    'La pestaña Herramientas enciende y apaga las herramientas que el modelo puede llamar y elige cuáles se ofrecen en el contexto; Activar todas las herramientas es su interruptor maestro. La pestaña Compuertas enciende y apaga las compuertas automáticas y separa los controles de Subagentes, con un interruptor maestro para cada grupo. La pestaña Umbrales reúne las probabilidades de corte y el selector de modelo. La pestaña Consulta libre configura la herramienta de decisión general, y la compuerta de tool fit también la incluye en el catálogo que puede sugerir. La pestaña Plugins audita los plugins instalados de forma estática. Los cambios se aplican en el próximo juicio, sin reiniciar.',
   toolsEnabled: 'Activar todas las herramientas',
   gatesEnabled: 'Activar todas las compuertas',
   gatesSubagents: 'Ejecutar todas las compuertas en subagentes',
@@ -287,7 +288,7 @@ const es: Record<string, string> = {
 const zh: Record<string, string> = {
   summary: 'System One 插件的工具、门禁、开关与阈值',
   intro:
-    '“工具”选项卡开关模型可调用工具并选择在上下文中提供哪些工具；启用所有工具是总开关。“门禁”选项卡开关自动门禁，并将子代理控制分开，每组各有一个总开关。“阈值”选项卡保存判定概率阈值和模型选择器。“自由咨询”选项卡配置通用决策工具，tool fit 门禁也会把它纳入可建议的目录。修改会在下一次判断时生效，无需重启。',
+    '“工具”选项卡开关模型可调用工具并选择在上下文中提供哪些工具；启用所有工具是总开关。“门禁”选项卡开关自动门禁，并将子代理控制分开，每组各有一个总开关。“阈值”选项卡保存判定概率阈值和模型选择器。“自由咨询”选项卡配置通用决策工具，tool fit 门禁也会把它纳入可建议的目录。“插件”选项卡会静态审计已安装插件。修改会在下一次判断时生效，无需重启。',
   toolsEnabled: '启用所有工具',
   gatesEnabled: '启用所有门禁',
   gatesSubagents: '在所有子代理中运行门禁',
@@ -372,8 +373,8 @@ const zh: Record<string, string> = {
 
 /** All four locale dictionaries registered under the plugin namespace. */
 export const dictionaries: LocaleDictionaries = {
-  en: { ...en, ...activityEn },
-  pt: { ...pt, ...activityPt },
-  es: { ...es, ...activityEs },
-  zh: { ...zh, ...activityZh },
+  en: { ...en, ...activityEn, ...auditEn },
+  pt: { ...pt, ...activityPt, ...auditPt },
+  es: { ...es, ...activityEs, ...auditEs },
+  zh: { ...zh, ...activityZh, ...auditZh },
 };

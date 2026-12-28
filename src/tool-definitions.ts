@@ -7,6 +7,7 @@
  * privacy guard, the circuit breaker and the audit log apply here too.
  */
 import type { defineTool } from '@deepseek-ai/dsh-tools';
+import { buildAuditToolDefinition } from './tool-audit.js';
 import { buildDecideToolDefinition } from './tool-decide.js';
 import { buildFitToolDefinitions } from './tool-fit-tools.js';
 import { buildGateToolDefinitions } from './tool-gates.js';
@@ -15,7 +16,7 @@ import type { ToolDependencies } from './tool-support.js';
 export type { ToolDependencies } from './tool-support.js';
 
 /**
- * Build the six tool definitions.
+ * Build the seven tool definitions.
  *
  * @param deps - config reader, judge, audit recorder, visible-tool lister and skill registry getter.
  * @returns definitions keyed by tool switch name.
@@ -25,5 +26,6 @@ export function buildToolDefinitions(deps: ToolDependencies): Record<string, Ret
     ...buildGateToolDefinitions(deps),
     ...buildDecideToolDefinition(deps),
     ...buildFitToolDefinitions(deps),
+    ...buildAuditToolDefinition(deps),
   };
 }

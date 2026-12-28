@@ -33,6 +33,13 @@ export interface ModelsRouteLimits {
     readonly ttlMs: number;
     readonly providerTimeoutMs: number;
 }
+export interface PluginAuditLimits {
+    readonly maxFileBytes: number;
+    readonly maxFiles: number;
+    readonly maxEvidencePerPlugin: number;
+    readonly maxPlugins: number;
+    readonly maxSnippetChars: number;
+}
 export interface RateLimitLimits {
     readonly windowMs: number;
     readonly maxSessions: number;
@@ -48,6 +55,7 @@ export interface Tunables {
     readonly liveConfig: LiveConfigLimits;
     readonly modelsRoute: ModelsRouteLimits;
     readonly rateLimit: RateLimitLimits;
+    readonly pluginAudit: PluginAuditLimits;
     readonly eventTail: number;
     readonly sessionMapMaxEntries: number;
 }

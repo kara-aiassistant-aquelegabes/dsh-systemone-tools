@@ -39,6 +39,13 @@
     "maxSessions": 200,
     "defaultPerMinute": 20
   },
+  "pluginAudit": {
+    "maxFileBytes": 262144,
+    "maxFiles": 400,
+    "maxEvidencePerPlugin": 40,
+    "maxPlugins": 100,
+    "maxSnippetChars": 200
+  },
   "eventTail": 400,
   "sessionMapMaxEntries": 200
 }
