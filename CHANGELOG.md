@@ -6,6 +6,23 @@ come from the matching section of this file. The profile pins
 
 ## Unreleased
 
+### Wider clean fetch coverage
+
+- **Site-agnostic clean fetch rules.** The marker lists behind
+  `systemone-clean-http` moved to `src/clean-fetch/rules.ts` and widened:
+  ad-network tokens (`adsbygoogle`, `doubleclick`, `adserver`,
+  `googlesyndication`, `revcontent`, `mgid`, `zemanta`, `plista`,
+  `advertorial`), `gpt-ad` / `dfp-ad` / `native-ad` shapes, boolean
+  `data-ad` and `data-ad-*` attributes (bare attributes included, explicit
+  `false` ignored), and more Portuguese and English call-to-action lines
+  (assine, cadastre-se, receba as notícias, sign up, read more, follow us,
+  watch/listen now). Attribute names match exactly, landmark roles and
+  callout lines ending in sentence punctuation stay, the provider id and
+  the `cleanFetch` configuration are unchanged, and the G1 shapes the
+  filter was built for (including `main.has-smart-container-ad` and
+  `promo-text` headlines on other layouts) stay protected by the existing
+  safety guards.
+
 ### Clean fetch provider and static plugin audit
 
 - **Clean HTTP fetch provider.** The plugin now registers an optional

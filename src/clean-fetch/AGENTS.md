@@ -7,17 +7,18 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `readAttribute` | 112-116 | `attributes: string, name: string` | Read one attribute value from a raw attribute string. |
-| `segmentsOf` | 124-126 | `value: string` | Split a class/id value into its word segments, lowercased. |
-| `isPromotionalValue` | 134-155 | `attributes: string` | Whether one attribute value names a promotional block. |
-| `textOf` | 163-174 | `fragment: string` | Strip tags from a fragment to inspect its visible text. |
-| `isCallout` | 182-188 | `fragment: string` | Whether a fragment is a short call to action rather than reporting. |
-| `countProseSentences` | 196-201 | `fragment: string` | Count sentence-like prose inside a fragment, ignoring URLs and numbers. |
-| `findElementEnd` | 211-233 | `html: string, tagName: string, startIndex: number` | Find the end index of the element opened at `startIndex`, counting nesting. |
-| `stripNonContent` | 243-252 | `html: string` | Remove markup that never becomes readable text: scripts, styles, embedded objects, inline SVG, templates and comments. |
-| `collapseWhitespace` | 260-265 | `html: string` | Collapse the blank space left behind by removals, without touching prose. |
-| `shouldRemove` | 276-290 | `attributes: string, inner: string, pageTextLength: number, tagName: string` | Decide whether one candidate block is safe to remove. |
-| `cleanHtml` | 304-352 | `html: string` | Remove promotional containers and call-to-action blocks from an HTML body. |
+| `readAttribute` | 64-71 | `attributes: string, name: string` | Read one attribute value from a raw attribute string. |
+| `segmentsOf` | 79-81 | `value: string` | Split a class/id value into its word segments, lowercased. |
+| `hasBooleanAdAttribute` | 92-101 | `attributes: string` | Whether a raw attribute string carries a boolean ad attribute. |
+| `isPromotionalValue` | 112-137 | `attributes: string` | Whether one attribute value names a promotional block. |
+| `textOf` | 145-156 | `fragment: string` | Strip tags from a fragment to inspect its visible text. |
+| `isCallout` | 167-172 | `fragment: string` | Whether a fragment is a short call to action rather than reporting. |
+| `countProseSentences` | 180-185 | `fragment: string` | Count sentence-like prose inside a fragment, ignoring URLs and numbers. |
+| `findElementEnd` | 195-217 | `html: string, tagName: string, startIndex: number` | Find the end index of the element opened at `startIndex`, counting nesting. |
+| `stripNonContent` | 227-236 | `html: string` | Remove markup that never becomes readable text: scripts, styles, embedded objects, inline SVG, templates and comments. |
+| `collapseWhitespace` | 244-249 | `html: string` | Collapse the blank space left behind by removals, without touching prose. |
+| `shouldRemove` | 260-274 | `attributes: string, inner: string, pageTextLength: number, tagName: string` | Decide whether one candidate block is safe to remove. |
+| `cleanHtml` | 288-336 | `html: string` | Remove promotional containers and call-to-action blocks from an HTML body. |
 
 ### `provider.ts`
 
@@ -43,4 +44,10 @@
 | `isBlockedHost` | 87-95 | `rawHost: string` | Whether a hostname or literal address is local or non-public. |
 | `assertPublicUrl` | 102-115 | `url: URL` | Reject non-HTTP(S) schemes, embedded credentials, oversized URLs and non-public destinations. |
 | `validatePublicUrl` | 123-135 | `raw: string` | Parse and validate one request URL. |
+
+### `rules.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `isBooleanAdAttributeName` | 53-56 | `name: string` | Whether an attribute name belongs to the boolean ad attribute family. |
 <!-- agents-index:end -->
