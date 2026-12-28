@@ -13,9 +13,10 @@ import type { RouteAnswer, RouteTestResponse } from './harness-types.ts';
 export function callRoute(
   handler: (req: unknown, res: unknown) => Promise<void>,
   pathname: string,
+  method = 'GET',
 ): Promise<RouteAnswer> {
   return new Promise((resolve, reject) => {
-    const req = { url: pathname, method: 'GET', headers: { host: 'localhost' } };
+    const req = { url: pathname, method, headers: { host: 'localhost' } };
     const res: RouteTestResponse = {
       statusCode: 0,
       headers: {},

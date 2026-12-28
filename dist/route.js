@@ -1,14 +1,16 @@
 /**
  * HTTP surface for the configuration form.
  *
- * The Plugins form needs two things it cannot get from the settings snapshot:
- * the list of models the configured provider actually serves, and a way to
- * refresh it after the provider changes. The host is the only side holding the
- * API key, so the browser asks here and this route asks the adapter.
+ * The Plugins form needs three things it cannot get from the settings
+ * snapshot: the list of models the configured provider actually serves, a way
+ * to refresh it after the provider changes, and the recent injection filter
+ * decisions for its activity panel. The host is the only side holding the API
+ * key and reading the audit files, so the browser asks here.
  *
- * The surface is one read-only endpoint. It answers for any provider the
- * adapter registry knows, which is what keeps the selector generic: the form
- * renders whatever ids come back and never learns a provider name.
+ * The surface has two read-only endpoints: the model list and the injection
+ * activity summary. The model route answers for any provider the adapter
+ * registry knows, which is what keeps the selector generic: the form renders
+ * whatever ids come back and never learns a provider name.
  *
  * Same-origin check copied from the other bundles here: the host's `/api`
  * trust fence does not cover a custom prefix.
@@ -17,6 +19,8 @@
  */
 import { adapterFor, listModels } from './ask.js';
 import { tunables } from './config-loader.js';
+import { readInjectionLog } from './injection-log.js';
+import { logDirOf } from './log.js';
 /** Route prefix registered on the host web server. */
 export const PREFIX = '/systemone-tools';
 let cache = { at: 0, key: '', value: undefined };
@@ -133,6 +137,21 @@ export function createRouteHandler(deps) {
             return send(res, 405, { error: { code: 'method-not-allowed', message: 'use GET' } });
         }
         const route = url.pathname.slice(PREFIX.length) || '/';
+        if (route === '/injection-log') {
+            try {
+                const config = deps.configOf();
+                const payload = readInjectionLog(logDirOf(config), { enabled: config.log?.enabled !== false });
+                return send(res, 200, payload);
+            }
+            catch (error) {
+                return send(res, 500, {
+                    error: {
+                        code: 'log-unreadable',
+                        message: String(error instanceof Error ? error.message : error).slice(0, 200),
+                    },
+                });
+            }
+        }
         if (route !== '/models')
             return send(res, 404, { error: { code: 'not-found', message: 'unknown route' } });
         const config = deps.configOf();

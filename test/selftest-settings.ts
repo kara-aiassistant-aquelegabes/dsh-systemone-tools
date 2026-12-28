@@ -203,7 +203,7 @@ export async function runSettingsChecks(env: SelftestEnv): Promise<void> {
   if (subOnePre?.kind !== 'allow' || subOneCallsAfterPre !== 0) {
     subOneProblems.push(`bashRisk was not skipped for subagent (kind=${String(subOnePre?.kind)}, calls=${subOneCallsAfterPre})`);
   }
-  if (subOnePost?.kind !== 'allow' || subOneCallsAfterPost !== 1) {
+  if (subOnePost?.kind !== 'accept' || subOneCallsAfterPost !== 1) {
     subOneProblems.push(`injection did not judge the subagent (kind=${String(subOnePost?.kind)}, calls=${subOneCallsAfterPost})`);
   }
   if (subOneSteered !== 0 || subOneCallsAfterTurn !== 2) {

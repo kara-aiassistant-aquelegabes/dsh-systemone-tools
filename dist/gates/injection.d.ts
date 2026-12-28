@@ -1,5 +1,12 @@
 import type { JudgeFn } from '../judge.js';
-import type { ConfigShape, PluginContext } from '../types.js';
+import type { ConfigShape, PluginContext, ToolHookPayload } from '../types.js';
+/**
+ * Read only the host of the source URL for the activity log.
+ *
+ * @param exec - tool call payload.
+ * @returns host without scheme, path or query, or null.
+ */
+export declare function originHostOf(exec: ToolHookPayload): string | null;
 /**
  * Mount the injection filter listener on one plugin context.
  *

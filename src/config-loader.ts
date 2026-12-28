@@ -19,6 +19,17 @@ export interface SkillFitLimits {
   readonly maxRequestChars: number;
 }
 
+export interface InjectionLimits {
+  readonly maxScanChars: number;
+}
+
+export interface InjectionLogLimits {
+  readonly windowDays: number;
+  readonly maxEvents: number;
+  readonly maxReturned: number;
+  readonly maxBytesPerFile: number;
+}
+
 export interface CircuitBreakerLimits {
   readonly failures: number;
   readonly parkMs: number;
@@ -46,6 +57,8 @@ export interface RateLimitLimits {
 export interface Tunables {
   readonly toolFit: ToolFitLimits;
   readonly skillFit: SkillFitLimits;
+  readonly injection: InjectionLimits;
+  readonly injectionLog: InjectionLogLimits;
   readonly circuitBreaker: CircuitBreakerLimits;
   readonly verdictCache: VerdictCacheLimits;
   readonly liveConfig: LiveConfigLimits;
@@ -88,6 +101,8 @@ function parseConfig(raw: unknown): Tunables {
   const root = raw as UnknownRecord;
   const toolFit = objectAt(root, 'toolFit');
   const skillFit = objectAt(root, 'skillFit');
+  const injection = objectAt(root, 'injection');
+  const injectionLog = objectAt(root, 'injectionLog');
   const circuitBreaker = objectAt(root, 'circuitBreaker');
   const verdictCache = objectAt(root, 'verdictCache');
   const liveConfig = objectAt(root, 'liveConfig');
@@ -104,6 +119,15 @@ function parseConfig(raw: unknown): Tunables {
       skillsPerCall: positiveInteger(skillFit, 'skillsPerCall', 'skillFit.'),
       maxDescriptionChars: positiveInteger(skillFit, 'maxDescriptionChars', 'skillFit.'),
       maxRequestChars: positiveInteger(skillFit, 'maxRequestChars', 'skillFit.'),
+    }),
+    injection: Object.freeze({
+      maxScanChars: positiveInteger(injection, 'maxScanChars', 'injection.'),
+    }),
+    injectionLog: Object.freeze({
+      windowDays: positiveInteger(injectionLog, 'windowDays', 'injectionLog.'),
+      maxEvents: positiveInteger(injectionLog, 'maxEvents', 'injectionLog.'),
+      maxReturned: positiveInteger(injectionLog, 'maxReturned', 'injectionLog.'),
+      maxBytesPerFile: positiveInteger(injectionLog, 'maxBytesPerFile', 'injectionLog.'),
     }),
     circuitBreaker: Object.freeze({
       failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),

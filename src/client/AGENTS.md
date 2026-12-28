@@ -3,11 +3,27 @@
 <!-- agents-index:begin -->
 ## Index
 
+### `activity.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `numberAt` | 82-84 | `value: unknown` | Read a non-negative number from an untrusted payload. |
+| `stringAt` | 93-98 | `value: unknown, max: number` | Read a string from an untrusted payload. |
+| `eventAt` | 106-139 | `raw: unknown` | Validate one event from the route payload. |
+| `parseActivityPayload` | 147-174 | `raw: unknown` | Validate the activity route payload. |
+| `ruleLabel` | 183-186 | `ruleId: string, t: Translate` | Localize one rule id; unknown ids stay readable. |
+| `formatWhen` | 194-200 | `at: string` | Format a timestamp in local time. |
+| `formatWhen.pad` | 198-198 | `value: number` | Pad one local time component to two digits. |
+| `riskLabel` | 209-214 | `risk: InjectionRisk, t: Translate` | Localized risk label. |
+| `riskTone` | 222-227 | `risk: InjectionRisk` | Native Tag tone for one risk grade. |
+| `measureLabels` | 236-245 | `event: InjectionActivityEvent, t: Translate` | Build the localized measures applied to one event. |
+| `InjectionActivity` | 258-385 | `{ t }: InjectionActivityProps` | Render the injection activity section shown in the Gates tab. |
+
 ### `entry.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 35-50 | `ctx: ClientContext` | Register the dictionaries and the row configuration slot. |
+| `apply` | 37-52 | `ctx: ClientContext` | Register the dictionaries and the row configuration slot. |
 
 ### `fields.ts`
 
@@ -23,12 +39,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RowConfigPage` | 31-227 | `props: RowConfigProps` | Render the row configuration page. |
-| `RowConfigPage.setField` | 55-59 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
-| `RowConfigPage.runMutation` | 62-76 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
-| `RowConfigPage.save` | 79-83 | none | Save every field whose draft differs from the Host snapshot. |
-| `RowConfigPage.reset` | 86-88 | none | Remove every override written by the form so schema defaults apply. |
-| `RowConfigPage.renderField` | 91-134 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+| `RowConfigPage` | 33-232 | `props: RowConfigProps` | Render the row configuration page. |
+| `RowConfigPage.setField` | 57-61 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
+| `RowConfigPage.runMutation` | 64-78 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
+| `RowConfigPage.save` | 81-85 | none | Save every field whose draft differs from the Host snapshot. |
+| `RowConfigPage.reset` | 88-90 | none | Remove every override written by the form so schema defaults apply. |
+| `RowConfigPage.renderField` | 93-136 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
 
 ### `schema.ts`
 

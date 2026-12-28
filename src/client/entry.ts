@@ -8,10 +8,12 @@
  * @module @kara/dsh-systemone-tools/client
  */
 import { dictionaries } from './locales';
+import { InjectionActivity } from './activity';
 import { RowConfigPage } from './page';
 import {
   FIELDS,
   MODEL_ERROR_BY_CODE,
+  SECTIONS,
   TABS,
   buildModelOptions,
   modelErrorText,
@@ -53,7 +55,9 @@ export function apply(ctx: ClientContext): void {
 export const helpers = {
   TABS,
   FIELDS,
+  SECTIONS,
   buildModelOptions,
   modelErrorText,
   MODEL_ERROR_BY_CODE,
+  InjectionActivity,
 };

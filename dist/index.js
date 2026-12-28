@@ -24,6 +24,7 @@ import { mountInjectionGate } from './gates/injection.js';
 import { mountSkillFitGate } from './gates/skill-fit.js';
 import { mountToolFitGate } from './gates/tool-fit.js';
 import { createJudge, resetJudgeCache, resolveKey } from './judge.js';
+import { registerInjectionGuidance } from './injection-prompt.js';
 import { liveConfig, resetLiveConfig } from './live.js';
 import { logDirOf, makeRecorder } from './log.js';
 import { plain } from './plain.js';
@@ -146,6 +147,32 @@ export function apply(ctx, applied) {
     }
     catch (error) {
         logger?.warn?.(`model route failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    // The fence guidance is optional to the rest of the plugin. Without a
+    // systemPrompt service the gates and tools still mount, and the fence
+    // markers themselves still identify the external boundary.
+    try {
+        if (typeof ctx.inject === 'function') {
+            ctx.inject(['systemPrompt'], (scope) => {
+                /** Register the guidance section and return its disposer. */
+                const mount = () => registerInjectionGuidance(scope, configOf, logger);
+                try {
+                    if (typeof scope.effect === 'function')
+                        scope.effect(mount, 'systemone-tools: injection guidance');
+                    else
+                        mount();
+                }
+                catch (error) {
+                    logger?.warn?.(`injection guidance failed: ${error instanceof Error ? error.message : String(error)}`);
+                }
+            });
+        }
+        else if (ctx.systemPrompt !== undefined) {
+            registerInjectionGuidance(ctx, configOf, logger);
+        }
+    }
+    catch (error) {
+        logger?.warn?.(`injection guidance failed: ${error instanceof Error ? error.message : String(error)}`);
     }
     // The tools are optional to this plugin. `inject` keeps the gates mounted even
     // when the tool registry is absent or arrives later, which is why this is a

@@ -8,4 +8,5 @@ import './client-registration.ts';
 import './client-tabs.ts';
 import './client-switches.ts';
 import './client-model.ts';
+import './client-activity.ts';
 import './client-source.ts';

@@ -71,10 +71,18 @@ export function createFakeContext(): FakeContext {
   const listeners = new Map<string, Handler[]>();
   const registered = new Map<string, FakeTool>();
   const routes = new Map<string, { kind: string; path: string; handler: unknown }>();
+  const promptSections: Array<{
+    name: string;
+    order: number;
+    text: string | ((context: unknown) => string);
+    interpolate?: boolean;
+    retirement?: string;
+  }> = [];
   const ctx: FakeContext = {
     handlers,
     registered,
     routes,
+    promptSections,
     registerCalls: 0,
     disposers: [],
     tools: {
@@ -96,6 +104,18 @@ export function createFakeContext(): FakeContext {
         return () => routes.delete(`${route.kind}:${route.path}`);
       },
     },
+    systemPrompt: {
+      section(section) {
+        promptSections.push(section);
+        return () => {
+          const index = promptSections.indexOf(section);
+          if (index >= 0) promptSections.splice(index, 1);
+        };
+      },
+      getSectionOrder(name) {
+        return name === 'TOOL_WEB_FETCH' ? 2100 : 1000;
+      },
+    },
     on(event, handler) {
       const list = listeners.get(event) ?? [];
       list.push(handler);
@@ -114,9 +134,12 @@ export function createFakeContext(): FakeContext {
     },
     effect(callback) {
       const dispose = callback();
-      return () => {
+      /** Run the disposer returned by the effect callback. */
+      const runner = (): void => {
         if (typeof dispose === 'function') (dispose as () => void)();
       };
+      ctx.disposers.push(runner);
+      return runner;
     },
     get: () => undefined,
     logger: { warn() {} },
