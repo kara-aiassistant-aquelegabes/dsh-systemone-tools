@@ -17,29 +17,13 @@
  * @module @kara/dsh-systemone-tools/clean-fetch/provider
  */
 import { cleanHtml } from './clean-html.js';
+import { assertPublicUrl, validatePublicUrl } from './public-url.js';
 /** Stable provider id; this is what `fetchProvider` selects. */
 export const CLEAN_FETCH_PROVIDER_ID = 'systemone-clean-http';
 /** Default fetch backed by the global `fetch`, narrowed to the used shape. */
 const defaultFetch = (input, init) => fetch(input, init);
-/** Hosts that must never be fetched (loopback, private ranges, link-local). */
-const BLOCKED_HOST_PATTERNS = [
-    /(^|\.)localhost$/i,
-    /(^|\.)local$/i,
-    /^127\./,
-    /^10\./,
-    /^192\.168\./,
-    /^172\.(1[6-9]|2\d|3[01])\./,
-    /^169\.254\./,
-    /^0\./,
-    /^::1$/,
-    /^::$/,
-    /^fe[89ab][0-9a-f]:/i,
-    /^f[cd][0-9a-f]{2}:/i,
-];
 /** Which content types are decoded as text. */
 const TEXTUAL_CONTENT_TYPE = /^(?:text\/|application\/(?:xhtml\+xml|xml|json|[a-z0-9!#$&^_.+-]+\+(?:json|xml)))/i;
-/** Maximum accepted URL length, matching the built-in HTTP fetch provider. */
-const MAX_URL_LENGTH = 2048;
 /** Merge a partial configuration section over the default limits. */
 export function resolveCleanFetchLimits(input) {
     const limits = { ...DEFAULT_CLEAN_FETCH_LIMITS };
@@ -122,7 +106,7 @@ export class CleanFetchProvider {
      * @returns the final fetched and cleaned page.
      */
     async followAndRead(initialUrl, signal) {
-        let currentUrl = this.validateUrl(initialUrl);
+        let currentUrl = validatePublicUrl(initialUrl);
         let redirectsFollowed = 0;
         for (;;) {
             const response = await this.fetchFn(currentUrl.toString(), {
@@ -145,7 +129,7 @@ export class CleanFetchProvider {
                     throw new Error(`redirect response (HTTP ${response.status}) without a Location header`);
                 }
                 const target = new URL(location, currentUrl);
-                this.assertPublicUrl(target);
+                assertPublicUrl(target);
                 if (target.origin !== currentUrl.origin) {
                     await response.body?.cancel();
                     throw new Error(`cross-origin redirect to ${target.origin} is not followed automatically`);
@@ -156,48 +140,6 @@ export class CleanFetchProvider {
                 continue;
             }
             return await this.readBody(response, currentUrl);
-        }
-    }
-    /**
-     * Reject anything that is not a public HTTP(S) destination.
-     *
-     * @param raw - the URL as requested.
-     * @returns the parsed URL.
-     */
-    validateUrl(raw) {
-        if (raw.length > MAX_URL_LENGTH) {
-            throw new Error(`URL exceeds the maximum length of ${MAX_URL_LENGTH}`);
-        }
-        let url;
-        try {
-            url = new URL(raw);
-        }
-        catch {
-            throw new Error(`invalid URL "${raw}"`);
-        }
-        this.assertPublicUrl(url);
-        return url;
-    }
-    /**
-     * Reject non-HTTP(S) schemes and private destinations.
-     *
-     * @param url - the parsed URL to check.
-     */
-    assertPublicUrl(url) {
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-            throw new Error(`only http and https are supported, got "${url.protocol}"`);
-        }
-        if (url.username.length > 0 || url.password.length > 0) {
-            throw new Error('credentials in URLs are not allowed');
-        }
-        if (url.href.length > MAX_URL_LENGTH) {
-            throw new Error(`URL exceeds the maximum length of ${MAX_URL_LENGTH}`);
-        }
-        const host = url.hostname.replace(/^\[|\]$/g, '');
-        if (host === '')
-            throw new Error('URL has no host');
-        if (BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(host))) {
-            throw new Error(`refusing to fetch a private or loopback address (${host})`);
         }
     }
     /**

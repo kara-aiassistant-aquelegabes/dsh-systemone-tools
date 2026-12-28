@@ -373,6 +373,7 @@ export function PluginAudit({ t }: PluginAuditProps): React.ReactElement {
           React.createElement(Button, {
             variant: 'ghost',
             'aria-label': isOpen ? t('auditHide') : t('auditDetails'),
+            'aria-expanded': isOpen,
             onClick: () => setExpanded((current) => (current === cardKey ? '' : cardKey)),
           }, isOpen ? t('auditHide') : t('auditDetails')),
         ),

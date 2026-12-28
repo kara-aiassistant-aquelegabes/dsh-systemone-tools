@@ -117,6 +117,18 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
   const prosePromo = `<html><body><article><p>${'Frase curta. '.repeat(10)}</p><div class="publicidade"><p>Um primeiro fato importante foi confirmado pela assessoria da empresa responsável pelo serviço.</p><p>Um segundo fato relevante foi apurado pela reportagem durante a tarde desta terça-feira.</p><p>Um terceiro detalhe foi acrescentado pelo porta-voz em nota oficial enviada ao jornal.</p></div><p>${'Frase curta. '.repeat(10)}</p></article></body></html>`;
   check('clean-html keeps a block with prose sentences', /porta-voz em nota oficial/.test(cleanHtml(prosePromo)));
 
+  // Attribute-name lookalikes, role protection and closing punctuation guards.
+  const lookalikeHtml = `<html><body><article><p>Frase curta de texto comum sobre a cidade.</p><div data-id="newsletter" class="content"><p>Conteúdo legítimo com data-id.</p></div><div data-class="ad-slot"><p>Conteúdo legítimo com data-class.</p></div><div role="main" class="newsletter-box"><p>Conteúdo com role main.</p></div><div class="newsletter-box"><p>Bloco promocional removido.</p></div></article></body></html>`;
+  const lookalikeOut = cleanHtml(lookalikeHtml);
+  check(
+    'clean-html keeps data-id and data-class lookalikes',
+    /Conteúdo legítimo com data-id/.test(lookalikeOut) && /Conteúdo legítimo com data-class/.test(lookalikeOut),
+  );
+  check('clean-html keeps a role main protected block', /Conteúdo com role main/.test(lookalikeOut));
+  check('clean-html still removes the real newsletter box', !/Bloco promocional removido/.test(lookalikeOut));
+  const sentenceCallout = cleanHtml('<html><body><article><p>Clique aqui para saber mais.</p></article></body></html>');
+  check('clean-html keeps a callout-like sentence ending in punctuation', /Clique aqui para saber mais\./.test(sentenceCallout));
+
   // Robustness: the filter never throws and returns the input on failure.
   check('clean-html of empty text', cleanHtml('') === '');
   check('clean-html of plain text', cleanHtml('apenas texto') === 'apenas texto');
@@ -221,8 +233,19 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
   for (const [label, badUrl] of [
     ['loopback', 'http://127.0.0.1/'],
     ['localhost', 'http://localhost/'],
+    ['trailing dot localhost', 'http://localhost./'],
+    ['trailing dot subdomain', 'http://foo.localhost./'],
+    ['localdomain', 'http://localhost.localdomain/'],
     ['private network', 'http://192.168.0.1/'],
     ['ipv6 link-local', 'http://[fe80::1]/'],
+    ['ipv6 unique local', 'http://[fc00::1]/'],
+    ['ipv6 multicast', 'http://[ff02::1]/'],
+    ['ipv6 documentation', 'http://[2001:db8::1]/'],
+    ['ipv4 mapped ipv6', 'http://[::ffff:127.0.0.1]/'],
+    ['cgnat', 'http://100.64.0.1/'],
+    ['benchmark range', 'http://198.18.0.1/'],
+    ['multicast ipv4', 'http://224.0.0.1/'],
+    ['nat64', 'http://[64:ff9b::7f00:1]/'],
     ['subdomain localhost', 'http://foo.localhost/'],
     ['unspecified ipv6', 'http://[::]/'],
     ['embedded credentials', 'https://user:secret@example.test/'],
@@ -240,6 +263,10 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
     }
     check(`provider refuses ${label}`, refused && guardFetch.calls() === 0);
   }
+  const publicV6Fetch = fakeFetchOf(() => fakeResponse(200, '<html><body><p>IPv6 ok</p></body></html>', { 'content-type': 'text/html' }));
+  const publicV6Provider = new CleanFetchProvider({ limits: DEFAULT_CLEAN_FETCH_LIMITS, fetchFn: publicV6Fetch.fetchFn });
+  const publicV6 = await publicV6Provider.fetch({ url: 'https://[2606:4700:4700::1111]/' });
+  check('provider allows a public ipv6 destination', /IPv6 ok/.test(publicV6.body.content) && publicV6Fetch.calls() === 1);
 
   // The timeout aborts a slow fetch.
   const slowFetch: FetchFn = (_input, init) =>

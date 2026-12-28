@@ -47,7 +47,7 @@ export const auditPt: Record<string, string> = {
   tabPlugins: 'Plugins',
   sectionExternalContent: 'Conteúdo externo',
   sectionPluginTools: 'Ferramenta de auditoria de plugins',
-  cleanFetchEnabled: 'Provedor de busca HTTP limpa',
+  cleanFetchEnabled: 'Provedor de obtenção HTTP limpa',
   cleanFetchEnabledDescription:
     'Remove blocos de publicidade, newsletter e divulgação de aplicativo antes de a página chegar ao modelo, e limita o corpo depois da limpeza. Independente do interruptor mestre dos portões; aponte web.fetchProvider para systemone-clean-http para usar.',
   toolPluginAudit: 'Auditoria de plugins',
@@ -84,7 +84,7 @@ export const auditEs: Record<string, string> = {
   tabPlugins: 'Plugins',
   sectionExternalContent: 'Contenido externo',
   sectionPluginTools: 'Herramienta de auditoría de plugins',
-  cleanFetchEnabled: 'Proveedor de búsqueda HTTP limpia',
+  cleanFetchEnabled: 'Proveedor de obtención HTTP limpia',
   cleanFetchEnabledDescription:
     'Elimina bloques de publicidad, boletines y promoción de aplicaciones antes de que la página llegue al modelo, y limita el cuerpo después de limpiar. Independiente del interruptor maestro de las compuertas; apunta web.fetchProvider a systemone-clean-http para usarlo.',
   toolPluginAudit: 'Auditoría de plugins',

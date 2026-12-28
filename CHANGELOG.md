@@ -11,9 +11,11 @@ come from the matching section of this file. The profile pins
 - **Clean HTTP fetch provider.** The plugin now registers an optional
   `systemone-clean-http` fetch provider that removes advertising, newsletter
   and app-promotion blocks (and non-content markup) from HTML before the
-  character cap, with the built-in provider's public-URL, redirect, byte and
-  time hygiene, including a 2048-character URL ceiling and refusal of
-  embedded credentials. It reports unavailable while `cleanFetch.enabled` is off
+  character cap, with the built-in provider's URL, redirect, byte and time
+  hygiene, including a 2048-character ceiling and refusal of embedded
+  credentials, plus literal loopback, private, CGNAT, link-local,
+  documentation, multicast and IPv4-mapped destinations refused by host
+  pattern. It reports unavailable while `cleanFetch.enabled` is off
   (default), so deployments that did not ask for it keep the stock provider
   choice; enabling the switch in the `External content` subsection of the
   `Gates` tab and pointing `web.fetchProvider` at the new id turns it on.

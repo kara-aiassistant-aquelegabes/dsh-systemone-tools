@@ -120,19 +120,6 @@ export declare class CleanFetchProvider {
      */
     private followAndRead;
     /**
-     * Reject anything that is not a public HTTP(S) destination.
-     *
-     * @param raw - the URL as requested.
-     * @returns the parsed URL.
-     */
-    private validateUrl;
-    /**
-     * Reject non-HTTP(S) schemes and private destinations.
-     *
-     * @param url - the parsed URL to check.
-     */
-    private assertPublicUrl;
-    /**
      * Read the response body under the byte cap, streaming when possible.
      *
      * A reader-backed body is consumed chunk by chunk and cancelled as soon

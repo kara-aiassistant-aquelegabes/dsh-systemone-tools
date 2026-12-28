@@ -280,7 +280,7 @@ var auditPt = {
   tabPlugins: "Plugins",
   sectionExternalContent: "Conte\xFAdo externo",
   sectionPluginTools: "Ferramenta de auditoria de plugins",
-  cleanFetchEnabled: "Provedor de busca HTTP limpa",
+  cleanFetchEnabled: "Provedor de obten\xE7\xE3o HTTP limpa",
   cleanFetchEnabledDescription: "Remove blocos de publicidade, newsletter e divulga\xE7\xE3o de aplicativo antes de a p\xE1gina chegar ao modelo, e limita o corpo depois da limpeza. Independente do interruptor mestre dos port\xF5es; aponte web.fetchProvider para systemone-clean-http para usar.",
   toolPluginAudit: "Auditoria de plugins",
   toolPluginAuditDescription: "Audita plugins instalados de forma est\xE1tica: capacidades, linhas vermelhas, inje\xE7\xF5es, origem e evid\xEAncias. N\xE3o chama modelo nem escreve nada.",
@@ -312,7 +312,7 @@ var auditEs = {
   tabPlugins: "Plugins",
   sectionExternalContent: "Contenido externo",
   sectionPluginTools: "Herramienta de auditor\xEDa de plugins",
-  cleanFetchEnabled: "Proveedor de b\xFAsqueda HTTP limpia",
+  cleanFetchEnabled: "Proveedor de obtenci\xF3n HTTP limpia",
   cleanFetchEnabledDescription: "Elimina bloques de publicidad, boletines y promoci\xF3n de aplicaciones antes de que la p\xE1gina llegue al modelo, y limita el cuerpo despu\xE9s de limpiar. Independiente del interruptor maestro de las compuertas; apunta web.fetchProvider a systemone-clean-http para usarlo.",
   toolPluginAudit: "Auditor\xEDa de plugins",
   toolPluginAuditDescription: "Audita plugins instalados de forma est\xE1tica: capacidades, l\xEDneas rojas, inyecciones, procedencia y evidencia. No llama al modelo ni escribe nada.",
@@ -1504,6 +1504,7 @@ function PluginAudit({ t }) {
           React4.createElement(import_client4.Button, {
             variant: "ghost",
             "aria-label": isOpen ? t("auditHide") : t("auditDetails"),
+            "aria-expanded": isOpen,
             onClick: () => setExpanded((current) => current === cardKey ? "" : cardKey)
           }, isOpen ? t("auditHide") : t("auditDetails"))
         ),

@@ -99,7 +99,7 @@ const MAX_PROSE_SENTENCES = 2;
  * @returns the value, or undefined when absent.
  */
 function readAttribute(attributes, name) {
-    const match = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(attributes);
+    const match = new RegExp(`(?:^|\\s)${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(attributes);
     if (!match)
         return undefined;
     return match[2] ?? match[3] ?? match[4];
@@ -120,6 +120,9 @@ function segmentsOf(value) {
  * @returns true when a promotional token or shape matches.
  */
 function isPromotionalValue(attributes) {
+    const role = readAttribute(attributes, 'role');
+    if (role !== undefined && /^(?:main|banner|navigation|contentinfo)$/i.test(role.trim()))
+        return false;
     const values = MARKER_ATTRIBUTES
         .map((name) => readAttribute(attributes, name))
         .filter((value) => typeof value === 'string');
@@ -138,9 +141,6 @@ function isPromotionalValue(attributes) {
         return true;
     if (/\b(?:ad|ads)(?:slot|box|unit|container|wrapper|banner)\b/.test(joined))
         return true;
-    const role = readAttribute(attributes, 'role');
-    if (role !== undefined && /^(?:main|banner|navigation|contentinfo)$/i.test(role.trim()))
-        return false;
     return false;
 }
 /**
@@ -172,6 +172,8 @@ function isCallout(fragment) {
     if (text === '' || text.length > 160)
         return false;
     if (/[.!?]\s+\S/.test(text))
+        return false;
+    if (/[.!?]\s*$/.test(text))
         return false;
     return CALLOUT_PATTERNS.some((pattern) => pattern.test(text));
 }

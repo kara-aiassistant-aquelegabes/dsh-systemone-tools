@@ -181,11 +181,12 @@ makes the stock provider choice ambiguous. Turn the switch on in the `External c
 subsection of the `Gates` tab and point `web.fetchProvider` at `systemone-clean-http` in the
 profile to use it; the switch is independent of the gates master switch.
 
-The provider mirrors the built-in HTTP provider's transport hygiene (public HTTP(S) only,
-URLs up to 2048 characters without embedded credentials, loopback, private-range and
-link-local literal destinations refused by hostname pattern, with
-no DNS pinning or resolution check, same-origin redirects only, byte, character and
-time caps in the `cleanFetch` section) and adds one step: decoded HTML passes through a
+The provider keeps the built-in HTTP provider's URL validation (HTTP(S) only, no embedded
+credentials, a 2048-character ceiling), same-origin redirects, textual content-type
+handling and byte, character and time caps in the `cleanFetch` section, and additionally
+refuses literal loopback, private, CGNAT, link-local, documentation, multicast and
+IPv4-mapped destinations by host pattern, with no DNS resolution check. It adds one
+step: decoded HTML passes through a
 deterministic filter that removes non-content markup (scripts, styles, comments, SVG,
 iframes) plus advertising containers, newsletter boxes, app bars and short call-to-action
 blocks. Cleaning runs before the character cap, so a G1 article whose promotional share
@@ -393,7 +394,7 @@ git, install and GitHub lists, `toolFit.maxCatalogChars`, `toolFit.excludeTools`
 
 The page opens on the `Tools` tab, which holds the tools master switch (`Enable all tools`) and the six
 per-tool switches under `Model-callable tools`, with a description for each tool; with the tools master
-off, the six per-tool switches are disabled. The `Gates` tab holds three subsections: `Automatic gates`
+off, the six per-tool switches and the plugin audit switch are disabled. The `Gates` tab holds three subsections: `Automatic gates`
 contains the `Enable all gates` master and the five gate switches, `Subagents` contains the
 `Run all gates in subagents` master and the five gate subagent switches, and `External content`
 contains the clean fetch provider switch, which stays independent of the gates master. With the gate master off, every

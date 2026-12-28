@@ -78,7 +78,7 @@
 | `verdictLabel` | 206-211 | `verdict: AuditVerdict, t: Translate` | Localized label of one verdict grade. |
 | `detailLine` | 221-228 | `label: string, value: string, t: Translate` | Render one labeled detail line of an expanded plugin card. |
 | `pluginDetail` | 237-260 | `plugin: PluginAuditPlugin, t: Translate` | Render the expanded detail of one plugin card. |
-| `PluginAudit` | 268-398 | `{ t }: PluginAuditProps` | Render the plugin audit section shown in the Plugins tab. |
+| `PluginAudit` | 268-399 | `{ t }: PluginAuditProps` | Render the plugin audit section shown in the Plugins tab. |
 
 ### `resizable-log.ts`
 
