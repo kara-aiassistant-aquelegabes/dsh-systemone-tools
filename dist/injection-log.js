@@ -4,8 +4,8 @@
  *
  * The reader opens the daily JSONL audit files under the configured log
  * directory, keeps only `kind: 'decision'` records of the `injection` tool and
- * returns metadata. No page text, excerpt, path or query string is read into
- * the payload.
+ * returns metadata plus bounded, sanitized excerpts of flagged paragraphs.
+ * The full page, URL path and query string never enter the payload.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,6 +87,48 @@ function rulesOf(value) {
     return result;
 }
 /**
+ * Clip and flatten one excerpt without keeping control characters.
+ *
+ * @param value - raw excerpt text.
+ * @param max - maximum length.
+ * @returns clean single-line text, or undefined when empty.
+ */
+function excerptTextOf(value, max) {
+    if (typeof value !== 'string')
+        return undefined;
+    const cleaned = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (cleaned.length === 0)
+        return undefined;
+    return cleaned.slice(0, max);
+}
+/**
+ * Read the bounded excerpt list of one audit record.
+ *
+ * @param value - raw field.
+ * @returns normalized excerpts, empty for old or malformed records.
+ */
+function excerptsOf(value) {
+    if (!Array.isArray(value))
+        return [];
+    const limits = tunables.injectionLog;
+    const excerpts = [];
+    for (const item of value) {
+        if (excerpts.length >= limits.maxExcerptsPerEvent)
+            break;
+        if (item === null || typeof item !== 'object' || Array.isArray(item))
+            continue;
+        const record = item;
+        const text = excerptTextOf(record.text, limits.maxExcerptChars);
+        if (text === undefined)
+            continue;
+        const action = record.action === 'remove' ? 'remove' : record.action === 'note' ? 'note' : undefined;
+        if (action === undefined)
+            continue;
+        excerpts.push({ action, rules: rulesOf(record.rules), text });
+    }
+    return excerpts;
+}
+/**
  * Derive the risk grade when an older record lacks the explicit field.
  *
  * @param explicit - stored risk value.
@@ -154,6 +196,7 @@ function normalizeEvent(record) {
         sanitized,
         fenced: record.fenced === true,
         truncated: record.truncated === true,
+        excerpts: excerptsOf(record.excerpts),
     };
     if (rawModel !== undefined)
         event.model = rawModel;
@@ -204,15 +247,23 @@ function dayStems(now, windowDays) {
  * Read and normalize recent injection decisions from the audit log directory.
  *
  * @param dir - log directory.
- * @param options - logging switch and clock override.
- * @returns payload with summary and recent events.
+ * @param options - logging switch, page request and clock override.
+ * @returns payload with summary, pagination metadata and the requested page.
  */
 export function readInjectionLog(dir, options = {}) {
     const now = options.now ?? Date.now();
     const limits = tunables.injectionLog;
+    const pageSize = Math.max(1, limits.maxReturned);
     const generatedAt = new Date(now).toISOString();
     if (options.enabled === false) {
-        return { enabled: false, windowDays: limits.windowDays, generatedAt, summary: emptySummary(), events: [] };
+        return {
+            enabled: false,
+            windowDays: limits.windowDays,
+            generatedAt,
+            pagination: { page: 1, pageSize, total: 0, pages: 1 },
+            summary: emptySummary(),
+            events: [],
+        };
     }
     const collected = [];
     for (const stem of dayStems(now, limits.windowDays)) {
@@ -255,11 +306,16 @@ export function readInjectionLog(dir, options = {}) {
     }
     collected.sort((left, right) => right.at.localeCompare(left.at));
     const summary = summarize(collected);
+    const total = collected.length;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const requested = typeof options.page === 'number' && Number.isFinite(options.page) ? Math.floor(options.page) : 1;
+    const page = Math.min(pages, Math.max(1, requested));
     return {
         enabled: true,
         windowDays: limits.windowDays,
         generatedAt,
+        pagination: { page, pageSize, total, pages },
         summary,
-        events: collected.slice(0, limits.maxReturned),
+        events: collected.slice((page - 1) * pageSize, page * pageSize),
     };
 }

@@ -16,7 +16,9 @@
     "windowDays": 7,
     "maxEvents": 200,
     "maxReturned": 20,
-    "maxBytesPerFile": 524288
+    "maxBytesPerFile": 524288,
+    "maxExcerptChars": 300,
+    "maxExcerptsPerEvent": 5
   },
   "circuitBreaker": {
     "failures": 3,

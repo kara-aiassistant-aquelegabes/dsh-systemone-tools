@@ -60,6 +60,8 @@ function parseConfig(raw) {
             maxEvents: positiveInteger(injectionLog, 'maxEvents', 'injectionLog.'),
             maxReturned: positiveInteger(injectionLog, 'maxReturned', 'injectionLog.'),
             maxBytesPerFile: positiveInteger(injectionLog, 'maxBytesPerFile', 'injectionLog.'),
+            maxExcerptChars: positiveInteger(injectionLog, 'maxExcerptChars', 'injectionLog.'),
+            maxExcerptsPerEvent: positiveInteger(injectionLog, 'maxExcerptsPerEvent', 'injectionLog.'),
         }),
         circuitBreaker: Object.freeze({
             failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),

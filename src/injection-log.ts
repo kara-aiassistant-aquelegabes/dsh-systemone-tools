@@ -4,8 +4,8 @@
  *
  * The reader opens the daily JSONL audit files under the configured log
  * directory, keeps only `kind: 'decision'` records of the `injection` tool and
- * returns metadata. No page text, excerpt, path or query string is read into
- * the payload.
+ * returns metadata plus bounded, sanitized excerpts of flagged paragraphs.
+ * The full page, URL path and query string never enter the payload.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,13 @@ import type { RuleSeverity } from './tools/injection-rules.js';
 
 /** Risk grade shown in the panel. */
 export type InjectionRisk = 'high' | 'medium' | 'low' | 'none';
+
+/** One bounded excerpt of a flagged paragraph. */
+export interface InjectionLogExcerpt {
+  action: 'remove' | 'note';
+  rules: string[];
+  text: string;
+}
 
 /** One normalized injection decision. */
 export interface InjectionLogEvent {
@@ -31,6 +38,7 @@ export interface InjectionLogEvent {
   sanitized: boolean;
   fenced: boolean;
   truncated: boolean;
+  excerpts: InjectionLogExcerpt[];
   model?: string;
 }
 
@@ -46,11 +54,20 @@ export interface InjectionLogSummary {
   lastAt: string | null;
 }
 
+/** Page metadata of the activity route payload. */
+export interface InjectionLogPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  pages: number;
+}
+
 /** Payload served by the activity route. */
 export interface InjectionLogPayload {
   enabled: boolean;
   windowDays: number;
   generatedAt: string;
+  pagination: InjectionLogPagination;
   summary: InjectionLogSummary;
   events: InjectionLogEvent[];
 }
@@ -128,6 +145,44 @@ function rulesOf(value: unknown): string[] {
 }
 
 /**
+ * Clip and flatten one excerpt without keeping control characters.
+ *
+ * @param value - raw excerpt text.
+ * @param max - maximum length.
+ * @returns clean single-line text, or undefined when empty.
+ */
+function excerptTextOf(value: unknown, max: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const cleaned = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (cleaned.length === 0) return undefined;
+  return cleaned.slice(0, max);
+}
+
+/**
+ * Read the bounded excerpt list of one audit record.
+ *
+ * @param value - raw field.
+ * @returns normalized excerpts, empty for old or malformed records.
+ */
+function excerptsOf(value: unknown): InjectionLogExcerpt[] {
+  if (!Array.isArray(value)) return [];
+  const limits = tunables.injectionLog;
+  const excerpts: InjectionLogExcerpt[] = [];
+  for (const item of value) {
+    if (excerpts.length >= limits.maxExcerptsPerEvent) break;
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const text = excerptTextOf(record.text, limits.maxExcerptChars);
+    if (text === undefined) continue;
+    const action: 'remove' | 'note' | undefined =
+      record.action === 'remove' ? 'remove' : record.action === 'note' ? 'note' : undefined;
+    if (action === undefined) continue;
+    excerpts.push({ action, rules: rulesOf(record.rules), text });
+  }
+  return excerpts;
+}
+
+/**
  * Derive the risk grade when an older record lacks the explicit field.
  *
  * @param explicit - stored risk value.
@@ -193,6 +248,7 @@ function normalizeEvent(record: Record<string, unknown>): InjectionLogEvent | un
     sanitized,
     fenced: record.fenced === true,
     truncated: record.truncated === true,
+    excerpts: excerptsOf(record.excerpts),
   };
   if (rawModel !== undefined) event.model = rawModel;
   return event;
@@ -240,18 +296,26 @@ function dayStems(now: number, windowDays: number): string[] {
  * Read and normalize recent injection decisions from the audit log directory.
  *
  * @param dir - log directory.
- * @param options - logging switch and clock override.
- * @returns payload with summary and recent events.
+ * @param options - logging switch, page request and clock override.
+ * @returns payload with summary, pagination metadata and the requested page.
  */
 export function readInjectionLog(
   dir: string,
-  options: { enabled?: boolean; now?: number } = {},
+  options: { enabled?: boolean; now?: number; page?: number } = {},
 ): InjectionLogPayload {
   const now = options.now ?? Date.now();
   const limits = tunables.injectionLog;
+  const pageSize = Math.max(1, limits.maxReturned);
   const generatedAt = new Date(now).toISOString();
   if (options.enabled === false) {
-    return { enabled: false, windowDays: limits.windowDays, generatedAt, summary: emptySummary(), events: [] };
+    return {
+      enabled: false,
+      windowDays: limits.windowDays,
+      generatedAt,
+      pagination: { page: 1, pageSize, total: 0, pages: 1 },
+      summary: emptySummary(),
+      events: [],
+    };
   }
 
   const collected: InjectionLogEvent[] = [];
@@ -287,11 +351,16 @@ export function readInjectionLog(
 
   collected.sort((left, right) => right.at.localeCompare(left.at));
   const summary = summarize(collected);
+  const total = collected.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const requested = typeof options.page === 'number' && Number.isFinite(options.page) ? Math.floor(options.page) : 1;
+  const page = Math.min(pages, Math.max(1, requested));
   return {
     enabled: true,
     windowDays: limits.windowDays,
     generatedAt,
+    pagination: { page, pageSize, total, pages },
     summary,
-    events: collected.slice(0, limits.maxReturned),
+    events: collected.slice((page - 1) * pageSize, page * pageSize),
   };
 }

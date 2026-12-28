@@ -16,6 +16,8 @@ export interface InjectionLogLimits {
     readonly maxEvents: number;
     readonly maxReturned: number;
     readonly maxBytesPerFile: number;
+    readonly maxExcerptChars: number;
+    readonly maxExcerptsPerEvent: number;
 }
 export interface CircuitBreakerLimits {
     readonly failures: number;

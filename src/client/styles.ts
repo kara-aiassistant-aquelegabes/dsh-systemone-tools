@@ -8,7 +8,9 @@ import type * as React from 'react';
 
 /** Shared style map of the row configuration page and its fields. */
 export const styles = {
-  panel: { display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '14px', color: 'var(--dsw-alias-label-primary)' },
+  panel: { color: 'var(--dsw-alias-label-primary)', minWidth: 0 },
+  content: { display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 },
+  tabs: { minWidth: 0 },
   intro: { margin: '0', color: 'var(--dsw-alias-label-secondary)', fontSize: '13px', lineHeight: 1.5, maxWidth: '62ch' },
   tabpanel: { display: 'flex', flexDirection: 'column', gap: '12px' },
   section: { display: 'flex', flexDirection: 'column', gap: '10px' },
@@ -39,6 +41,7 @@ export const styles = {
     borderTop: '1px solid var(--dsw-alias-border-l4)',
   },
   activityHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' },
+  activityHeaderActions: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, flexWrap: 'nowrap' },
   activityBody: { display: 'flex', flexDirection: 'column', gap: '10px' },
   activityMetrics: { display: 'flex', flexWrap: 'wrap', gap: '8px' },
   activityMetric: {
@@ -65,4 +68,8 @@ export const styles = {
   activityMeta: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)', minWidth: 0, wordBreak: 'break-word' },
   activityRules: { fontSize: '13px', color: 'var(--dsw-alias-label-primary)' },
   activityMeasures: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' },
+  activityExcerptToggle: { display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' },
+  activityExcerpt: { marginTop: '4px', minWidth: 0 },
+  activityPagination: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' },
+  activityPaginationButtons: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
 } satisfies Record<string, React.CSSProperties>;

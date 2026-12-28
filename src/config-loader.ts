@@ -28,6 +28,8 @@ export interface InjectionLogLimits {
   readonly maxEvents: number;
   readonly maxReturned: number;
   readonly maxBytesPerFile: number;
+  readonly maxExcerptChars: number;
+  readonly maxExcerptsPerEvent: number;
 }
 
 export interface CircuitBreakerLimits {
@@ -128,6 +130,8 @@ function parseConfig(raw: unknown): Tunables {
       maxEvents: positiveInteger(injectionLog, 'maxEvents', 'injectionLog.'),
       maxReturned: positiveInteger(injectionLog, 'maxReturned', 'injectionLog.'),
       maxBytesPerFile: positiveInteger(injectionLog, 'maxBytesPerFile', 'injectionLog.'),
+      maxExcerptChars: positiveInteger(injectionLog, 'maxExcerptChars', 'injectionLog.'),
+      maxExcerptsPerEvent: positiveInteger(injectionLog, 'maxExcerptsPerEvent', 'injectionLog.'),
     }),
     circuitBreaker: Object.freeze({
       failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),
