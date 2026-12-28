@@ -31,6 +31,7 @@ export interface NativeStubs {
   Input: (props: Record<string, unknown>) => null;
   Button: (props: Record<string, unknown>) => null;
   Switch: (props: Record<string, unknown>) => null;
+  Tag: (props: Record<string, unknown>) => null;
 }
 
 /** Exports returned by the client module factory. */
@@ -61,6 +62,7 @@ export interface ClientModule {
     ) => ModelOption[];
     modelErrorText: (error: unknown, t: (key: string) => string) => string;
     MODEL_ERROR_BY_CODE: Record<string, string>;
+    InjectionActivity: (props: { t: (key: string) => string }) => TestNode;
   };
 }
 
@@ -253,6 +255,10 @@ function createNativeStubs(): NativeStubs {
     },
     /** Stub for the native Switch atom. */
     Switch: function Switch() {
+      return null;
+    },
+    /** Stub for the native Tag atom. */
+    Tag: function Tag() {
       return null;
     },
   };

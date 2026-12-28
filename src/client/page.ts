@@ -6,8 +6,10 @@
  */
 import * as React from 'react';
 import { Button, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client';
+import { InjectionActivity } from './activity';
 import { renderBooleanField, renderModelField, renderNumberField, useModels } from './fields';
 import {
+  CATEGORY_GATES,
   CATEGORY_TOOLS,
   FIELDS,
   SECTIONS,
@@ -196,6 +198,9 @@ export function RowConfigPage(props: RowConfigProps): React.ReactElement {
         style: styles.tabpanel,
       },
       tabContent,
+      currentTab.value === CATEGORY_GATES
+        ? React.createElement(InjectionActivity, { key: 'injection-activity', t })
+        : null,
     ),
     state?.writable === true
       ? null

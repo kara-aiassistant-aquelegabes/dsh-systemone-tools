@@ -8,6 +8,15 @@ export interface SkillFitLimits {
     readonly maxDescriptionChars: number;
     readonly maxRequestChars: number;
 }
+export interface InjectionLimits {
+    readonly maxScanChars: number;
+}
+export interface InjectionLogLimits {
+    readonly windowDays: number;
+    readonly maxEvents: number;
+    readonly maxReturned: number;
+    readonly maxBytesPerFile: number;
+}
 export interface CircuitBreakerLimits {
     readonly failures: number;
     readonly parkMs: number;
@@ -30,6 +39,8 @@ export interface RateLimitLimits {
 export interface Tunables {
     readonly toolFit: ToolFitLimits;
     readonly skillFit: SkillFitLimits;
+    readonly injection: InjectionLimits;
+    readonly injectionLog: InjectionLogLimits;
     readonly circuitBreaker: CircuitBreakerLimits;
     readonly verdictCache: VerdictCacheLimits;
     readonly liveConfig: LiveConfigLimits;

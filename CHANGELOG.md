@@ -4,6 +4,36 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## Unreleased
+
+### Injection filter deterministic layers and activity panel
+
+- **Deterministic cleaning and rules.** The injection filter now strips zero-width,
+  bidi, tag and variation selector characters, normalizes accents and common
+  lookalikes, and scans external text with PT/EN rules for instruction override,
+  role reassignment, fake authority, secret or credential requests, concealment,
+  agent or tool direction and impersonation. High severity removes a paragraph,
+  medium annotates, low only cleans; rules are a floor and the decision model can
+  only escalate the action. The leading `(?i)` in `injection.prefilter` now
+  compiles correctly. Scanning is bounded by `injection.maxScanChars`.
+- **Canary fence and prompt guidance.** Every scanned result, including a clean
+  one, is wrapped in per-call randomized `UNTRUSTED_EXTERNAL_CONTENT` markers.
+  Marker prefixes in page text are broken, non-text blocks are preserved, and the
+  post-execute listener preserves downstream blocks and replacements. A new
+  `systemone-tools:external-content` system-prompt section explains the fence
+  while the injection filter is enabled.
+- **Injection activity panel.** The `Gates` tab now shows recent injection
+  decisions from the read-only `GET /systemone-tools/injection-log` route: rule
+  names, risk grade, measures taken and counts. The audit entry records rule ids,
+  risk, host and measures, never page text or excerpts. The panel keeps the
+  localized empty, disabled, loading and error states.
+- **Scan tool.** `systemone_injection_scan` uses the same deterministic engine
+  and adds `rules` at the top and per block, keeping the existing fields.
+- **Tests and scaffold.** Added Host tests for rules, content helpers, gate
+  ordering, prompt lifecycle, log reader and route, plus client tests for the
+  activity panel and risk tags. Updated the plugin scaffold: `engines.dsh`, CI
+  lockfile check and the canonical build client script.
+
 ## 1.10.0 - 2026-12-18
 
 ### Skill fit gate, tool and embedded skill

@@ -26,10 +26,10 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 61-63 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
-| `objectAt` | 66-72 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
-| `positiveInteger` | 75-81 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
-| `parseConfig` | 84-130 | `raw: unknown` | Validate the parsed JSON document once at startup. |
+| `fail` | 74-76 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
+| `objectAt` | 79-85 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
+| `positiveInteger` | 88-94 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
+| `parseConfig` | 97-154 | `raw: unknown` | Validate the parsed JSON document once at startup. |
 
 ### `config-sections.ts`
 
@@ -56,14 +56,37 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 65-203 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
-| `apply.configOf` | 68-68 | none | Read the effective configuration, resolving live overrides each time. |
-| `apply.syncTools` | 72-72 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
-| `apply.recordDecision` | 106-109 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 137-144 | none | Register the read-only models route and return its disposer. |
-| `apply.listTools` | 166-166 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 168-180 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
-| `apply.mountSkills` | 192-196 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply` | 66-226 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply.configOf` | 69-69 | none | Read the effective configuration, resolving live overrides each time. |
+| `apply.syncTools` | 73-73 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
+| `apply.recordDecision` | 107-110 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
+| `apply.mount` | 138-145 | none | Register the read-only models route and return its disposer. |
+| `apply.mount` | 170-170 | none | Register the guidance section and return its disposer. |
+| `apply.listTools` | 189-189 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 191-203 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 215-219 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+
+### `injection-log.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `emptySummary` | 59-61 | none | Empty aggregate used when logging is off or nothing was recorded. |
+| `readTail` | 70-83 | `file: string, maxBytes: number` | Read a bounded tail of one file. |
+| `countOf` | 91-94 | `value: unknown` | Read a non-negative integer field with a default. |
+| `cleanString` | 103-108 | `value: unknown, max: number` | Clip a string field without keeping control characters. |
+| `rulesOf` | 116-128 | `value: unknown` | Read the raw rule id list. |
+| `riskOf` | 140-162 | `explicit: unknown, removed: number, noted: number, sanitized: boolean, rules: readonly string[]` | Derive the risk grade when an older record lacks the explicit field. |
+| `normalizeEvent` | 170-199 | `record: Record<string, unknown>` | Convert one raw audit line into a panel event. |
+| `summarize` | 207-220 | `events: readonly InjectionLogEvent[]` | Compute aggregate counts over the loaded events. |
+| `dayStems` | 229-237 | `now: number, windowDays: number` | Build the UTC date stems of the last windowDays days, newest first. |
+| `readInjectionLog` | 246-297 | `dir: string, options: { enabled?: boolean; now?: number } = {}` | Read and normalize recent injection decisions from the audit log directory. |
+
+### `injection-prompt.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `promptOf` | 25-32 | `ctx: PluginContext` | Resolve the prompt service from an injected scope. |
+| `registerInjectionGuidance` | 42-70 | `ctx: PluginContext, configOf: () => ConfigShape, logger?: Logger` | Register the external-content prompt section and return its disposer. |
 
 ### `judge.ts`
 
@@ -125,14 +148,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `send` | 66-73 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
-| `trusted` | 76-89 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
-| `endpointKey` | 92-94 | `config: ConfigShape` | Cache key for one provider configuration. |
-| `knownIds` | 97-100 | `config: ConfigShape` | Adapter ids known without asking the provider. |
-| `modelsPayload` | 103-157 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
-| `createRouteHandler` | 165-211 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; }` | Build the route handler for the model list endpoint. |
-| `createRouteHandler.handler` | 171-209 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
-| `resetRouteCache` | 214-216 | none | Clear the route cache (tests only). |
+| `send` | 70-77 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
+| `trusted` | 80-93 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
+| `endpointKey` | 96-98 | `config: ConfigShape` | Cache key for one provider configuration. |
+| `knownIds` | 101-104 | `config: ConfigShape` | Adapter ids known without asking the provider. |
+| `modelsPayload` | 107-161 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
+| `createRouteHandler` | 169-229 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; }` | Build the route handler for the model list endpoint. |
+| `createRouteHandler.handler` | 175-227 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
+| `resetRouteCache` | 232-234 | none | Clear the route cache (tests only). |
 
 ### `session.ts`
 
@@ -185,7 +208,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `buildGateToolDefinitions` | 22-157 | `deps: Pick<ToolDependencies, 'configOf' \| 'judge'>` | Build the command risk, conclusion check and injection scan definitions. |
+| `buildGateToolDefinitions` | 22-185 | `deps: Pick<ToolDependencies, 'configOf' \| 'judge'>` | Build the command risk, conclusion check and injection scan definitions. |
 
 ### `tool-support.ts`
 
@@ -196,3 +219,12 @@
 | `renderJson` | 46-48 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
 | `agentOf` | 51-53 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
 <!-- agents-index:end -->
+
+<!-- folder-indexes:begin -->
+## Folder indexes
+
+- [src/adapters/AGENTS.md](adapters/AGENTS.md)
+- [src/client/AGENTS.md](client/AGENTS.md)
+- [src/gates/AGENTS.md](gates/AGENTS.md)
+- [src/tools/AGENTS.md](tools/AGENTS.md)
+<!-- folder-indexes:end -->

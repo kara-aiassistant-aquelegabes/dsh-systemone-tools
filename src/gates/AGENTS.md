@@ -21,8 +21,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `sourceOf` | 21-31 | `args: unknown` | Read the origin of a tool call for the injection state. |
-| `mountInjectionGate` | 39-89 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
+| `sourceOf` | 32-42 | `args: unknown` | Read the origin of a tool call for the injection state sent to the model. |
+| `originHostOf` | 50-61 | `exec: ToolHookPayload` | Read only the host of the source URL for the activity log. |
+| `mountInjectionGate` | 69-181 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
 
 ### `request.ts`
 

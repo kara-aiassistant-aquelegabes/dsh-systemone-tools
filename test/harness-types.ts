@@ -65,6 +65,15 @@ export interface FakeSkills {
   register(skill: Record<string, unknown> & { name?: string }): () => void;
 }
 
+/** One prompt section captured by the fake context. */
+export interface FakePromptSection {
+  name: string;
+  order: number;
+  text: string | ((context: unknown) => string);
+  interpolate?: boolean;
+  retirement?: string;
+}
+
 /** Context double implementing the plugin context surface. */
 export interface FakeContext {
   handlers: Map<string, Handler>;
@@ -72,6 +81,7 @@ export interface FakeContext {
   routes: Map<string, { kind: string; path: string; handler: unknown }>;
   registerCalls: number;
   skills?: FakeSkills;
+  promptSections: FakePromptSection[];
   disposers: Array<() => void>;
   tools: {
     register(definition: unknown): () => void;
@@ -79,6 +89,10 @@ export interface FakeContext {
   };
   webServer: {
     register(route: { kind: string; path: string; handler: unknown }): () => void;
+  };
+  systemPrompt: {
+    section(section: FakePromptSection): () => void;
+    getSectionOrder(name: string): number;
   };
   on(event: string, handler: Handler): void;
   inject(deps: readonly string[], callback: (scope: FakeContext) => unknown): () => void;

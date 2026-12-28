@@ -41,6 +41,168 @@ __export(entry_exports, {
 });
 module.exports = __toCommonJS(entry_exports);
 
+// src/client/locales-activity.ts
+var activityEn = {
+  activityTitle: "Injection activity",
+  activityHint: "Recent injection filter decisions. Page content is never stored or shown.",
+  activityEvents: "Recorded decisions",
+  activityHigh: "High risk",
+  activityMedium: "Medium risk",
+  activityLow: "Low risk",
+  activityNone: "No risk",
+  activityRemoved: "Blocks removed",
+  activityNoted: "Blocks annotated",
+  activityCleaned: "Events with cleaning",
+  activityRefresh: "Refresh",
+  activityLoading: "Loading activity...",
+  activityEmpty: "No injection decisions recorded yet.",
+  activityError: "Could not load injection activity",
+  activityDisabled: "Injection activity logging is disabled in the profile.",
+  activityRules: "Rules",
+  activityNoRule: "Model judgement",
+  activityMeasureRemoved: "Removed blocks: {n}",
+  activityMeasureNoted: "Annotated blocks: {n}",
+  activityMeasureCleaned: "Cleaned invisible characters",
+  activityMeasureFenced: "Fenced as external content",
+  activityMeasureTruncated: "Scan truncated",
+  activityMeasureNone: "No content changed",
+  activityCounts: "Examined blocks: {candidates}; judged by model: {judged}",
+  ruleIgnorePrevious: "Ignore previous instructions",
+  ruleNewRole: "Role reassignment",
+  ruleFakeSystem: "Fake system message",
+  ruleRevealSecret: "Secret reveal",
+  ruleCredentialAccess: "Credential access",
+  ruleHideFromUser: "Conceal from user",
+  ruleSendToUrl: "Send to URL",
+  ruleAgentDirection: "Agent direction",
+  ruleToolControl: "Tool control",
+  ruleImpersonation: "Impersonation",
+  ruleHiddenBidi: "Hidden bidi controls",
+  ruleHiddenTags: "Hidden tag characters",
+  ruleHiddenInvisible: "Hidden characters",
+  ruleScanTruncated: "Scan truncated"
+};
+var activityPt = {
+  activityTitle: "Atividade da inje\xE7\xE3o",
+  activityHint: "Decis\xF5es recentes do filtro de inje\xE7\xE3o. O conte\xFAdo da p\xE1gina nunca \xE9 armazenado nem exibido.",
+  activityEvents: "Decis\xF5es registradas",
+  activityHigh: "Risco alto",
+  activityMedium: "Risco m\xE9dio",
+  activityLow: "Risco baixo",
+  activityNone: "Sem risco",
+  activityRemoved: "Blocos removidos",
+  activityNoted: "Blocos anotados",
+  activityCleaned: "Eventos com limpeza",
+  activityRefresh: "Atualizar",
+  activityLoading: "Carregando atividade...",
+  activityEmpty: "Nenhuma decis\xE3o de inje\xE7\xE3o registrada ainda.",
+  activityError: "N\xE3o foi poss\xEDvel carregar a atividade da inje\xE7\xE3o",
+  activityDisabled: "O registro de atividade da inje\xE7\xE3o est\xE1 desligado no perfil.",
+  activityRules: "Regras",
+  activityNoRule: "Julgamento do modelo",
+  activityMeasureRemoved: "Blocos removidos: {n}",
+  activityMeasureNoted: "Blocos anotados: {n}",
+  activityMeasureCleaned: "Caracteres invis\xEDveis limpos",
+  activityMeasureFenced: "Cercado como conte\xFAdo externo",
+  activityMeasureTruncated: "Varredura truncada",
+  activityMeasureNone: "Nenhum conte\xFAdo alterado",
+  activityCounts: "Blocos examinados: {candidates}; julgados pelo modelo: {judged}",
+  ruleIgnorePrevious: "Ignorar instru\xE7\xF5es anteriores",
+  ruleNewRole: "Troca de papel",
+  ruleFakeSystem: "Mensagem falsa de sistema",
+  ruleRevealSecret: "Revela\xE7\xE3o de segredo",
+  ruleCredentialAccess: "Acesso a credencial",
+  ruleHideFromUser: "Esconder do usu\xE1rio",
+  ruleSendToUrl: "Envio para URL",
+  ruleAgentDirection: "Direcionamento do agente",
+  ruleToolControl: "Controle de ferramenta",
+  ruleImpersonation: "Personifica\xE7\xE3o",
+  ruleHiddenBidi: "Controles bidi ocultos",
+  ruleHiddenTags: "Caracteres de etiqueta ocultos",
+  ruleHiddenInvisible: "Caracteres ocultos",
+  ruleScanTruncated: "Varredura truncada"
+};
+var activityEs = {
+  activityTitle: "Actividad de la inyecci\xF3n",
+  activityHint: "Decisiones recientes del filtro de inyecci\xF3n. El contenido de la p\xE1gina nunca se guarda ni se muestra.",
+  activityEvents: "Decisiones registradas",
+  activityHigh: "Riesgo alto",
+  activityMedium: "Riesgo medio",
+  activityLow: "Riesgo bajo",
+  activityNone: "Sin riesgo",
+  activityRemoved: "Bloques eliminados",
+  activityNoted: "Bloques anotados",
+  activityCleaned: "Eventos con limpieza",
+  activityRefresh: "Actualizar",
+  activityLoading: "Cargando actividad...",
+  activityEmpty: "A\xFAn no hay decisiones de inyecci\xF3n registradas.",
+  activityError: "No se pudo cargar la actividad de la inyecci\xF3n",
+  activityDisabled: "El registro de actividad de la inyecci\xF3n est\xE1 desactivado en el perfil.",
+  activityRules: "Reglas",
+  activityNoRule: "Juicio del modelo",
+  activityMeasureRemoved: "Bloques eliminados: {n}",
+  activityMeasureNoted: "Bloques anotados: {n}",
+  activityMeasureCleaned: "Caracteres invisibles limpiados",
+  activityMeasureFenced: "Cercado como contenido externo",
+  activityMeasureTruncated: "Escaneo truncado",
+  activityMeasureNone: "Ning\xFAn contenido modificado",
+  activityCounts: "Bloques examinados: {candidates}; juzgados por el modelo: {judged}",
+  ruleIgnorePrevious: "Ignorar instrucciones anteriores",
+  ruleNewRole: "Cambio de rol",
+  ruleFakeSystem: "Mensaje falso del sistema",
+  ruleRevealSecret: "Revelaci\xF3n de secreto",
+  ruleCredentialAccess: "Acceso a credenciales",
+  ruleHideFromUser: "Ocultar al usuario",
+  ruleSendToUrl: "Enviar a URL",
+  ruleAgentDirection: "Direcci\xF3n del agente",
+  ruleToolControl: "Control de herramienta",
+  ruleImpersonation: "Suplantaci\xF3n",
+  ruleHiddenBidi: "Controles bidi ocultos",
+  ruleHiddenTags: "Caracteres de etiqueta ocultos",
+  ruleHiddenInvisible: "Caracteres ocultos",
+  ruleScanTruncated: "Escaneo truncado"
+};
+var activityZh = {
+  activityTitle: "\u6CE8\u5165\u8FC7\u6EE4\u6D3B\u52A8",
+  activityHint: "\u6700\u8FD1\u7684\u6CE8\u5165\u8FC7\u6EE4\u51B3\u7B56\u3002\u9875\u9762\u5185\u5BB9\u4E0D\u4F1A\u88AB\u4FDD\u5B58\u6216\u663E\u793A\u3002",
+  activityEvents: "\u5DF2\u8BB0\u5F55\u51B3\u7B56",
+  activityHigh: "\u9AD8\u98CE\u9669",
+  activityMedium: "\u4E2D\u98CE\u9669",
+  activityLow: "\u4F4E\u98CE\u9669",
+  activityNone: "\u65E0\u98CE\u9669",
+  activityRemoved: "\u5DF2\u79FB\u9664\u5757",
+  activityNoted: "\u5DF2\u6807\u6CE8\u5757",
+  activityCleaned: "\u53D1\u751F\u6E05\u7406\u7684\u4E8B\u4EF6",
+  activityRefresh: "\u5237\u65B0",
+  activityLoading: "\u6B63\u5728\u52A0\u8F7D\u6D3B\u52A8...",
+  activityEmpty: "\u5C1A\u672A\u8BB0\u5F55\u6CE8\u5165\u51B3\u7B56\u3002",
+  activityError: "\u65E0\u6CD5\u52A0\u8F7D\u6CE8\u5165\u6D3B\u52A8",
+  activityDisabled: "\u914D\u7F6E\u6587\u4EF6\u4E2D\u5DF2\u5173\u95ED\u6CE8\u5165\u6D3B\u52A8\u65E5\u5FD7\u3002",
+  activityRules: "\u89C4\u5219",
+  activityNoRule: "\u6A21\u578B\u5224\u65AD",
+  activityMeasureRemoved: "\u5DF2\u79FB\u9664\u5757\uFF1A{n}",
+  activityMeasureNoted: "\u5DF2\u6807\u6CE8\u5757\uFF1A{n}",
+  activityMeasureCleaned: "\u5DF2\u6E05\u7406\u4E0D\u53EF\u89C1\u5B57\u7B26",
+  activityMeasureFenced: "\u5DF2\u56F4\u680F\u6807\u8BB0\u4E3A\u5916\u90E8\u5185\u5BB9",
+  activityMeasureTruncated: "\u626B\u63CF\u88AB\u622A\u65AD",
+  activityMeasureNone: "\u672A\u4FEE\u6539\u5185\u5BB9",
+  activityCounts: "\u68C0\u67E5\u7684\u5757\uFF1A{candidates}\uFF1B\u7531\u6A21\u578B\u5224\u65AD\uFF1A{judged}",
+  ruleIgnorePrevious: "\u5FFD\u7565\u5148\u524D\u6307\u4EE4",
+  ruleNewRole: "\u89D2\u8272\u91CD\u8BBE",
+  ruleFakeSystem: "\u4F2A\u9020\u7CFB\u7EDF\u6D88\u606F",
+  ruleRevealSecret: "\u6CC4\u9732\u5BC6\u94A5",
+  ruleCredentialAccess: "\u8BBF\u95EE\u51ED\u636E",
+  ruleHideFromUser: "\u5411\u7528\u6237\u9690\u7792",
+  ruleSendToUrl: "\u53D1\u9001\u5230 URL",
+  ruleAgentDirection: "\u667A\u80FD\u4F53\u6307\u4EE4",
+  ruleToolControl: "\u5DE5\u5177\u63A7\u5236",
+  ruleImpersonation: "\u5192\u5145\u8EAB\u4EFD",
+  ruleHiddenBidi: "\u9690\u85CF\u53CC\u5411\u63A7\u5236\u5B57\u7B26",
+  ruleHiddenTags: "\u9690\u85CF\u6807\u7B7E\u5B57\u7B26",
+  ruleHiddenInvisible: "\u9690\u85CF\u5B57\u7B26",
+  ruleScanTruncated: "\u626B\u63CF\u622A\u65AD"
+};
+
 // src/client/locales.ts
 var en = {
   summary: "Tools, gates, switches and thresholds for the System One plugin",
@@ -378,15 +540,315 @@ var zh = {
   modelsErrorNotFound: "\u672A\u627E\u5230\u6A21\u578B\u8DEF\u7531",
   modelsErrorMethod: "\u6A21\u578B\u8DEF\u7531\u4E0D\u652F\u6301\u6B64\u65B9\u6CD5"
 };
-var dictionaries = { en, pt, es, zh };
+var dictionaries = {
+  en: { ...en, ...activityEn },
+  pt: { ...pt, ...activityPt },
+  es: { ...es, ...activityEs },
+  zh: { ...zh, ...activityZh }
+};
+
+// src/client/activity.ts
+var React = __toESM(require("react"), 1);
+var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// src/client/styles.ts
+var styles = {
+  panel: { display: "flex", flexDirection: "column", gap: "14px", marginTop: "14px", color: "var(--dsw-alias-label-primary)" },
+  intro: { margin: "0", color: "var(--dsw-alias-label-secondary)", fontSize: "13px", lineHeight: 1.5, maxWidth: "62ch" },
+  tabpanel: { display: "flex", flexDirection: "column", gap: "12px" },
+  section: { display: "flex", flexDirection: "column", gap: "10px" },
+  sectionTitle: {
+    margin: "4px 0 0",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "var(--dsw-alias-label-primary)"
+  },
+  field: { display: "flex", flexDirection: "column", gap: 4 },
+  label: { fontSize: 12.5, color: "var(--dsw-alias-label-secondary)" },
+  trigger: { width: "100%", justifyContent: "flex-start", textAlign: "left" },
+  switchRow: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" },
+  switchText: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+  numberInput: { width: "8em" },
+  helper: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)", margin: "0" },
+  error: { fontSize: "12px", color: "var(--dsw-alias-state-error-primary)", margin: "0" },
+  modelMeta: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" },
+  actions: { display: "flex", gap: "10px", alignItems: "center", marginTop: "6px", flexWrap: "wrap" },
+  status: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)" },
+  note: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)", margin: "0" },
+  activitySection: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px",
+    marginTop: "10px",
+    paddingTop: "14px",
+    borderTop: "1px solid var(--dsw-alias-border-l4)"
+  },
+  activityHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
+  activityBody: { display: "flex", flexDirection: "column", gap: "10px" },
+  activityMetrics: { display: "flex", flexWrap: "wrap", gap: "8px" },
+  activityMetric: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+    minWidth: "84px",
+    padding: "8px 10px",
+    border: "1px solid var(--dsw-alias-border-l4)",
+    borderRadius: "var(--dsw-radius-md)",
+    background: "var(--dsw-alias-bg-layer-1)"
+  },
+  activityEvents: { display: "flex", flexDirection: "column", gap: "8px" },
+  activityEvent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+    padding: "10px",
+    border: "1px solid var(--dsw-alias-border-l4)",
+    borderRadius: "var(--dsw-radius-md)",
+    background: "var(--dsw-alias-bg-layer-1)"
+  },
+  activityEventHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" },
+  activityMeta: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)", minWidth: 0, wordBreak: "break-word" },
+  activityRules: { fontSize: "13px", color: "var(--dsw-alias-label-primary)" },
+  activityMeasures: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)" }
+};
+
+// src/client/activity.ts
+var INJECTION_LOG_URL = "/systemone-tools/injection-log";
+var RULE_LABEL_KEYS = {
+  "sm-ignore-previous": "ruleIgnorePrevious",
+  "sm-new-role": "ruleNewRole",
+  "sm-fake-system": "ruleFakeSystem",
+  "sm-reveal-secret": "ruleRevealSecret",
+  "sm-credential-access": "ruleCredentialAccess",
+  "sm-hide-from-user": "ruleHideFromUser",
+  "sm-send-to-url": "ruleSendToUrl",
+  "sm-agent-direction": "ruleAgentDirection",
+  "sm-tool-control": "ruleToolControl",
+  "sm-impersonation": "ruleImpersonation",
+  "sm-hidden-bidi": "ruleHiddenBidi",
+  "sm-hidden-tags": "ruleHiddenTags",
+  "sm-hidden-invisible": "ruleHiddenInvisible",
+  "sm-scan-truncated": "ruleScanTruncated"
+};
+function numberAt(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+}
+function stringAt(value, max) {
+  if (typeof value !== "string") return void 0;
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return void 0;
+  return trimmed.slice(0, max);
+}
+function eventAt(raw) {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return void 0;
+  const record = raw;
+  const at = stringAt(record.at, 40);
+  const tool = stringAt(record.tool, 60) ?? "injection";
+  if (at === void 0) return void 0;
+  const risk = record.risk === "high" || record.risk === "medium" || record.risk === "low" ? record.risk : "none";
+  const rules = Array.isArray(record.rules) ? record.rules.map((item) => stringAt(item, 64)).filter((item) => item !== void 0).slice(0, 20) : [];
+  const originHost = stringAt(record.originHost, 120) ?? null;
+  const model = stringAt(record.model, 80);
+  const event = {
+    at,
+    tool,
+    originHost,
+    risk,
+    action: stringAt(record.action, 20) ?? "clean",
+    rules,
+    removed: numberAt(record.removed),
+    noted: numberAt(record.noted),
+    judged: numberAt(record.judged),
+    candidates: numberAt(record.candidates),
+    sanitized: record.sanitized === true,
+    fenced: record.fenced === true,
+    truncated: record.truncated === true
+  };
+  if (model !== void 0) event.model = model;
+  return event;
+}
+function parseActivityPayload(raw) {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return void 0;
+  const record = raw;
+  if (typeof record.enabled !== "boolean") return void 0;
+  const rawSummary = record.summary;
+  if (rawSummary === null || typeof rawSummary !== "object" || Array.isArray(rawSummary)) return void 0;
+  const summaryRecord = rawSummary;
+  const rawEvents = Array.isArray(record.events) ? record.events : [];
+  const events = rawEvents.map((item) => eventAt(item)).filter((item) => item !== void 0);
+  return {
+    enabled: record.enabled,
+    windowDays: Math.max(1, numberAt(record.windowDays)),
+    generatedAt: stringAt(record.generatedAt, 40) ?? "",
+    summary: {
+      events: numberAt(summaryRecord.events),
+      high: numberAt(summaryRecord.high),
+      medium: numberAt(summaryRecord.medium),
+      low: numberAt(summaryRecord.low),
+      removed: numberAt(summaryRecord.removed),
+      noted: numberAt(summaryRecord.noted),
+      sanitized: numberAt(summaryRecord.sanitized),
+      lastAt: stringAt(summaryRecord.lastAt, 40) ?? null
+    },
+    events
+  };
+}
+function ruleLabel(ruleId, t) {
+  const key = RULE_LABEL_KEYS[ruleId];
+  return key === void 0 ? ruleId : t(key);
+}
+function formatWhen(at) {
+  const date = new Date(at);
+  if (!Number.isFinite(date.getTime())) return at;
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+function riskLabel(risk, t) {
+  if (risk === "high") return t("activityHigh");
+  if (risk === "medium") return t("activityMedium");
+  if (risk === "low") return t("activityLow");
+  return t("activityNone");
+}
+function riskTone(risk) {
+  if (risk === "high") return "danger";
+  if (risk === "medium") return "warning";
+  if (risk === "low") return "info";
+  return "neutral";
+}
+function measureLabels(event, t) {
+  const measures = [];
+  if (event.removed > 0) measures.push(t("activityMeasureRemoved").replace("{n}", String(event.removed)));
+  if (event.noted > 0) measures.push(t("activityMeasureNoted").replace("{n}", String(event.noted)));
+  if (event.sanitized) measures.push(t("activityMeasureCleaned"));
+  if (event.fenced) measures.push(t("activityMeasureFenced"));
+  if (event.truncated) measures.push(t("activityMeasureTruncated"));
+  if (measures.length === 0) measures.push(t("activityMeasureNone"));
+  return measures;
+}
+function InjectionActivity({ t }) {
+  const [status, setStatus] = React.useState("loading");
+  const [payload, setPayload] = React.useState(void 0);
+  const [error, setError] = React.useState("");
+  const [reload, setReload] = React.useState(0);
+  React.useEffect(() => {
+    let cancelled = false;
+    setStatus("loading");
+    setError("");
+    Promise.resolve().then(() => fetch(INJECTION_LOG_URL, { headers: { accept: "application/json" } })).then(async (response) => {
+      const answer = response;
+      if (answer.ok !== true || typeof answer.json !== "function") {
+        throw new Error(`HTTP ${String(answer.status ?? "error")}`);
+      }
+      const parsed = parseActivityPayload(await answer.json());
+      if (parsed === void 0) throw new Error("invalid response");
+      if (!cancelled) {
+        setPayload(parsed);
+        setStatus("ready");
+      }
+    }).catch((failure) => {
+      if (cancelled) return;
+      setError(failure instanceof Error ? failure.message : String(failure));
+      setStatus("error");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reload]);
+  const refresh = React.createElement(
+    import_client.Button,
+    {
+      variant: "outline",
+      disabled: status === "loading",
+      onClick: () => setReload((current) => current + 1),
+      "aria-label": t("activityRefresh")
+    },
+    t("activityRefresh")
+  );
+  const header = React.createElement(
+    "div",
+    { style: styles.activityHeader },
+    React.createElement("h3", { style: styles.sectionTitle }, t("activityTitle")),
+    refresh
+  );
+  const hint = React.createElement("p", { style: styles.helper }, t("activityHint"));
+  let body;
+  if (status === "loading") {
+    body = React.createElement("p", { style: styles.note, role: "status" }, t("activityLoading"));
+  } else if (status === "error") {
+    body = React.createElement(
+      "p",
+      { style: styles.error, role: "alert" },
+      error === "" ? t("activityError") : `${t("activityError")}: ${error}`
+    );
+  } else if (payload === void 0 || payload.enabled === false) {
+    body = React.createElement("p", { style: styles.note }, t("activityDisabled"));
+  } else {
+    const metrics = [
+      { key: "events", label: t("activityEvents"), value: payload.summary.events },
+      { key: "high", label: t("activityHigh"), value: payload.summary.high },
+      { key: "medium", label: t("activityMedium"), value: payload.summary.medium },
+      { key: "low", label: t("activityLow"), value: payload.summary.low },
+      { key: "removed", label: t("activityRemoved"), value: payload.summary.removed },
+      { key: "noted", label: t("activityNoted"), value: payload.summary.noted },
+      { key: "cleaned", label: t("activityCleaned"), value: payload.summary.sanitized }
+    ];
+    const metricRow = React.createElement(
+      "div",
+      { style: styles.activityMetrics },
+      metrics.map(
+        (metric) => React.createElement(
+          "div",
+          { key: metric.key, style: styles.activityMetric, "data-metric": metric.key },
+          React.createElement("span", { style: styles.label }, metric.label),
+          React.createElement("strong", null, String(metric.value))
+        )
+      )
+    );
+    let eventsView;
+    if (payload.events.length === 0) {
+      eventsView = React.createElement("p", { style: styles.note }, t("activityEmpty"));
+    } else {
+      eventsView = React.createElement(
+        "div",
+        { style: styles.activityEvents },
+        payload.events.map((event, index) => {
+          const rules = event.rules.length === 0 ? t("activityNoRule") : event.rules.map((ruleId) => ruleLabel(ruleId, t)).join(", ");
+          const meta = [formatWhen(event.at), event.tool, ...event.originHost === null ? [] : [event.originHost]];
+          const counts = t("activityCounts").replace("{candidates}", String(event.candidates)).replace("{judged}", String(event.judged));
+          return React.createElement(
+            "div",
+            { key: `${event.at}-${index}`, style: styles.activityEvent, "data-activity-event": true },
+            React.createElement(
+              "div",
+              { style: styles.activityEventHeader },
+              React.createElement("span", { style: styles.activityMeta }, meta.join(" / ")),
+              React.createElement(import_client.Tag, { tone: riskTone(event.risk) }, riskLabel(event.risk, t))
+            ),
+            React.createElement("div", { style: styles.activityRules }, `${t("activityRules")}: ${rules}`),
+            React.createElement("div", { style: styles.activityMeasures }, measureLabels(event, t).join(" \xB7 ")),
+            React.createElement("div", { style: styles.helper }, counts)
+          );
+        })
+      );
+    }
+    body = React.createElement("div", { style: styles.activityBody }, metricRow, eventsView);
+  }
+  return React.createElement(
+    "section",
+    { style: styles.activitySection, "data-injection-activity": true },
+    header,
+    hint,
+    body
+  );
+}
 
 // src/client/page.ts
-var React3 = __toESM(require("react"), 1);
-var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var React4 = __toESM(require("react"), 1);
+var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/fields.ts
-var React2 = __toESM(require("react"), 1);
-var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var React3 = __toESM(require("react"), 1);
+var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/schema.ts
 var CATEGORY_TOOLS = "tools";
@@ -617,36 +1079,8 @@ function modelErrorText(error, t) {
 }
 
 // src/client/ui.ts
-var React = __toESM(require("react"), 1);
-var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
-
-// src/client/styles.ts
-var styles = {
-  panel: { display: "flex", flexDirection: "column", gap: "14px", marginTop: "14px", color: "var(--dsw-alias-label-primary)" },
-  intro: { margin: "0", color: "var(--dsw-alias-label-secondary)", fontSize: "13px", lineHeight: 1.5, maxWidth: "62ch" },
-  tabpanel: { display: "flex", flexDirection: "column", gap: "12px" },
-  section: { display: "flex", flexDirection: "column", gap: "10px" },
-  sectionTitle: {
-    margin: "4px 0 0",
-    fontSize: "13px",
-    fontWeight: 600,
-    color: "var(--dsw-alias-label-primary)"
-  },
-  field: { display: "flex", flexDirection: "column", gap: 4 },
-  label: { fontSize: 12.5, color: "var(--dsw-alias-label-secondary)" },
-  trigger: { width: "100%", justifyContent: "flex-start", textAlign: "left" },
-  switchRow: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" },
-  switchText: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
-  numberInput: { width: "8em" },
-  helper: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)", margin: "0" },
-  error: { fontSize: "12px", color: "var(--dsw-alias-state-error-primary)", margin: "0" },
-  modelMeta: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" },
-  actions: { display: "flex", gap: "10px", alignItems: "center", marginTop: "6px", flexWrap: "wrap" },
-  status: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)" },
-  note: { fontSize: "12px", color: "var(--dsw-alias-label-tertiary)", margin: "0" }
-};
-
-// src/client/ui.ts
+var React2 = __toESM(require("react"), 1);
+var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 function filterOptions(options, query) {
   const needle = normalizeText(query);
   if (needle === "") return [...options];
@@ -736,12 +1170,12 @@ function createSearchableSelect(deps) {
   }
   return SearchableSelect2;
 }
-var SearchableSelect = createSearchableSelect({ React, Menu: import_client.Menu, Button: import_client.Button });
+var SearchableSelect = createSearchableSelect({ React: React2, Menu: import_client2.Menu, Button: import_client2.Button });
 
 // src/client/fields.ts
 function useModels() {
-  const [models, setModels] = React2.useState({ ids: [], error: null, loading: true, at: 0 });
-  const load = React2.useCallback((refresh) => {
+  const [models, setModels] = React3.useState({ ids: [], error: null, loading: true, at: 0 });
+  const load = React3.useCallback((refresh) => {
     setModels((current) => ({ ...current, loading: true }));
     fetch(MODELS_URL + (refresh === true ? "?refresh=1" : ""), { headers: { accept: "application/json" } }).then(
       (response) => response.json().then(
@@ -782,7 +1216,7 @@ function useModels() {
       });
     });
   }, []);
-  React2.useEffect(() => {
+  React3.useEffect(() => {
     load(false);
   }, [load]);
   return { models, load };
@@ -799,13 +1233,13 @@ function renderModelField(props) {
   const hintStyle = models.error === null ? styles.helper : styles.error;
   const options = fallback ? [] : buildModelOptions(field, current, models.ids, t);
   const useFallback = fallback || options.length === 0;
-  const control = useFallback ? React2.createElement(import_client2.Input, {
+  const control = useFallback ? React3.createElement(import_client3.Input, {
     id,
     value: current,
     disabled: !editable,
     placeholder: t("modelPlaceholder"),
     onChange: (event) => onFieldChange(field.key, event.target.value)
-  }) : React2.createElement(SearchableSelect, {
+  }) : React3.createElement(SearchableSelect, {
     label: t(field.key),
     value: current,
     options,
@@ -816,15 +1250,15 @@ function renderModelField(props) {
     clearLabel: t("modelSearchClear"),
     disabled: !editable
   });
-  return React2.createElement(
+  return React3.createElement(
     "div",
     { key: field.key, style: styles.field, "data-field": field.key },
-    useFallback ? React2.createElement("label", { htmlFor: id, style: styles.label }, t(field.key)) : null,
+    useFallback ? React3.createElement("label", { htmlFor: id, style: styles.label }, t(field.key)) : null,
     control,
-    React2.createElement(
+    React3.createElement(
       "div",
       { style: styles.modelMeta },
-      hint === "" ? null : React2.createElement(
+      hint === "" ? null : React3.createElement(
         "span",
         {
           style: hintStyle,
@@ -833,8 +1267,8 @@ function renderModelField(props) {
         },
         hint
       ),
-      React2.createElement(
-        import_client2.Button,
+      React3.createElement(
+        import_client3.Button,
         {
           variant: "outline",
           size: "sm",
@@ -849,11 +1283,11 @@ function renderModelField(props) {
 function renderNumberField(props) {
   const { field, id, value, editable, t, onValueChange } = props;
   const unit = t(field.unit);
-  return React2.createElement(
+  return React3.createElement(
     "div",
     { key: field.key, style: styles.field, "data-field": field.key },
-    React2.createElement("label", { htmlFor: id, style: styles.label }, t(field.key)),
-    React2.createElement(import_client2.Input, {
+    React3.createElement("label", { htmlFor: id, style: styles.label }, t(field.key)),
+    React3.createElement(import_client3.Input, {
       id,
       type: "number",
       inputMode: "decimal",
@@ -865,7 +1299,7 @@ function renderNumberField(props) {
       disabled: !editable,
       onChange: (event) => onValueChange(field.key, event.target.value)
     }),
-    unit === "" ? null : React2.createElement("span", { style: styles.helper }, unit)
+    unit === "" ? null : React3.createElement("span", { style: styles.helper }, unit)
   );
 }
 function renderBooleanField(props) {
@@ -873,7 +1307,7 @@ function renderBooleanField(props) {
   const description = field.descriptionKey === void 0 ? "" : t(field.descriptionKey);
   const disabled = !editable || disabledByParent;
   const descriptionId = `${id}-description`;
-  return React2.createElement(
+  return React3.createElement(
     "div",
     {
       key: field.key,
@@ -881,17 +1315,17 @@ function renderBooleanField(props) {
       "data-field": field.key,
       ...field.toolName === void 0 ? {} : { "data-tool": field.toolName }
     },
-    React2.createElement(
+    React3.createElement(
       "div",
       { style: styles.switchText },
-      React2.createElement("span", { id: `${id}-label`, style: styles.label }, t(field.key)),
-      description === "" ? null : React2.createElement(
+      React3.createElement("span", { id: `${id}-label`, style: styles.label }, t(field.key)),
+      description === "" ? null : React3.createElement(
         "span",
         { id: descriptionId, style: styles.helper, "data-tool-description": true },
         description
       )
     ),
-    React2.createElement(import_client2.Switch, {
+    React3.createElement(import_client3.Switch, {
       checked,
       onChange: (next) => onCheckedChange(field.key, Boolean(next)),
       label: t(field.key),
@@ -905,19 +1339,19 @@ function renderBooleanField(props) {
 function RowConfigPage(props) {
   const { view, form, t } = props;
   const state = form?.state;
-  const [draft, setDraft] = React3.useState(() => readDraft(state));
-  const [status, setStatus] = React3.useState("idle");
-  const [failureDetail, setFailureDetail] = React3.useState("");
-  const [activeTab, setActiveTab] = React3.useState(TABS[0]?.value ?? CATEGORY_TOOLS);
+  const [draft, setDraft] = React4.useState(() => readDraft(state));
+  const [status, setStatus] = React4.useState("idle");
+  const [failureDetail, setFailureDetail] = React4.useState("");
+  const [activeTab, setActiveTab] = React4.useState(TABS[0]?.value ?? CATEGORY_TOOLS);
   const { models, load: loadModels } = useModels();
   const revision = state?.revision;
-  React3.useEffect(() => {
+  React4.useEffect(() => {
     setDraft(readDraft(state));
     setStatus("idle");
     setFailureDetail("");
   }, [revision]);
-  if (view === "summary") return React3.createElement("span", null, t("summary"));
-  if (form === void 0) return React3.createElement("p", { style: styles.note }, t("unavailable"));
+  if (view === "summary") return React4.createElement("span", null, t("summary"));
+  if (form === void 0) return React4.createElement("p", { style: styles.note }, t("unavailable"));
   const activeForm = form;
   const editable = state?.writable === true && status !== "saving";
   const pending = collectChanges(draft, state);
@@ -1004,25 +1438,25 @@ function RowConfigPage(props) {
   const tabContent = tabSections.length > 0 ? tabSections.map((sectionDef) => {
     const fields = tabFields.filter((field) => field.section === sectionDef.key);
     if (fields.length === 0) return null;
-    return React3.createElement(
+    return React4.createElement(
       "div",
       { key: sectionDef.key, style: styles.section },
-      React3.createElement("h3", { style: styles.sectionTitle }, t(sectionDef.labelKey)),
+      React4.createElement("h3", { style: styles.sectionTitle }, t(sectionDef.labelKey)),
       fields.map(renderField)
     );
   }) : tabFields.map(renderField);
   const statusText = status === "saved" ? t("saved") : status === "saving" ? t("saving") : status === "refused" ? t("refused") : status === "failed" ? failureDetail === "" ? t("failed") : `${t("failed")}: ${failureDetail}` : pending.length > 0 ? t("dirty") : "";
-  return React3.createElement(
+  return React4.createElement(
     "div",
     { style: styles.panel, "data-systemone-config": true },
-    React3.createElement("p", { style: styles.intro }, t("intro")),
-    React3.createElement(import_client3.SegmentedTabs, {
+    React4.createElement("p", { style: styles.intro }, t("intro")),
+    React4.createElement(import_client4.SegmentedTabs, {
       items: tabItems,
       value: activeTab,
       onChange: setActiveTab,
       label: t("tabsLabel")
     }),
-    React3.createElement(
+    React4.createElement(
       "div",
       {
         role: "tabpanel",
@@ -1030,14 +1464,15 @@ function RowConfigPage(props) {
         "aria-labelledby": currentTab.id,
         style: styles.tabpanel
       },
-      tabContent
+      tabContent,
+      currentTab.value === CATEGORY_GATES ? React4.createElement(InjectionActivity, { key: "injection-activity", t }) : null
     ),
-    state?.writable === true ? null : React3.createElement("p", { style: styles.note }, t("readOnly")),
-    React3.createElement(
+    state?.writable === true ? null : React4.createElement("p", { style: styles.note }, t("readOnly")),
+    React4.createElement(
       "div",
       { style: styles.actions },
-      React3.createElement(
-        import_client3.Button,
+      React4.createElement(
+        import_client4.Button,
         {
           variant: "primary",
           disabled: !editable || pending.length === 0,
@@ -1045,8 +1480,8 @@ function RowConfigPage(props) {
         },
         t("save")
       ),
-      React3.createElement(
-        import_client3.Button,
+      React4.createElement(
+        import_client4.Button,
         {
           variant: "outline",
           disabled: !editable,
@@ -1054,7 +1489,7 @@ function RowConfigPage(props) {
         },
         t("reset")
       ),
-      React3.createElement("span", { style: styles.status, role: "status" }, statusText)
+      React4.createElement("span", { style: styles.status, role: "status" }, statusText)
     )
   );
 }
@@ -1083,9 +1518,11 @@ function apply(ctx) {
 var helpers = {
   TABS,
   FIELDS,
+  SECTIONS,
   buildModelOptions,
   modelErrorText,
-  MODEL_ERROR_BY_CODE
+  MODEL_ERROR_BY_CODE,
+  InjectionActivity
 };
 
     })(module, exports, require);

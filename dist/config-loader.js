@@ -34,6 +34,8 @@ function parseConfig(raw) {
     const root = raw;
     const toolFit = objectAt(root, 'toolFit');
     const skillFit = objectAt(root, 'skillFit');
+    const injection = objectAt(root, 'injection');
+    const injectionLog = objectAt(root, 'injectionLog');
     const circuitBreaker = objectAt(root, 'circuitBreaker');
     const verdictCache = objectAt(root, 'verdictCache');
     const liveConfig = objectAt(root, 'liveConfig');
@@ -49,6 +51,15 @@ function parseConfig(raw) {
             skillsPerCall: positiveInteger(skillFit, 'skillsPerCall', 'skillFit.'),
             maxDescriptionChars: positiveInteger(skillFit, 'maxDescriptionChars', 'skillFit.'),
             maxRequestChars: positiveInteger(skillFit, 'maxRequestChars', 'skillFit.'),
+        }),
+        injection: Object.freeze({
+            maxScanChars: positiveInteger(injection, 'maxScanChars', 'injection.'),
+        }),
+        injectionLog: Object.freeze({
+            windowDays: positiveInteger(injectionLog, 'windowDays', 'injectionLog.'),
+            maxEvents: positiveInteger(injectionLog, 'maxEvents', 'injectionLog.'),
+            maxReturned: positiveInteger(injectionLog, 'maxReturned', 'injectionLog.'),
+            maxBytesPerFile: positiveInteger(injectionLog, 'maxBytesPerFile', 'injectionLog.'),
         }),
         circuitBreaker: Object.freeze({
             failures: positiveInteger(circuitBreaker, 'failures', 'circuitBreaker.'),

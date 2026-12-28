@@ -9,6 +9,15 @@
     "maxDescriptionChars": 500,
     "maxRequestChars": 2000
   },
+  "injection": {
+    "maxScanChars": 200000
+  },
+  "injectionLog": {
+    "windowDays": 7,
+    "maxEvents": 200,
+    "maxReturned": 20,
+    "maxBytesPerFile": 524288
+  },
   "circuitBreaker": {
     "failures": 3,
     "parkMs": 120000

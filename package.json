@@ -1,7 +1,7 @@
 {
   "name": "@kara/dsh-systemone-tools",
   "version": "1.10.0",
-  "description": "Decision tools for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter, a tool fit gate, a skill fit gate, six model-callable tools including a free consultation, tool fit and skill fit, an embedded systemone-tools skill, and a tabbed settings form on the Plugins page. Works with any decision endpoint or OpenAI-compatible API.",
+  "description": "Decision tools for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter with deterministic rules and canary fencing, a tool fit gate, a skill fit gate, six model-callable tools including a free consultation, tool fit and skill fit, an embedded systemone-tools skill, and a tabbed settings form with an injection activity panel. Works with any decision endpoint or OpenAI-compatible API.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -56,7 +56,8 @@
     "url": "https://github.com/kara-aiassistant-aquelegabes/dsh-systemone-tools/issues"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.1"
   },
   "dsh": {
     "bundle": {
