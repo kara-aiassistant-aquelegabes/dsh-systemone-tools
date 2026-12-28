@@ -69,16 +69,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `recordAt` | 83-87 | `value: unknown` | Narrow an unknown value to a record, or undefined. |
-| `stringAt` | 96-99 | `record: Record<string, unknown>, key: string` | Read a string field from an untrusted record. |
-| `stringsAt` | 108-111 | `record: Record<string, unknown>, key: string` | Read a list of strings from an untrusted record field. |
-| `verdictAt` | 119-121 | `value: unknown` | Validate one verdict value from the payload. |
-| `pluginAt` | 129-173 | `value: unknown` | Validate one plugin report from the payload. |
-| `parsePluginAuditPayload` | 181-199 | `raw: unknown` | Validate the audit route payload. |
-| `verdictLabel` | 208-213 | `verdict: AuditVerdict, t: Translate` | Localized label of one verdict grade. |
-| `detailLine` | 223-230 | `label: string, value: string, t: Translate` | Render one labeled detail line of an expanded plugin card. |
-| `pluginDetail` | 239-262 | `plugin: PluginAuditPlugin, t: Translate` | Render the expanded detail of one plugin card. |
-| `PluginAudit` | 270-400 | `{ t }: PluginAuditProps` | Render the plugin audit section shown in the Plugins tab. |
+| `recordAt` | 82-86 | `value: unknown` | Narrow an unknown value to a record, or undefined. |
+| `stringAt` | 95-98 | `record: Record<string, unknown>, key: string` | Read a string field from an untrusted record. |
+| `stringsAt` | 107-110 | `record: Record<string, unknown>, key: string` | Read a list of strings from an untrusted record field. |
+| `verdictAt` | 118-120 | `value: unknown` | Validate one verdict value from the payload. |
+| `pluginAt` | 128-172 | `value: unknown` | Validate one plugin report from the payload. |
+| `parsePluginAuditPayload` | 180-197 | `raw: unknown` | Validate the audit route payload. |
+| `verdictLabel` | 206-211 | `verdict: AuditVerdict, t: Translate` | Localized label of one verdict grade. |
+| `detailLine` | 221-228 | `label: string, value: string, t: Translate` | Render one labeled detail line of an expanded plugin card. |
+| `pluginDetail` | 237-260 | `plugin: PluginAuditPlugin, t: Translate` | Render the expanded detail of one plugin card. |
+| `PluginAudit` | 268-398 | `{ t }: PluginAuditProps` | Render the plugin audit section shown in the Plugins tab. |
 
 ### `resizable-log.ts`
 

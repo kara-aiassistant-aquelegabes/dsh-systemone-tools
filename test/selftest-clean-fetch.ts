@@ -202,6 +202,20 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
     crossRefused = true;
   }
   check('cross-origin redirect is refused', crossRefused);
+  const credentialRedirectFetch = fakeFetchOf(() =>
+    fakeResponse(302, '', { location: 'https://user:secret@example.test/destino' }),
+  );
+  const credentialRedirectProvider = new CleanFetchProvider({
+    limits: DEFAULT_CLEAN_FETCH_LIMITS,
+    fetchFn: credentialRedirectFetch.fetchFn,
+  });
+  let credentialRedirectRefused = false;
+  try {
+    await credentialRedirectProvider.fetch({ url: 'https://example.test/antiga' });
+  } catch {
+    credentialRedirectRefused = true;
+  }
+  check('redirect with embedded credentials is refused', credentialRedirectRefused);
 
   // Private destinations are refused before any request is made.
   for (const [label, badUrl] of [
@@ -211,6 +225,8 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
     ['ipv6 link-local', 'http://[fe80::1]/'],
     ['subdomain localhost', 'http://foo.localhost/'],
     ['unspecified ipv6', 'http://[::]/'],
+    ['embedded credentials', 'https://user:secret@example.test/'],
+    ['url above the length cap', `https://example.test/${'a'.repeat(2100)}`],
     ['file scheme', 'file:///etc/passwd'],
     ['invalid url', 'not-a-url'],
   ] as const) {

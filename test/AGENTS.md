@@ -36,11 +36,11 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `auditPayload` | 9-44 | none | Audit route payload with one red and one review plugin. |
-| `routedFetch` | 47-52 | `input: unknown` | Fetch stub answering the models route and the audit route by URL. |
-| `textOf` | 55-61 | `root: unknown` | Read the joined text of every descendant of one node. |
-| `panelComponent` | 69-72 | `client: ReturnType<typeof setup>` | Render the audit panel component directly, as the activity tests do. |
-| `renderPanel` | 75-82 | `client: ReturnType<typeof setup>` | Render the audit panel twice so its fetch effect settles into state. |
+| `auditPayload` | 9-43 | none | Audit route payload with one red and one review plugin. |
+| `routedFetch` | 46-51 | `input: unknown` | Fetch stub answering the models route and the audit route by URL. |
+| `textOf` | 54-60 | `root: unknown` | Read the joined text of every descendant of one node. |
+| `panelComponent` | 68-71 | `client: ReturnType<typeof setup>` | Render the audit panel component directly, as the activity tests do. |
+| `renderPanel` | 74-81 | `client: ReturnType<typeof setup>` | Render the audit panel twice so its fetch effect settles into state. |
 
 ### `client-registration.ts`
 
@@ -135,10 +135,10 @@
 | `fakeResponse` | 31-45 | `status: number, body: string \| Uint8Array, headers: Record<string, string>` | Build one fake response from a body text and headers. |
 | `fakeFetchOf` | 48-56 | `responder: (url: string, call: number) => FakeResponseLike` | Wrap a responder in a fetch function that counts its calls. |
 | `fakeFetchOf.fetchFn` | 51-54 | `input` | Count one call and answer it through the responder. |
-| `runCleanFetchChecks` | 86-299 | `env: Pick<SelftestEnv, 'failures'>` | Run the clean fetch checks. |
+| `runCleanFetchChecks` | 86-315 | `env: Pick<SelftestEnv, 'failures'>` | Run the clean fetch checks. |
 | `runCleanFetchChecks.check` | 89-91 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
-| `runCleanFetchChecks.slowFetch` | 229-233 | `_input, init` | The timeout aborts a slow fetch. |
-| `runCleanFetchChecks.streamFetch` | 249-275 | none | Answer with a chunked reader body that refuses buffering. |
+| `runCleanFetchChecks.slowFetch` | 245-249 | `_input, init` | The timeout aborts a slow fetch. |
+| `runCleanFetchChecks.streamFetch` | 265-291 | none | Answer with a chunked reader body that refuses buffering. |
 
 ### `selftest-conclusion.ts`
 

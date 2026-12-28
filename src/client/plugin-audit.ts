@@ -63,7 +63,6 @@ export interface PluginAuditError {
 /** Profile audit payload returned by the route. */
 export interface PluginAuditPayload {
   readonly profile: string;
-  readonly dir: string;
   readonly plugins: readonly PluginAuditPlugin[];
   readonly errors: readonly PluginAuditError[];
   readonly truncated: boolean;
@@ -185,7 +184,6 @@ export function parsePluginAuditPayload(raw: unknown): PluginAuditPayload | unde
   const errorsRaw = Array.isArray(record.errors) ? record.errors : [];
   return {
     profile: stringAt(record, 'profile'),
-    dir: stringAt(record, 'dir'),
     plugins: pluginsRaw.flatMap((item) => {
       const plugin = pluginAt(item);
       return plugin === undefined ? [] : [plugin];

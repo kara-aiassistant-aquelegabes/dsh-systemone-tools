@@ -1355,7 +1355,6 @@ function parsePluginAuditPayload(raw) {
   const errorsRaw = Array.isArray(record.errors) ? record.errors : [];
   return {
     profile: stringAt2(record, "profile"),
-    dir: stringAt2(record, "dir"),
     plugins: pluginsRaw.flatMap((item) => {
       const plugin = pluginAt(item);
       return plugin === void 0 ? [] : [plugin];

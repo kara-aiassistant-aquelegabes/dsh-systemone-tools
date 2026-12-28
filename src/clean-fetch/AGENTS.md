@@ -23,15 +23,15 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `defaultFetch` | 92-92 | `input, init` | Default fetch backed by the global `fetch`, narrowed to the used shape. |
-| `resolveCleanFetchLimits` | 134-150 | `input: CleanFetchLimitsInput \| undefined` | Merge a partial configuration section over the default limits. |
-| `CleanFetchProvider.constructor` | 182-186 | `options: CleanFetchProviderOptions` | Create one provider with resolved limits and an optional switch reader. |
-| `CleanFetchProvider.available` | 189-191 | none | Usable only while the clean fetch switch is on. |
-| `CleanFetchProvider.fetch` | 200-215 | `request: { readonly url: string }, signal?: AbortSignal` | Retrieve one URL, cleaning an HTML body. |
-| `CleanFetchProvider.fetch.forwardAbort` | 203-203 | none | Abort the combined controller when the caller signal fires. |
-| `CleanFetchProvider.followAndRead` | 224-263 | `initialUrl: string, signal: AbortSignal` | Follow same-origin redirects, then read the final response. |
-| `CleanFetchProvider.validateUrl` | 271-280 | `raw: string` | Reject anything that is not a public HTTP(S) destination. |
-| `CleanFetchProvider.assertPublicUrl` | 287-296 | `url: URL` | Reject non-HTTP(S) schemes and private destinations. |
-| `CleanFetchProvider.readCappedBody` | 309-340 | `response: FetchResponseLike` | Read the response body under the byte cap, streaming when possible. |
-| `CleanFetchProvider.readBody` | 353-387 | `response: FetchResponseLike, finalUrl: URL` | Read, cap, and decode the body; clean it when it is HTML. |
+| `defaultFetch` | 93-93 | `input, init` | Default fetch backed by the global `fetch`, narrowed to the used shape. |
+| `resolveCleanFetchLimits` | 133-149 | `input: CleanFetchLimitsInput \| undefined` | Merge a partial configuration section over the default limits. |
+| `CleanFetchProvider.constructor` | 176-180 | `options: CleanFetchProviderOptions` | Create one provider with resolved limits and an optional switch reader. |
+| `CleanFetchProvider.available` | 183-185 | none | Usable only while the clean fetch switch is on. |
+| `CleanFetchProvider.fetch` | 194-209 | `request: { readonly url: string }, signal?: AbortSignal` | Retrieve one URL, cleaning an HTML body. |
+| `CleanFetchProvider.fetch.forwardAbort` | 197-197 | none | Abort the combined controller when the caller signal fires. |
+| `CleanFetchProvider.followAndRead` | 218-257 | `initialUrl: string, signal: AbortSignal` | Follow same-origin redirects, then read the final response. |
+| `CleanFetchProvider.validateUrl` | 265-277 | `raw: string` | Reject anything that is not a public HTTP(S) destination. |
+| `CleanFetchProvider.assertPublicUrl` | 284-299 | `url: URL` | Reject non-HTTP(S) schemes and private destinations. |
+| `CleanFetchProvider.readCappedBody` | 312-343 | `response: FetchResponseLike` | Read the response body under the byte cap, streaming when possible. |
+| `CleanFetchProvider.readBody` | 356-390 | `response: FetchResponseLike, finalUrl: URL` | Read, cap, and decode the body; clean it when it is HTML. |
 <!-- agents-index:end -->

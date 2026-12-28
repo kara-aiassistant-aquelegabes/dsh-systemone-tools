@@ -81,12 +81,7 @@ export interface CleanFetchProviderOptions {
     readonly isEnabled?: () => boolean;
     readonly fetchFn?: FetchFn;
 }
-/**
- * Merge a partial configuration section over the default limits.
- *
- * @param input - partial limits from the configuration row, when present.
- * @returns the resolved limits with every default applied.
- */
+/** Merge a partial configuration section over the default limits. */
 export declare function resolveCleanFetchLimits(input: CleanFetchLimitsInput | undefined): CleanFetchLimits;
 /** A fetch provider that strips promotional blocks from HTML before returning. */
 export declare class CleanFetchProvider {
@@ -102,11 +97,7 @@ export declare class CleanFetchProvider {
     private readonly isEnabled;
     /** Fetch function, injectable for offline tests. */
     private readonly fetchFn;
-    /**
-     * Create one provider with resolved limits and an optional switch reader.
-     *
-     * @param options - limits, optional switch reader and optional fetch function.
-     */
+    /** Create one provider with resolved limits and an optional switch reader. */
     constructor(options: CleanFetchProviderOptions);
     /** Usable only while the clean fetch switch is on. */
     available(): boolean;

@@ -12,7 +12,8 @@ come from the matching section of this file. The profile pins
   `systemone-clean-http` fetch provider that removes advertising, newsletter
   and app-promotion blocks (and non-content markup) from HTML before the
   character cap, with the built-in provider's public-URL, redirect, byte and
-  time hygiene. It reports unavailable while `cleanFetch.enabled` is off
+  time hygiene, including a 2048-character URL ceiling and refusal of
+  embedded credentials. It reports unavailable while `cleanFetch.enabled` is off
   (default), so deployments that did not ask for it keep the stock provider
   choice; enabling the switch in the `External content` subsection of the
   `Gates` tab and pointing `web.fetchProvider` at the new id turns it on.

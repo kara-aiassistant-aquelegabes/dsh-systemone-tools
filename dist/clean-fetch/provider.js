@@ -2,10 +2,11 @@
  * A fetch provider that cleans pages before the harness reads them.
  *
  * It mirrors the transport hygiene of the built-in HTTP provider (public
- * HTTP(S) only, same-origin redirects, byte and time caps) and adds one
- * step: the decoded HTML passes through `cleanHtml`, which removes
- * advertising containers, newsletter boxes, app bars and short
- * call-to-action blocks before any character cap is applied.
+ * HTTP(S) only, no embedded credentials, bounded URL length, same-origin
+ * redirects, byte and time caps) and adds one step: the decoded HTML passes
+ * through `cleanHtml`, which removes advertising containers, newsletter
+ * boxes, app bars and short call-to-action blocks before any character cap
+ * is applied.
  *
  * The provider is opt-in. It is registered with the web service but reports
  * itself unavailable while `cleanFetch.enabled` is off, so a second usable
@@ -36,13 +37,10 @@ const BLOCKED_HOST_PATTERNS = [
     /^f[cd][0-9a-f]{2}:/i,
 ];
 /** Which content types are decoded as text. */
-const TEXTUAL_CONTENT_TYPE = /^(?:text\/|application\/(?:xhtml\+xml|xml|json))/i;
-/**
- * Merge a partial configuration section over the default limits.
- *
- * @param input - partial limits from the configuration row, when present.
- * @returns the resolved limits with every default applied.
- */
+const TEXTUAL_CONTENT_TYPE = /^(?:text\/|application\/(?:xhtml\+xml|xml|json|[a-z0-9!#$&^_.+-]+\+(?:json|xml)))/i;
+/** Maximum accepted URL length, matching the built-in HTTP fetch provider. */
+const MAX_URL_LENGTH = 2048;
+/** Merge a partial configuration section over the default limits. */
 export function resolveCleanFetchLimits(input) {
     const limits = { ...DEFAULT_CLEAN_FETCH_LIMITS };
     if (input !== null && typeof input === 'object') {
@@ -79,11 +77,7 @@ export class CleanFetchProvider {
     isEnabled;
     /** Fetch function, injectable for offline tests. */
     fetchFn;
-    /**
-     * Create one provider with resolved limits and an optional switch reader.
-     *
-     * @param options - limits, optional switch reader and optional fetch function.
-     */
+    /** Create one provider with resolved limits and an optional switch reader. */
     constructor(options) {
         this.limits = options.limits;
         this.isEnabled = options.isEnabled;
@@ -171,6 +165,9 @@ export class CleanFetchProvider {
      * @returns the parsed URL.
      */
     validateUrl(raw) {
+        if (raw.length > MAX_URL_LENGTH) {
+            throw new Error(`URL exceeds the maximum length of ${MAX_URL_LENGTH}`);
+        }
         let url;
         try {
             url = new URL(raw);
@@ -189,6 +186,12 @@ export class CleanFetchProvider {
     assertPublicUrl(url) {
         if (url.protocol !== 'http:' && url.protocol !== 'https:') {
             throw new Error(`only http and https are supported, got "${url.protocol}"`);
+        }
+        if (url.username.length > 0 || url.password.length > 0) {
+            throw new Error('credentials in URLs are not allowed');
+        }
+        if (url.href.length > MAX_URL_LENGTH) {
+            throw new Error(`URL exceeds the maximum length of ${MAX_URL_LENGTH}`);
         }
         const host = url.hostname.replace(/^\[|\]$/g, '');
         if (host === '')

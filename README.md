@@ -182,7 +182,8 @@ subsection of the `Gates` tab and point `web.fetchProvider` at `systemone-clean-
 profile to use it; the switch is independent of the gates master switch.
 
 The provider mirrors the built-in HTTP provider's transport hygiene (public HTTP(S) only,
-loopback, private-range and link-local literal destinations refused by hostname pattern, with
+URLs up to 2048 characters without embedded credentials, loopback, private-range and
+link-local literal destinations refused by hostname pattern, with
 no DNS pinning or resolution check, same-origin redirects only, byte, character and
 time caps in the `cleanFetch` section) and adds one step: decoded HTML passes through a
 deterministic filter that removes non-content markup (scripts, styles, comments, SVG,

@@ -9,7 +9,6 @@ import { fieldKeys, findAll, settle, setup, walk, type TestNode } from './client
 function auditPayload(): Record<string, unknown> {
   return {
     profile: 'web',
-    dir: '/tmp/profile',
     truncated: false,
     errors: [],
     plugins: [
@@ -161,6 +160,25 @@ test('the panel shows an error when the audit route fails', async (t) => {
   const alert = findAll(tree, (node) => node.props?.role === 'alert')[0];
   assert.ok(alert, 'a failed audit load is announced');
   assert.match(textOf(alert), /Could not load the plugin audit/);
+});
+
+test('the panel shows loading and empty states', async (t) => {
+  const client = setup({
+    fetchImpl: async (input: unknown) =>
+      String(input).includes('/systemone-tools/plugin-audit')
+        ? { ok: true, status: 200, json: async () => ({ profile: 'web', plugins: [], errors: [], truncated: false }) }
+        : { ok: true, status: 200, json: async () => ({ models: [] }) },
+  });
+  t.after(() => client.restore());
+  const component = panelComponent(client);
+
+  const loadingTree = client.harness.render(component, { t: client.t });
+  assert.match(textOf(loadingTree), /Loading plugin audit/);
+  await settle();
+  let tree = client.harness.render(component, { t: client.t });
+  await settle();
+  tree = client.harness.render(component, { t: client.t });
+  assert.match(textOf(tree), /No installed plugins were reported by this profile/);
 });
 
 test('the audit helpers are exported and validate payloads', async (t) => {
