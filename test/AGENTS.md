@@ -194,9 +194,9 @@
 | --- | --- | --- | --- |
 | `writeFixture` | 23-27 | `root: string, relative: string, content: string` | Write one fixture file, creating parent folders as needed. |
 | `pluginDir` | 30-35 | `root: string, name: string, files: Record<string, string>` | Create one synthetic plugin directory with the given files. |
-| `runPluginAuditChecks` | 42-222 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
+| `runPluginAuditChecks` | 42-227 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
 | `runPluginAuditChecks.check` | 45-47 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
-| `runPluginAuditChecks.serviceOf` | 199-200 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
+| `runPluginAuditChecks.serviceOf` | 204-205 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
 
 ### `selftest-route.ts`
 

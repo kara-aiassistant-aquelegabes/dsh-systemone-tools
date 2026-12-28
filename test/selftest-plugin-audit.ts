@@ -67,7 +67,7 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     // Privileged capabilities without a red line ask for review, with evidence.
     const reviewDir = pluginDir(root, 'review-plugin', {
       'package.json': JSON.stringify({ name: 'review-plugin', version: '0.1.0' }),
-      'index.js': "import { execSync } from 'node:child_process';\nexecSync('ls');\nawait fetch('https://example.com/data');\nconst key = process.env.MY_API_KEY;\n",
+      'index.js': "import { execSync } from 'node:child_process';\nexecSync('ls');\nconst match = /^(x)$/.exec('x');\nawait fetch('https://example.com/data');\nconst key = process.env.MY_API_KEY;\n",
     });
     const review = auditPluginDir(reviewDir, 'review-plugin@^0.1.0');
     check('audit review verdict', review.verdict === 'review', JSON.stringify(review));
@@ -78,6 +78,11 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     check(
       'audit evidence carries file and line',
       review.evidence.some((row) => row.file === 'index.js' && row.line === 2 && row.capability === 'shell'),
+      JSON.stringify(review.evidence),
+    );
+    check(
+      'audit does not count a regex exec as shell',
+      !review.evidence.some((row) => row.capability === 'shell' && row.line === 3),
       JSON.stringify(review.evidence),
     );
     check('audit records the secret env touch', review.secretTouches.some((row) => row.kind === 'env-key' && row.value === 'MY_API_KEY'));

@@ -1,13 +1,13 @@
 /** Capability rules, matched against comment-stripped source lines. */
 export const CAPABILITY_RULES = [
-    { capability: 'shell', rule: 'shell-child-process', pattern: /\b(child_process|execSync|execFileSync|spawnSync|spawn|execFile|exec)\s*\(/ },
+    { capability: 'shell', rule: 'shell-child-process', pattern: /\b(child_process|execSync|execFileSync|spawnSync|spawn|execFile)\s*\(/ },
     { capability: 'shell', rule: 'shell-bun-spawn', pattern: /\bBun\s*\.\s*spawn\b/ },
     { capability: 'fs-read', rule: 'fs-read-call', pattern: /\b(readFile|readFileSync|createReadStream|readdir|readdirSync|statSync|existsSync|realpathSync|lstatSync)\s*\(/ },
     { capability: 'fs-write', rule: 'fs-write-call', pattern: /\b(writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|mkdir|mkdirSync|rename|renameSync|unlink|unlinkSync|rmSync|cpSync|copyFileSync)\s*\(/ },
     { capability: 'network', rule: 'network-fetch-call', pattern: /\b(fetch|axios|got|ofetch)\s*\(/ },
     { capability: 'network', rule: 'network-http-module', pattern: /\b(http|https)\s*\.\s*(request|get)\s*\(/ },
     { capability: 'network', rule: 'network-websocket', pattern: /\b(WebSocket|XMLHttpRequest)\b/ },
-    { capability: 'credentials', rule: 'credentials-value-read', pattern: /\bcredentials\b[^;\n]*\.\s*(resolve|read|readRecord|get|getRecord)\s*\(/ },
+    { capability: 'credentials', rule: 'credentials-value-read', pattern: /\bcredentials\s*\.\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/ },
     { capability: 'credentials', rule: 'credentials-keytar', pattern: /\b(getPassword|findCredentials)\s*\(/ },
     { capability: 'env', rule: 'env-read', pattern: /\bprocess\s*\.\s*env\b/ },
     { capability: 'subagent', rule: 'subagent-spawn', pattern: /\b(subagent|spawnAgent|delegateAgent)\s*\(/ },
@@ -251,7 +251,7 @@ export function scanSecretTouches(file, stripped) {
             if (SECRET_ENV_NAME.test(name))
                 touches.push({ kind: 'env-key', value: name, file, line: lineNumber });
         }
-        if (/\bcredentials\b[^;\n]*\.\s*(resolve|read|readRecord|get|getRecord)\s*\(/.test(line) || /\b(getPassword|findCredentials)\s*\(/.test(line)) {
+        if (/\bcredentials\s*\.\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/.test(line) || /\b(getPassword|findCredentials)\s*\(/.test(line)) {
             touches.push({ kind: 'api', value: 'credentials-value', file, line: lineNumber });
         }
         const quoted = line.match(/['"`]([^'"`]+)['"`]/g) ?? [];
