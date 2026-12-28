@@ -3,21 +3,40 @@
 <!-- agents-index:begin -->
 ## Index
 
+### `activity-data.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `numberAt` | 91-93 | `value: unknown` | Read a non-negative number from an untrusted payload. |
+| `stringAt` | 102-107 | `value: unknown, max: number` | Read a string from an untrusted payload. |
+| `rulesAt` | 115-127 | `value: unknown` | Read the rule id list of one event or excerpt. |
+| `excerptsAt` | 135-150 | `value: unknown` | Validate the excerpt list of one event. |
+| `eventAt` | 158-186 | `raw: unknown` | Validate one event from the route payload. |
+| `paginationAt` | 195-209 | `raw: unknown, fallbackTotal: number` | Validate the pagination block, falling back to one page for older payloads. |
+| `parseActivityPayload` | 217-245 | `raw: unknown` | Validate the activity route payload. |
+| `ruleLabel` | 254-257 | `ruleId: string, t: Translate` | Localize one rule id; unknown ids stay readable. |
+| `formatWhen` | 265-271 | `at: string` | Format a timestamp in local time. |
+| `formatWhen.pad` | 269-269 | `value: number` | Pad one local time component to two digits. |
+| `riskLabel` | 280-285 | `risk: InjectionRisk, t: Translate` | Localized risk label. |
+| `riskTone` | 293-298 | `risk: InjectionRisk` | Native Tag tone for one risk grade. |
+| `measureLabels` | 307-316 | `event: InjectionActivityEvent, t: Translate` | Build the localized measures applied to one event. |
+| `activityEventKey` | 326-328 | `event: InjectionActivityEvent, index: number, page: number` | Stable key of one event row within the current page. |
+| `excerptLogText` | 337-348 | `event: InjectionActivityEvent, t: Translate` | Render the excerpt text shown in the resizable log viewer. |
+
+### `activity-view.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `eventRow` | 45-125 | `event: InjectionActivityEvent, index: number, page: number, expandedKey: string, onToggleExcerpt: (key: string) => void, t: Translate` | Render one event row with optional excerpt disclosure. |
+| `renderActivityEvents` | 133-140 | `props: ActivityEventsProps` | Render the events of the current page. |
+| `renderActivityPagination` | 155-190 | `props: ActivityPaginationProps` | Render previous and next page controls when more than one page exists. |
+
 ### `activity.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `numberAt` | 82-84 | `value: unknown` | Read a non-negative number from an untrusted payload. |
-| `stringAt` | 93-98 | `value: unknown, max: number` | Read a string from an untrusted payload. |
-| `eventAt` | 106-139 | `raw: unknown` | Validate one event from the route payload. |
-| `parseActivityPayload` | 147-174 | `raw: unknown` | Validate the activity route payload. |
-| `ruleLabel` | 183-186 | `ruleId: string, t: Translate` | Localize one rule id; unknown ids stay readable. |
-| `formatWhen` | 194-200 | `at: string` | Format a timestamp in local time. |
-| `formatWhen.pad` | 198-198 | `value: number` | Pad one local time component to two digits. |
-| `riskLabel` | 209-214 | `risk: InjectionRisk, t: Translate` | Localized risk label. |
-| `riskTone` | 222-227 | `risk: InjectionRisk` | Native Tag tone for one risk grade. |
-| `measureLabels` | 236-245 | `event: InjectionActivityEvent, t: Translate` | Build the localized measures applied to one event. |
-| `InjectionActivity` | 258-385 | `{ t }: InjectionActivityProps` | Render the injection activity section shown in the Gates tab. |
+| `InjectionActivity` | 45-166 | `{ t }: InjectionActivityProps` | Render the injection activity section shown in the Gates tab. |
+| `InjectionActivity.changePage` | 83-86 | `next: number` | Move to another page and close any open excerpt from the previous page. |
 
 ### `entry.ts`
 
@@ -39,12 +58,19 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RowConfigPage` | 33-232 | `props: RowConfigProps` | Render the row configuration page. |
-| `RowConfigPage.setField` | 57-61 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
-| `RowConfigPage.runMutation` | 64-78 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
-| `RowConfigPage.save` | 81-85 | none | Save every field whose draft differs from the Host snapshot. |
-| `RowConfigPage.reset` | 88-90 | none | Remove every override written by the form so schema defaults apply. |
-| `RowConfigPage.renderField` | 93-136 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+| `RowConfigPage` | 34-250 | `props: RowConfigProps` | Render the row configuration page. |
+| `RowConfigPage.setField` | 58-62 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
+| `RowConfigPage.runMutation` | 65-79 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
+| `RowConfigPage.save` | 82-86 | none | Save every field whose draft differs from the Host snapshot. |
+| `RowConfigPage.reset` | 89-91 | none | Remove every override written by the form so schema defaults apply. |
+| `RowConfigPage.renderField` | 94-137 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+
+### `resizable-log.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ResizableLog` | 29-109 | `{ text, label, growLabel, shrinkLabel, initialHeight = 240, minHeight = 120, maxHeight = 600, }: ResizableLogProps` | Render a read-only log area with vertical resize and height actions. |
+| `ResizableLog.clampHeight` | 41-43 | `next: number` | Clamp a proposed height into the configured range. |
 
 ### `schema.ts`
 

@@ -42,15 +42,30 @@ declare module '@deepseek-ai/dsh-client-ui-primitives/client' {
   }
 
   export interface ButtonProps {
+    id?: string;
+    type?: 'button' | 'submit' | 'reset';
     variant?: 'primary' | 'ghost' | 'outline' | 'toolbar';
     size?: 'md' | 'sm';
+    icon?: React.ReactNode;
     disabled?: boolean;
     onClick?: () => void;
     style?: React.CSSProperties;
+    title?: string;
     children?: React.ReactNode;
     'aria-label'?: string;
     'aria-haspopup'?: 'menu';
     'aria-expanded'?: boolean;
+    'aria-controls'?: string;
+  }
+
+  export interface TooltipProps {
+    label: string;
+    side?: 'top' | 'right' | 'bottom' | 'left';
+    children?: React.ReactNode;
+  }
+
+  export interface IconProps {
+    size?: number;
   }
 
   export interface InputProps {
@@ -79,8 +94,10 @@ declare module '@deepseek-ai/dsh-client-ui-primitives/client' {
   export const SegmentedTabs: React.ComponentType<SegmentedTabsProps>;
   export const Menu: React.ComponentType<MenuProps>;
   export const Button: React.ComponentType<ButtonProps>;
+  export const Tooltip: React.ComponentType<TooltipProps>;
   export const Input: React.ComponentType<InputProps>;
   export const Switch: React.ComponentType<SwitchProps>;
+  export const IconRefreshOutlineRegular: React.ComponentType<IconProps>;
 
   export interface TagProps {
     tone?: 'outline' | 'solid' | 'neutral' | 'quiet' | 'success' | 'info' | 'warning' | 'danger';

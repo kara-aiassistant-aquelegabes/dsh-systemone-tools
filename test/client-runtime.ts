@@ -30,6 +30,8 @@ export interface NativeStubs {
   Menu: (props: Record<string, unknown>) => null;
   Input: (props: Record<string, unknown>) => null;
   Button: (props: Record<string, unknown>) => null;
+  Tooltip: (props: Record<string, unknown>) => null;
+  IconRefreshOutlineRegular: (props: Record<string, unknown>) => null;
   Switch: (props: Record<string, unknown>) => null;
   Tag: (props: Record<string, unknown>) => null;
 }
@@ -251,6 +253,14 @@ function createNativeStubs(): NativeStubs {
     },
     /** Stub for the native Button atom. */
     Button: function Button() {
+      return null;
+    },
+    /** Stub for the native Tooltip atom. */
+    Tooltip: function Tooltip() {
+      return null;
+    },
+    /** Stub for the native refresh icon. */
+    IconRefreshOutlineRegular: function IconRefreshOutlineRegular() {
       return null;
     },
     /** Stub for the native Switch atom. */

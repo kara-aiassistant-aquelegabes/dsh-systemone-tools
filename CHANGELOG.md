@@ -4,6 +4,31 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## 1.12.0 - 2026-12-28
+
+### Flagged excerpts, pagination and settings page standards
+
+- **Flagged excerpts.** The injection filter records up to five sanitized, clipped
+  excerpts of removed or annotated paragraphs per decision in the local audit log
+  (`injectionLog.maxExcerptChars` 300, `injectionLog.maxExcerptsPerEvent` 5). The
+  activity route returns them on each event, and the panel opens them on demand in
+  a resizable read-only log viewer with vertical resize and keyboard height
+  actions. The full page, URL paths and query strings are still never stored.
+- **Server-side pagination.** `GET /systemone-tools/injection-log` accepts
+  `?page=N` and returns `pagination` (`page`, `pageSize`, `total`, `pages`). The
+  panel shows Previous and Next controls and keeps the current page across a
+  refresh.
+- **Settings page standards.** The page root carries `data-plugin-settings` and a
+  named inline-size container, injects scoped narrow-panel CSS for four tabs (two
+  columns, 44px targets, visible selected state, hidden indicator, 12px narrow
+  inset), wraps the tab strip in a plugin-specific data attribute, and turns the
+  activity refresh into an icon-only native Button with Tooltip and
+  `IconRefreshOutlineRegular`.
+- **Tests and docs.** Added Host checks for excerpt capture and clipping, log
+  normalization and pagination; client checks for excerpt disclosure, resizable
+  log behavior, pagination, icon-only refresh and page layout. Updated README and
+  dossier privacy text.
+
 ## 1.11.0 - 2026-12-28
 
 ### Injection filter deterministic layers and activity panel

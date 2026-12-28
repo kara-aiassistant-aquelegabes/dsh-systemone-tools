@@ -17,6 +17,7 @@ import {
   collectChanges,
   readDraft,
 } from './schema';
+import { PAGE_STYLES } from './page-styles';
 import { styles } from './styles';
 import type { FieldDefinition } from './schema';
 import type { Draft, FieldOperation, RowConfigProps } from './types';
@@ -181,52 +182,69 @@ export function RowConfigPage(props: RowConfigProps): React.ReactElement {
 
   return React.createElement(
     'div',
-    { style: styles.panel, 'data-systemone-config': true },
-    React.createElement('p', { style: styles.intro }, t('intro')),
-    React.createElement(SegmentedTabs, {
-      items: tabItems,
-      value: activeTab,
-      onChange: setActiveTab,
-      label: t('tabsLabel'),
-    }),
+    {
+      style: styles.panel,
+      'data-systemone-config': true,
+      'data-plugin-settings': true,
+      'data-systemone-page': '',
+    },
+    React.createElement('style', { 'data-systemone-page-style': true }, PAGE_STYLES),
     React.createElement(
       'div',
       {
-        role: 'tabpanel',
-        id: currentTab.panelId,
-        'aria-labelledby': currentTab.id,
-        style: styles.tabpanel,
+        'data-systemone-content': '',
+        style: styles.content,
       },
-      tabContent,
-      currentTab.value === CATEGORY_GATES
-        ? React.createElement(InjectionActivity, { key: 'injection-activity', t })
-        : null,
-    ),
-    state?.writable === true
-      ? null
-      : React.createElement('p', { style: styles.note }, t('readOnly')),
-    React.createElement(
-      'div',
-      { style: styles.actions },
+      React.createElement('p', { style: styles.intro }, t('intro')),
       React.createElement(
-        Button,
-        {
-          variant: 'primary',
-          disabled: !editable || pending.length === 0,
-          onClick: save,
-        },
-        t('save'),
+        'div',
+        { 'data-systemone-tabs': '', 'data-tab-count': String(TABS.length), style: styles.tabs },
+        React.createElement(SegmentedTabs, {
+          items: tabItems,
+          value: activeTab,
+          onChange: setActiveTab,
+          label: t('tabsLabel'),
+        }),
       ),
       React.createElement(
-        Button,
+        'div',
         {
-          variant: 'outline',
-          disabled: !editable,
-          onClick: reset,
+          role: 'tabpanel',
+          id: currentTab.panelId,
+          'aria-labelledby': currentTab.id,
+          style: styles.tabpanel,
         },
-        t('reset'),
+        tabContent,
+        currentTab.value === CATEGORY_GATES
+          ? React.createElement(InjectionActivity, { key: 'injection-activity', t })
+          : null,
       ),
-      React.createElement('span', { style: styles.status, role: 'status' }, statusText),
+      state?.writable === true
+        ? null
+        : React.createElement('p', { style: styles.note }, t('readOnly')),
+      React.createElement(
+        'div',
+        { style: styles.actions },
+        React.createElement(
+          Button,
+          {
+            variant: 'primary',
+            disabled: !editable || pending.length === 0,
+            onClick: save,
+          },
+          t('save'),
+        ),
+        React.createElement(
+          Button,
+          {
+            variant: 'outline',
+            disabled: !editable,
+            onClick: reset,
+          },
+          t('reset'),
+        ),
+        React.createElement('span', { style: styles.status, role: 'status' }, statusText),
+      ),
     ),
   );
 }

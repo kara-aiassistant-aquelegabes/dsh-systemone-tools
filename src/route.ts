@@ -92,6 +92,18 @@ function trusted(req: HttpRequestLike): boolean {
   return true;
 }
 
+/**
+ * Parse a 1-based page query value, defaulting to 1.
+ *
+ * @param value - raw query parameter.
+ * @returns positive safe integer, or 1 when absent or invalid.
+ */
+function pageOf(value: string | null): number {
+  if (value === null || !/^\d+$/.test(value)) return 1;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
 /** Cache key for one provider configuration. */
 function endpointKey(config: ConfigShape): string {
   return `${config.provider}\u0000${config.baseURL ?? ''}\u0000${config.apiKeyEnv ?? ''}`;
@@ -194,7 +206,10 @@ export function createRouteHandler(deps: {
     if (route === '/injection-log') {
       try {
         const config = deps.configOf();
-        const payload = readInjectionLog(logDirOf(config), { enabled: config.log?.enabled !== false });
+        const payload = readInjectionLog(logDirOf(config), {
+          enabled: config.log?.enabled !== false,
+          page: pageOf(url.searchParams.get('page')),
+        });
         return send(res, 200, payload);
       } catch (error) {
         return send(res, 500, {
