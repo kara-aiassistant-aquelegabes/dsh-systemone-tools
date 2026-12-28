@@ -26,10 +26,10 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 74-76 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
-| `objectAt` | 79-85 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
-| `positiveInteger` | 88-94 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
-| `parseConfig` | 97-154 | `raw: unknown` | Validate the parsed JSON document once at startup. |
+| `fail` | 76-78 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
+| `objectAt` | 81-87 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
+| `positiveInteger` | 90-96 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
+| `parseConfig` | 99-158 | `raw: unknown` | Validate the parsed JSON document once at startup. |
 
 ### `config-sections.ts`
 
@@ -70,16 +70,18 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `emptySummary` | 59-61 | none | Empty aggregate used when logging is off or nothing was recorded. |
-| `readTail` | 70-83 | `file: string, maxBytes: number` | Read a bounded tail of one file. |
-| `countOf` | 91-94 | `value: unknown` | Read a non-negative integer field with a default. |
-| `cleanString` | 103-108 | `value: unknown, max: number` | Clip a string field without keeping control characters. |
-| `rulesOf` | 116-128 | `value: unknown` | Read the raw rule id list. |
-| `riskOf` | 140-162 | `explicit: unknown, removed: number, noted: number, sanitized: boolean, rules: readonly string[]` | Derive the risk grade when an older record lacks the explicit field. |
-| `normalizeEvent` | 170-199 | `record: Record<string, unknown>` | Convert one raw audit line into a panel event. |
-| `summarize` | 207-220 | `events: readonly InjectionLogEvent[]` | Compute aggregate counts over the loaded events. |
-| `dayStems` | 229-237 | `now: number, windowDays: number` | Build the UTC date stems of the last windowDays days, newest first. |
-| `readInjectionLog` | 246-297 | `dir: string, options: { enabled?: boolean; now?: number } = {}` | Read and normalize recent injection decisions from the audit log directory. |
+| `emptySummary` | 76-78 | none | Empty aggregate used when logging is off or nothing was recorded. |
+| `readTail` | 87-100 | `file: string, maxBytes: number` | Read a bounded tail of one file. |
+| `countOf` | 108-111 | `value: unknown` | Read a non-negative integer field with a default. |
+| `cleanString` | 120-125 | `value: unknown, max: number` | Clip a string field without keeping control characters. |
+| `rulesOf` | 133-145 | `value: unknown` | Read the raw rule id list. |
+| `excerptTextOf` | 154-159 | `value: unknown, max: number` | Clip and flatten one excerpt without keeping control characters. |
+| `excerptsOf` | 167-183 | `value: unknown` | Read the bounded excerpt list of one audit record. |
+| `riskOf` | 195-217 | `explicit: unknown, removed: number, noted: number, sanitized: boolean, rules: readonly string[]` | Derive the risk grade when an older record lacks the explicit field. |
+| `normalizeEvent` | 225-255 | `record: Record<string, unknown>` | Convert one raw audit line into a panel event. |
+| `summarize` | 263-276 | `events: readonly InjectionLogEvent[]` | Compute aggregate counts over the loaded events. |
+| `dayStems` | 285-293 | `now: number, windowDays: number` | Build the UTC date stems of the last windowDays days, newest first. |
+| `readInjectionLog` | 302-366 | `dir: string, options: { enabled?: boolean; now?: number; page?: number } = {}` | Read and normalize recent injection decisions from the audit log directory. |
 
 ### `injection-prompt.ts`
 
@@ -150,12 +152,13 @@
 | --- | --- | --- | --- |
 | `send` | 70-77 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
 | `trusted` | 80-93 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
-| `endpointKey` | 96-98 | `config: ConfigShape` | Cache key for one provider configuration. |
-| `knownIds` | 101-104 | `config: ConfigShape` | Adapter ids known without asking the provider. |
-| `modelsPayload` | 107-161 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
-| `createRouteHandler` | 169-229 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; }` | Build the route handler for the model list endpoint. |
-| `createRouteHandler.handler` | 175-227 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
-| `resetRouteCache` | 232-234 | none | Clear the route cache (tests only). |
+| `pageOf` | 101-105 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
+| `endpointKey` | 108-110 | `config: ConfigShape` | Cache key for one provider configuration. |
+| `knownIds` | 113-116 | `config: ConfigShape` | Adapter ids known without asking the provider. |
+| `modelsPayload` | 119-173 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
+| `createRouteHandler` | 181-244 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; }` | Build the route handler for the model list endpoint. |
+| `createRouteHandler.handler` | 187-242 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
+| `resetRouteCache` | 247-249 | none | Clear the route cache (tests only). |
 
 ### `session.ts`
 

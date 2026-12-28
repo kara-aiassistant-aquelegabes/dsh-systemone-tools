@@ -3,11 +3,15 @@
 <!-- agents-index:begin -->
 ## Index
 
-### `client-activity.ts`
+### `client-activity-fixtures.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `activityPayload` | 10-74 | none | Build one route payload with three events. |
+| `activityPayload` | 9-89 | none | Build one route payload with three events and excerpts on the flagged rows. |
+| `emptyPayload` | 97-106 | `enabled: boolean` | Build one empty route payload. |
+| `pagedPayload` | 114-140 | `page: number` | Build one paginated route payload for a given page. |
+| `buttonByText` | 150-154 | `tree: TestNode, button: unknown, label: string` | Find one native Button by its visible label. |
+| `refreshButton` | 163-170 | `tree: TestNode, button: unknown` | Find the icon-only refresh action in a tree. |
 
 ### `client-harness.ts`
 
@@ -38,21 +42,23 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `sameDeps` | 151-155 | `a: unknown, b: unknown` | Compare two dependency lists for hook caching. |
-| `createHarness` | 162-231 | none | Build a React stub with hook state and a render entry. |
-| `createHarness.set` | 178-181 | `next: T \| ((prev: T) => T)` | Store the next state value or apply a functional update. |
-| `createHarness.render` | 219-222 | `component: (props: P) => unknown, props: P` | Render a component with a fresh hook cursor. |
-| `createHarness.reset` | 225-228 | none | Clear hook storage between renders of a component. |
-| `createNativeStubs` | 238-265 | none | Build the native primitive stubs. |
-| `createNativeStubs.SegmentedTabs` | 241-243 | none | Stub for the native SegmentedTabs atom. |
-| `createNativeStubs.Menu` | 245-247 | none | Stub for the native Menu atom. |
-| `createNativeStubs.Input` | 249-251 | none | Stub for the native Input atom. |
-| `createNativeStubs.Button` | 253-255 | none | Stub for the native Button atom. |
-| `createNativeStubs.Switch` | 257-259 | none | Stub for the native Switch atom. |
-| `createNativeStubs.Tag` | 261-263 | none | Stub for the native Tag atom. |
-| `loadClient` | 273-305 | `options: { fetchImpl?: FetchStub } = {}` | Execute dist/client.js and return its registration and exports. |
-| `loadClient.restore` | 301-303 | none | Restore the global fetch after one test. |
-| `applyClient` | 314-356 | `module: ClientModule, boundT: (key: string) => string = (key) => key` | Apply the client module to a context double and record registrations. |
+| `sameDeps` | 153-157 | `a: unknown, b: unknown` | Compare two dependency lists for hook caching. |
+| `createHarness` | 164-233 | none | Build a React stub with hook state and a render entry. |
+| `createHarness.set` | 180-183 | `next: T \| ((prev: T) => T)` | Store the next state value or apply a functional update. |
+| `createHarness.render` | 221-224 | `component: (props: P) => unknown, props: P` | Render a component with a fresh hook cursor. |
+| `createHarness.reset` | 227-230 | none | Clear hook storage between renders of a component. |
+| `createNativeStubs` | 240-275 | none | Build the native primitive stubs. |
+| `createNativeStubs.SegmentedTabs` | 243-245 | none | Stub for the native SegmentedTabs atom. |
+| `createNativeStubs.Menu` | 247-249 | none | Stub for the native Menu atom. |
+| `createNativeStubs.Input` | 251-253 | none | Stub for the native Input atom. |
+| `createNativeStubs.Button` | 255-257 | none | Stub for the native Button atom. |
+| `createNativeStubs.Tooltip` | 259-261 | none | Stub for the native Tooltip atom. |
+| `createNativeStubs.IconRefreshOutlineRegular` | 263-265 | none | Stub for the native refresh icon. |
+| `createNativeStubs.Switch` | 267-269 | none | Stub for the native Switch atom. |
+| `createNativeStubs.Tag` | 271-273 | none | Stub for the native Tag atom. |
+| `loadClient` | 283-315 | `options: { fetchImpl?: FetchStub } = {}` | Execute dist/client.js and return its registration and exports. |
+| `loadClient.restore` | 311-313 | none | Restore the global fetch after one test. |
+| `applyClient` | 324-366 | `module: ClientModule, boundT: (key: string) => string = (key) => key` | Apply the client module to a context double and record registrations. |
 
 ### `client-source.ts`
 
@@ -130,7 +136,7 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `writeLog` | 22-24 | `dir: string, stem: string, lines: string[]` | Write one JSONL file in a temporary log directory. |
-| `runInjectionLogChecks` | 31-195 | `env: Pick<SelftestEnv, 'failures'>` | Run the activity log reader and route checks. |
+| `runInjectionLogChecks` | 31-319 | `env: Pick<SelftestEnv, 'failures'>` | Run the activity log reader and route checks. |
 | `runInjectionLogChecks.check` | 35-37 | `name: string, condition: boolean, detail: string` | Record one failed assertion. |
 
 ### `selftest-injection-module.ts`
@@ -149,10 +155,10 @@
 | `webExec` | 46-53 | `id: string` | Build a web_fetch tool call payload. |
 | `textResult` | 62-64 | `text: string, extra: unknown[] = []` | Build a text tool result. |
 | `contentText` | 72-81 | `decision: PostDecision` | Read the concatenated text of a post-execute content array. |
-| `runInjectionChecks` | 88-319 | `env: SelftestEnv` | Run injection gate, tool, prompt and audit checks. |
+| `runInjectionChecks` | 88-351 | `env: SelftestEnv` | Run injection gate, tool, prompt and audit checks. |
 | `runInjectionChecks.check` | 92-94 | `name: string, condition: boolean, detail: string` | Record one failed gate assertion. |
 | `runInjectionChecks.fresh` | 96-111 | `extra: Record<string, unknown> = {}` | Fresh plugin context bound to the fake provider and log directory. |
-| `runInjectionChecks.errorNext` | 222-222 | none | Continuation that allows the hook unchanged. |
+| `runInjectionChecks.errorNext` | 225-225 | none | Continuation that allows the hook unchanged. |
 
 ### `selftest-live.ts`
 

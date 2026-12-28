@@ -21,9 +21,11 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `sourceOf` | 32-42 | `args: unknown` | Read the origin of a tool call for the injection state sent to the model. |
-| `originHostOf` | 50-61 | `exec: ToolHookPayload` | Read only the host of the source URL for the activity log. |
-| `mountInjectionGate` | 69-181 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
+| `sourceOf` | 41-51 | `args: unknown` | Read the origin of a tool call for the injection state sent to the model. |
+| `originHostOf` | 59-70 | `exec: ToolHookPayload` | Read only the host of the source URL for the activity log. |
+| `auditExcerptText` | 79-86 | `text: string, maxChars: number` | Collapse whitespace and clip one flagged paragraph for the audit log. |
+| `auditExcerpts` | 97-118 | `paragraphs: readonly InjectionParagraph[], verdicts: readonly InjectionVerdict[], maxCount: number, maxChars: number` | Build the bounded flag excerpts the activity panel can display. |
+| `mountInjectionGate` | 126-245 | `ctx: PluginContext, deps: { configOf: () => ConfigShape; judge: JudgeFn }` | Mount the injection filter listener on one plugin context. |
 
 ### `request.ts`
 

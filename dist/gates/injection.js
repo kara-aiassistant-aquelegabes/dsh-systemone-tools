@@ -6,6 +6,7 @@
  * and the combined verdict removes or annotates paragraphs before the entire
  * text is wrapped in a fresh canary fence.
  */
+import { tunables } from '../config-loader.js';
 import { logDirOf, makeRecorder } from '../log.js';
 import * as injection from '../tools/injection.js';
 import { fenceExternal, rebuildTextBlocks, rewriteParagraphs, textBlocksText } from '../tools/injection-content.js';
@@ -50,6 +51,51 @@ export function originHostOf(exec) {
     catch {
         return null;
     }
+}
+/**
+ * Collapse whitespace and clip one flagged paragraph for the audit log.
+ *
+ * @param text - cleaned paragraph text.
+ * @param maxChars - maximum stored length.
+ * @returns single-line clipped excerpt.
+ */
+function auditExcerptText(text, maxChars) {
+    const flat = String(text ?? '')
+        .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    if (flat.length <= maxChars)
+        return flat;
+    return `${flat.slice(0, Math.max(0, maxChars - 3))}...`;
+}
+/**
+ * Build the bounded flag excerpts the activity panel can display.
+ *
+ * @param paragraphs - cleaned paragraphs of the scanned text.
+ * @param verdicts - final merged verdicts.
+ * @param maxCount - maximum excerpts per event.
+ * @param maxChars - maximum characters per excerpt.
+ * @returns excerpts in paragraph order.
+ */
+function auditExcerpts(paragraphs, verdicts, maxCount, maxChars) {
+    const ordered = verdicts
+        .filter((verdict) => verdict.action === 'remove' || verdict.action === 'note')
+        .sort((left, right) => left.index - right.index);
+    const excerpts = [];
+    for (const verdict of ordered) {
+        if (excerpts.length >= maxCount)
+            break;
+        const paragraph = paragraphs[verdict.index];
+        if (paragraph === undefined)
+            continue;
+        const text = auditExcerptText(paragraph.text, maxChars);
+        if (text.length === 0)
+            continue;
+        const action = verdict.action === 'remove' ? 'remove' : 'note';
+        const rules = [...new Set(verdict.rules ?? [])].slice(0, 20);
+        excerpts.push({ action, rules, text });
+    }
+    return excerpts;
 }
 /**
  * Mount the injection filter listener on one plugin context.
@@ -126,6 +172,7 @@ export function mountInjectionGate(ctx, deps) {
             const fencedText = `${truncationNotice}${fenceExternal(rewritten)}`;
             const newBlocks = rebuildTextBlocks(blocks, fencedText);
             const rules = analysis.findings.map((finding) => finding.ruleId);
+            const excerpts = auditExcerpts(analysis.paragraphs, [...verdicts.values()], tunables.injectionLog.maxExcerptsPerEvent, tunables.injectionLog.maxExcerptChars);
             const risk = removed > 0
                 ? 'high'
                 : noted > 0 || analysis.truncated
@@ -150,6 +197,7 @@ export function mountInjectionGate(ctx, deps) {
                     sanitized: analysis.sanitized,
                     fenced: true,
                     truncated: analysis.truncated,
+                    ...(excerpts.length === 0 ? {} : { excerpts }),
                     ...(model === undefined ? {} : { model }),
                 });
             }

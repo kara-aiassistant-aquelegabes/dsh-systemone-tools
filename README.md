@@ -158,13 +158,16 @@ structured `value` is left untouched. On error the downstream decision is return
 
 Each detection appends a `kind: "decision"` entry with `tool: "injection"`, `source`, `target`,
 `originHost` (host only), `action`, `risk` (`high`, `medium` or `low`), `rules`, `removed`,
-`noted`, `judged`, `candidates`, `sanitized`, `fenced`, `truncated` and `model`; page text,
-excerpts, paths and query strings are never stored. The `Gates` tab shows this data in the
-Injection activity panel, fed by the read-only route `GET /systemone-tools/injection-log`
-(last 7 days, up to 200 loaded decisions and 20 returned rows). The panel renders localized rule
-names, risk tags and measures (removed blocks, annotated blocks, cleaned characters, fence and
-truncation) and states empty, disabled and error conditions; the raw page content is neither
-stored nor displayed.
+`noted`, `judged`, `candidates`, `sanitized`, `fenced`, `truncated`, `model` and, when a paragraph
+is removed or annotated, `excerpts`: up to 5 flagged paragraphs clipped to 300 characters each
+(`injectionLog.maxExcerptsPerEvent` and `injectionLog.maxExcerptChars` in `config.json`). The
+excerpts are sanitized and stored in the local audit log; the full page, URL paths and query
+strings are never stored. The `Gates` tab shows this data in the Injection activity panel, fed by
+the read-only route `GET /systemone-tools/injection-log?page=N` (last 7 days, up to 200 loaded
+decisions, pages of 20 from `injectionLog.maxReturned`). The panel renders localized rule names,
+risk tags, measures (removed blocks, annotated blocks, cleaned characters, fence and truncation),
+pagination controls and states empty, disabled and error conditions; each flagged event can expose
+its bounded excerpts on demand in a resizable log viewer, never the raw page.
 
 `systemone_injection_scan` uses the same engine on demand: it strips invisible characters,
 applies the deterministic rules, judges the same candidates and returns the existing `verdict`,
@@ -340,8 +343,12 @@ disabled. The `Thresholds` tab holds `model`, the ten gate numbers (including th
 `Free consultation` tab carries `freeModel` and the four consultation numbers. Native `SegmentedTabs`
 switch the panels, and draft, status and model loading state stay in the page parent, so unsaved edits
 survive a tab switch. Below the switches in the `Gates` tab, the Injection activity panel shows
-recent filter decisions, risk, rules and measures, with a `Refresh` button. Labels, tool
-descriptions, model search strings, rule names, activity states, errors and plugin metadata ship
+recent filter decisions, risk, rules, measures, paginated pages and an on-demand resizable excerpt
+viewer, with an icon-only refresh action. The page root is a named inline-size container: at narrow
+panel widths the four tabs wrap into two columns with 44px targets, the sliding indicator is
+replaced by a visible selected state, and the content keeps 12px horizontal padding. Labels, tool
+descriptions, model search strings, rule names, activity states, pagination, excerpt controls, errors
+and plugin metadata ship
 in `en`, `pt`, `es` and `zh`; the metadata files are `locale/en.json`, `locale/pt.json`,
 `locale/es.json` and `locale/zh.json`.
 
@@ -384,9 +391,12 @@ per verdict is visible in the log.
   applies to that state, and the audit log records selected skill names, counts, threshold and model,
   not the request or the catalog.
 - The injection filter scans locally before any provider call; its prompt state carries only the
-  selected paragraphs that matched the prefilter or a rule finding, and its audit entries and
-  activity route record rule ids, risk, counts, host and measures, never page text or excerpts.
-- The audit log records the verdict, the model and a hash of the state, never the state itself.
+  selected paragraphs that matched the prefilter or a rule finding. Its audit entries and activity
+  route record rule ids, risk, counts, host, measures and bounded excerpts of flagged paragraphs
+  (up to 5 per event, 300 characters each, cleaned), never the full page, URL path or query string.
+  The excerpts stay in the local `log.dir` audit files.
+- For the other gates the audit log records the verdict, the model and a hash of the state, never the
+  state itself.
 - `log.dir` empty writes to `systemone-logs` inside the system temporary directory.
 
 ## Tests
@@ -407,8 +417,8 @@ disposal and the per-tool registration switches are covered too, along with the 
 codes and the registry-failure path. The injection checks cover hidden-character cleaning, PT/EN and
 homoglyph rules, the canary fence and marker escaping, paragraph index rewriting, non-text block
 preservation, downstream `block` and replacement handling, rule floor vs model escalation, the prompt
-guidance lifecycle, the activity log reader and its route, and audit records without content. No
-network, no provider credit.
+guidance lifecycle, bounded excerpt capture and clipping, the paginated activity log reader and its
+route, and audit records without full page content or URL paths. No network, no provider credit.
 
 `npm test` also runs `test/client.test.ts`, an offline suite against the built `dist/client.js` with
 stubs for React and the native primitives. It checks the `plugins.row.config` registration, the
@@ -420,7 +430,10 @@ controls, their save and restore operations, the tool descriptions, the master-s
 localized route error mapping, parity between the client field bounds and the Host schema, the failure
 detail on a rejected save, malformed model responses, and that the client renders no raw `select`,
 `button` or `input` element. The activity panel checks summary metrics, localized rule names, risk
-tags, measures, the `Refresh` action and the empty, disabled and error states.
+tags, measures, the icon-only `Refresh` action with its tooltip, on-demand excerpts in the
+resizable log viewer, pagination, the empty, disabled and error states, and that unknown payload
+fields never render. A layout check covers the page container, scoped narrow tab CSS and the
+`data-plugin-settings` root.
 
 ## Development
 
@@ -452,7 +465,8 @@ tokens, a thousand verdicts cost well under two cents.
 - The injection filter still errs both ways: a novel instruction without any recognizable signal can
   pass the rules and the model, while a legitimate page about security can be annotated or have a
   paragraph removed by a high-severity rule. The fence and prompt guidance reduce the impact of a
-  miss; they do not prove a page safe. Page content is never stored or shown in the activity panel.
+  miss; they do not prove a page safe. Only bounded excerpts of flagged paragraphs are stored in
+  the local audit log and shown on demand; the full page is never stored.
 - The consultation is a measurement, not evidence. A high probability for "the tests pass" means the
   state read that way, not that anyone ran the tests.
 - Asking the human when the consultation is unsure is an instruction in the tool's description and a
