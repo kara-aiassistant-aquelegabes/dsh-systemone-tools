@@ -16,7 +16,8 @@ export function baseState(): Record<string, unknown> {
     injection: { enabled: true, runInSubagents: true, blockAbove: 0.6, noteAbove: 0.4 },
     toolFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxTools: 3 },
     skillFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxSkills: 3 },
-    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true, skillFit: true },
+    cleanFetch: { enabled: false },
+    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true, skillFit: true, pluginAudit: true },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -155,6 +156,7 @@ export const GATE_FIELDS = [
   'injectionSubagents',
   'toolFitSubagents',
   'skillFitSubagents',
+  'cleanFetchEnabled',
 ];
 
 /** Field keys of the Thresholds tab. */

@@ -21,6 +21,8 @@ import { adapterFor, listModels } from './ask.js';
 import { tunables } from './config-loader.js';
 import { readInjectionLog } from './injection-log.js';
 import { logDirOf } from './log.js';
+import { resolveActiveProfile } from './plugin-audit/profile.js';
+import { auditProfileDir } from './plugin-audit/scan.js';
 import type { ConfigShape } from './types.js';
 
 /** Route prefix registered on the host web server. */
@@ -104,6 +106,26 @@ function pageOf(value: string | null): number {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
+/**
+ * Build the plugin audit payload for the active profile.
+ *
+ * @param serviceOf - host service accessor, when the entry provides one.
+ * @returns the profile audit with its generation timestamp.
+ */
+function defaultAuditPayload(serviceOf: ((name: string) => unknown) | undefined): unknown {
+  const get = serviceOf ?? ((): undefined => undefined);
+  const active = resolveActiveProfile(get);
+  const audit = auditProfileDir(active.dir);
+  return {
+    profile: active.name,
+    dir: active.dir,
+    plugins: audit.plugins,
+    errors: audit.errors,
+    truncated: audit.truncated,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
 /** Cache key for one provider configuration. */
 function endpointKey(config: ConfigShape): string {
   return `${config.provider}\u0000${config.baseURL ?? ''}\u0000${config.apiKeyEnv ?? ''}`;
@@ -182,6 +204,8 @@ export function createRouteHandler(deps: {
   configOf: () => ConfigShape;
   apiKey: () => Promise<string | undefined>;
   version: string;
+  serviceOf?: (name: string) => unknown;
+  auditPayload?: () => unknown;
 }): (req: unknown, res: unknown) => Promise<void> {
   /** Handle one HTTP request for the /systemone-tools prefix. */
   async function handler(rawReq: unknown, rawRes: unknown): Promise<void> {
@@ -215,6 +239,19 @@ export function createRouteHandler(deps: {
         return send(res, 500, {
           error: {
             code: 'log-unreadable',
+            message: String(error instanceof Error ? error.message : error).slice(0, 200),
+          },
+        });
+      }
+    }
+    if (route === '/plugin-audit') {
+      try {
+        const payload = deps.auditPayload !== undefined ? deps.auditPayload() : defaultAuditPayload(deps.serviceOf);
+        return send(res, 200, payload);
+      } catch (error) {
+        return send(res, 500, {
+          error: {
+            code: 'audit-unavailable',
             message: String(error instanceof Error ? error.message : error).slice(0, 200),
           },
         });

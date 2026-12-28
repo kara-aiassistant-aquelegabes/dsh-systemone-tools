@@ -1,8 +1,9 @@
+import { buildAuditToolDefinition } from './tool-audit.js';
 import { buildDecideToolDefinition } from './tool-decide.js';
 import { buildFitToolDefinitions } from './tool-fit-tools.js';
 import { buildGateToolDefinitions } from './tool-gates.js';
 /**
- * Build the six tool definitions.
+ * Build the seven tool definitions.
  *
  * @param deps - config reader, judge, audit recorder, visible-tool lister and skill registry getter.
  * @returns definitions keyed by tool switch name.
@@ -12,5 +13,6 @@ export function buildToolDefinitions(deps) {
         ...buildGateToolDefinitions(deps),
         ...buildDecideToolDefinition(deps),
         ...buildFitToolDefinitions(deps),
+        ...buildAuditToolDefinition(deps),
     };
 }

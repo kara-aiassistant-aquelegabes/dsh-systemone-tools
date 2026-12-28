@@ -1,0 +1,321 @@
+/**
+ * Static audit of one plugin package and of a whole profile.
+ *
+ * Collection reads the compiled output when present (`dist/` or `lib/`),
+ * plus `bin/`, `scripts/` and shipped skill directories, under strict size
+ * and count ceilings. The verdict follows the red lines only: a plugin with
+ * privileges but no red line asks for review, and `clear` is reported as
+ * "nothing detected in this static pass", never as a safety claim.
+ *
+ * @module @kara/dsh-systemone-tools/plugin-audit/scan
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { load as loadYaml } from 'js-yaml';
+import { collectFiles, limitsOf, readManifest, type AuditOptions } from './collect.js';
+import { readInstalled } from './profile.js';
+import {
+  isPinnedSpec,
+  repositoryHref,
+  scanCapabilities,
+  scanDestinations,
+  scanPromptRegistrations,
+  scanSecretTouches,
+  stripComments,
+} from './rules.js';
+import {
+  CAPABILITY_ORDER,
+  type AuditEvidence,
+  type AuditInjection,
+  type AuditReport,
+  type AuditVerdict,
+  type Capability,
+  type Destination,
+  type ProfileAudit,
+  type RedLine,
+  type SecretTouch,
+} from './types.js';
+
+/** Scripts npm runs at install time on the consumer's machine. */
+const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
+
+/** Patch scan outcome: injection findings and touched core bundles. */
+interface PatchScan {
+  readonly injections: readonly AuditInjection[];
+  readonly coreTargets: readonly string[];
+  readonly note?: string;
+}
+
+/**
+ * Scan the package `cordis.patch.yml` for bundle overrides and disables.
+ *
+ * @param dir - package root.
+ * @param manifest - parsed manifest, for its declared patch path.
+ * @returns injection findings, core targets touched and an optional note.
+ */
+function scanPatch(dir: string, manifest: Record<string, unknown>): PatchScan {
+  const dsh = manifest.dsh;
+  let declared: string | undefined;
+  if (dsh !== null && typeof dsh === 'object') {
+    const bundle = (dsh as Record<string, unknown>).bundle;
+    if (bundle !== null && typeof bundle === 'object') {
+      const patch = (bundle as Record<string, unknown>).patch;
+      if (typeof patch === 'string') declared = patch;
+    }
+  }
+  const absolute = path.resolve(dir, declared ?? 'cordis.patch.yml');
+  const relative = path.relative(dir, absolute);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+    return { injections: [], coreTargets: [], note: `patch escapes package: ${declared ?? 'cordis.patch.yml'}` };
+  }
+  if (!fs.existsSync(absolute)) return { injections: [], coreTargets: [] };
+
+  let text: string;
+  try {
+    if (fs.statSync(absolute).size > 512 * 1024) {
+      return { injections: [], coreTargets: [], note: 'patch unreadable: above the 512 KiB scan limit' };
+    }
+    text = fs.readFileSync(absolute, 'utf8');
+  } catch (error) {
+    return { injections: [], coreTargets: [], note: `patch unreadable: ${error instanceof Error ? error.message : String(error)}` };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = loadYaml(text);
+  } catch (error) {
+    return { injections: [], coreTargets: [], note: `patch unreadable: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  if (!Array.isArray(parsed)) return { injections: [], coreTargets: [], note: 'patch unreadable: not a list of rows' };
+
+  const injections: AuditInjection[] = [];
+  const coreTargets: string[] = [];
+  for (const row of parsed as Array<Record<string, unknown>>) {
+    if (row === null || typeof row !== 'object') continue;
+    for (const kind of ['override', 'disable'] as const) {
+      const entries = row[kind];
+      if (!Array.isArray(entries)) continue;
+      for (const entry of entries as Array<Record<string, unknown>>) {
+        if (entry === null || typeof entry !== 'object') continue;
+        const id = typeof entry.id === 'string' ? entry.id : undefined;
+        const name = typeof entry.name === 'string' ? entry.name : undefined;
+        const label = name ?? id ?? '(unknown)';
+        injections.push({ kind, detail: `${kind === 'override' ? 'overrides' : 'disables'} bundle ${label}`, bytes: 0 });
+        for (const candidate of [id, name]) {
+          if (candidate !== undefined && candidate.startsWith('@deepseek-ai/')) coreTargets.push(candidate);
+        }
+      }
+    }
+  }
+  return { injections, coreTargets };
+}
+
+/**
+ * Sort evidence by the capability risk order, then keep the fairest rows.
+ *
+ * @param evidence - uncapped evidence rows.
+ * @param limit - maximum rows kept.
+ * @returns the capped, risk-ordered rows.
+ */
+function capEvidence(evidence: readonly AuditEvidence[], limit: number): AuditEvidence[] {
+  /** Rank one capability by the risk order, unknown capabilities last. */
+  const rank = (capability: Capability): number => {
+    const index = CAPABILITY_ORDER.indexOf(capability);
+    return index === -1 ? CAPABILITY_ORDER.length : index;
+  };
+  return [...evidence]
+    .sort((left, right) => rank(left.capability) - rank(right.capability) || left.file.localeCompare(right.file) || left.line - right.line)
+    .slice(0, limit);
+}
+
+/**
+ * Statically audit one unpacked plugin package directory.
+ *
+ * @param dir - package directory to read.
+ * @param spec - install spec the caller knows it by.
+ * @param options - optional scan limit overrides.
+ * @returns the audit report.
+ * @throws when the directory is missing or holds nothing readable.
+ */
+export function auditPluginDir(dir: string, spec: string, options?: AuditOptions): AuditReport {
+  if (!fs.existsSync(dir)) throw new Error(`plugin directory missing: ${dir}`);
+  let root = dir;
+  try {
+    root = fs.realpathSync(dir);
+  } catch {
+    root = dir;
+  }
+  const limits = limitsOf(options);
+  const notes: string[] = [];
+  const manifest = readManifest(root, notes);
+  const collected = collectFiles(root, manifest, limits);
+  notes.push(...collected.notes);
+
+  const hasManifest = Object.keys(manifest).length > 0;
+  if (!hasManifest && collected.sources.size === 0 && collected.skills.size === 0) {
+    throw new Error(`no readable manifest or source files in ${dir}`);
+  }
+
+  const evidence: AuditEvidence[] = [];
+  const destinations: Destination[] = [];
+  const secretTouches: SecretTouch[] = [];
+  const injections: AuditInjection[] = [];
+
+  for (const file of [...collected.sources.keys()].sort()) {
+    const stripped = stripComments(collected.sources.get(file) ?? '');
+    evidence.push(...scanCapabilities(file, stripped, limits.maxSnippetChars));
+    destinations.push(...scanDestinations(file, stripped));
+    secretTouches.push(...scanSecretTouches(file, stripped));
+    injections.push(...scanPromptRegistrations(file, stripped));
+  }
+  for (const file of [...collected.skills.keys()].sort()) {
+    const content = collected.skills.get(file) ?? '';
+    injections.push({
+      kind: 'skill',
+      detail: `ships instruction text ${file}`,
+      path: file,
+      bytes: Buffer.byteLength(content, 'utf8'),
+    });
+  }
+
+  const manifestName = typeof manifest.name === 'string' && manifest.name.trim() !== '' ? manifest.name : undefined;
+  const manifestVersion = typeof manifest.version === 'string' && manifest.version.trim() !== '' ? manifest.version : undefined;
+
+  const scriptsRecord =
+    manifest.scripts !== null && typeof manifest.scripts === 'object'
+      ? (manifest.scripts as Record<string, unknown>)
+      : {};
+  const installScripts = INSTALL_SCRIPTS.filter((name) => typeof scriptsRecord[name] === 'string');
+  const prepareScripts = typeof scriptsRecord.prepare === 'string' ? ['prepare'] : [];
+
+  const patch = scanPatch(root, manifest);
+  injections.push(...patch.injections);
+  if (patch.note !== undefined) notes.push(patch.note);
+
+  const capabilities = CAPABILITY_ORDER.filter((capability) =>
+    evidence.some((row) => row.capability === capability),
+  );
+
+  const redLines: RedLine[] = [];
+  if (installScripts.length > 0) {
+    redLines.push({
+      code: 'install-script',
+      message: `declares install-time scripts: ${installScripts.join(', ')}`,
+      scripts: installScripts,
+    });
+  }
+  const coreTargets = [...new Set(patch.coreTargets)];
+  if (coreTargets.length > 0) {
+    redLines.push({
+      code: 'core-tamper',
+      message: `cordis.patch.yml overrides or disables core bundle(s): ${coreTargets.join(', ')}`,
+    });
+  }
+  const readsCredentialValues =
+    secretTouches.some((row) => row.kind === 'api') || capabilities.includes('credentials');
+  if (readsCredentialValues && capabilities.includes('network')) {
+    redLines.push({
+      code: 'creds-network',
+      message: 'reads credential values and can reach the network',
+    });
+  }
+  const httpHosts = [...new Set(destinations.filter((row) => row.kind === 'http-host').map((row) => row.value))];
+  if (httpHosts.length > 0 && capabilities.includes('network')) {
+    redLines.push({
+      code: 'plaintext-http',
+      message: `literal plaintext HTTP destination(s): ${httpHosts.join(', ')}`,
+    });
+  }
+  const literalIps = [...new Set(destinations.filter((row) => row.kind === 'ip').map((row) => row.value))];
+  if (literalIps.length > 0 && capabilities.includes('network')) {
+    redLines.push({
+      code: 'literal-ip',
+      message: `literal public IP destination(s): ${literalIps.join(', ')}`,
+    });
+  }
+
+  const hasPatchChange = patch.injections.length > 0;
+  const verdict: AuditVerdict =
+    redLines.length > 0 ? 'red' : capabilities.length > 0 || hasPatchChange ? 'review' : 'clear';
+
+  const dedupedDestinations = destinations
+    .filter((row, index) => destinations.findIndex((other) =>
+      other.kind === row.kind && other.value === row.value && other.file === row.file && other.line === row.line) === index)
+    .sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line)
+    .slice(0, 40);
+  const dedupedTouches = secretTouches
+    .filter((row, index) => secretTouches.findIndex((other) =>
+      other.kind === row.kind && other.value === row.value && other.file === row.file && other.line === row.line) === index)
+    .slice(0, 40);
+
+  return {
+    name: manifestName ?? path.basename(root),
+    version: manifestVersion ?? 'unknown',
+    spec,
+    verdict,
+    redLines,
+    capabilities,
+    evidence: capEvidence(evidence, limits.maxEvidencePerPlugin),
+    injections,
+    scripts: { install: installScripts, prepare: prepareScripts },
+    secretTouches: dedupedTouches,
+    destinations: dedupedDestinations,
+    provenance: {
+      repository: repositoryHref(manifest.repository),
+      spec,
+      pinned: isPinnedSpec(spec),
+    },
+    notes,
+  };
+}
+
+/**
+ * Statically audit every installed plugin of one profile.
+ *
+ * @param profileDir - the profile directory holding `package.json`.
+ * @param options - optional scan limit overrides.
+ * @returns reports sorted red first, plus per-plugin read errors.
+ */
+export function auditProfileDir(profileDir: string, options?: AuditOptions): ProfileAudit {
+  const limits = limitsOf(options);
+  const profile = path.basename(profileDir);
+  let installed: Record<string, string>;
+  try {
+    installed = readInstalled(profileDir);
+  } catch (error) {
+    return {
+      profile,
+      dir: profileDir,
+      plugins: [],
+      errors: [{ name: '(profile)', spec: profileDir, message: error instanceof Error ? error.message : String(error) }],
+      truncated: false,
+    };
+  }
+
+  const plugins: AuditReport[] = [];
+  const errors: ProfileAudit['errors'][number][] = [];
+  let truncated = false;
+  const names = Object.keys(installed).sort();
+  for (const name of names) {
+    if (plugins.length + errors.length >= limits.maxPlugins) {
+      truncated = true;
+      break;
+    }
+    const spec = installed[name] ?? '';
+    const dir = path.join(profileDir, 'node_modules', name);
+    if (!fs.existsSync(dir)) {
+      errors.push({ name, spec, message: `declared plugin directory missing: ${dir}` });
+      continue;
+    }
+    try {
+      plugins.push(auditPluginDir(dir, spec, options));
+    } catch (error) {
+      errors.push({ name, spec, message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  const verdictRank: Record<AuditVerdict, number> = { red: 0, review: 1, unknown: 2, clear: 3 };
+  plugins.sort((left, right) => verdictRank[left.verdict] - verdictRank[right.verdict] || left.name.localeCompare(right.name));
+
+  return { profile, dir: profileDir, plugins, errors, truncated };
+}

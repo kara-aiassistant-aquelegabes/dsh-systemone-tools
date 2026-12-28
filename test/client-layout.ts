@@ -38,7 +38,7 @@ test('the settings page root is a container with scoped narrow tab styles', asyn
   assert.ok(content, 'page has a content wrapper');
   const tabs = findAll(content, (node) => node.props?.['data-systemone-tabs'] === '')[0];
   assert.ok(tabs, 'tabs strip has its own data wrapper');
-  assert.equal(tabs.props['data-tab-count'], '4');
+  assert.equal(tabs.props['data-tab-count'], '5');
   assert.equal(
     findAll(tabs, (node) => node.type === client.natives.SegmentedTabs).length,
     1,

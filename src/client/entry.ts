@@ -10,6 +10,7 @@
 import { dictionaries } from './locales';
 import { InjectionActivity } from './activity';
 import { RowConfigPage } from './page';
+import { PluginAudit, parsePluginAuditPayload } from './plugin-audit';
 import {
   FIELDS,
   MODEL_ERROR_BY_CODE,
@@ -60,4 +61,6 @@ export const helpers = {
   modelErrorText,
   MODEL_ERROR_BY_CODE,
   InjectionActivity,
+  PluginAudit,
+  parsePluginAuditPayload,
 };

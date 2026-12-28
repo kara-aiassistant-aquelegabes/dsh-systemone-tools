@@ -42,7 +42,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 37-52 | `ctx: ClientContext` | Register the dictionaries and the row configuration slot. |
+| `apply` | 38-53 | `ctx: ClientContext` | Register the dictionaries and the row configuration slot. |
 
 ### `fields.ts`
 
@@ -58,12 +58,27 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RowConfigPage` | 34-250 | `props: RowConfigProps` | Render the row configuration page. |
-| `RowConfigPage.setField` | 58-62 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
-| `RowConfigPage.runMutation` | 65-79 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
-| `RowConfigPage.save` | 82-86 | none | Save every field whose draft differs from the Host snapshot. |
-| `RowConfigPage.reset` | 89-91 | none | Remove every override written by the form so schema defaults apply. |
-| `RowConfigPage.renderField` | 94-137 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+| `RowConfigPage` | 36-255 | `props: RowConfigProps` | Render the row configuration page. |
+| `RowConfigPage.setField` | 60-64 | `key: string, value: boolean \| string` | Update one draft field and clear the previous save status. |
+| `RowConfigPage.runMutation` | 67-81 | `ops: FieldOperation[]` | Submit one mutation and keep the failure detail when it rejects. |
+| `RowConfigPage.save` | 84-88 | none | Save every field whose draft differs from the Host snapshot. |
+| `RowConfigPage.reset` | 91-93 | none | Remove every override written by the form so schema defaults apply. |
+| `RowConfigPage.renderField` | 96-139 | `field: FieldDefinition` | Render one field descriptor through its matching control. |
+
+### `plugin-audit.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `recordAt` | 83-87 | `value: unknown` | Narrow an unknown value to a record, or undefined. |
+| `stringAt` | 96-99 | `record: Record<string, unknown>, key: string` | Read a string field from an untrusted record. |
+| `stringsAt` | 108-111 | `record: Record<string, unknown>, key: string` | Read a list of strings from an untrusted record field. |
+| `verdictAt` | 119-121 | `value: unknown` | Validate one verdict value from the payload. |
+| `pluginAt` | 129-173 | `value: unknown` | Validate one plugin report from the payload. |
+| `parsePluginAuditPayload` | 181-199 | `raw: unknown` | Validate the audit route payload. |
+| `verdictLabel` | 208-213 | `verdict: AuditVerdict, t: Translate` | Localized label of one verdict grade. |
+| `detailLine` | 223-230 | `label: string, value: string, t: Translate` | Render one labeled detail line of an expanded plugin card. |
+| `pluginDetail` | 239-262 | `plugin: PluginAuditPlugin, t: Translate` | Render the expanded detail of one plugin card. |
+| `PluginAudit` | 270-399 | `{ t }: PluginAuditProps` | Render the plugin audit section shown in the Plugins tab. |
 
 ### `resizable-log.ts`
 
@@ -76,12 +91,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `readPath` | 222-229 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
-| `readDraft` | 237-256 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
-| `toConfigValue` | 265-276 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
-| `collectChanges` | 285-297 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
-| `buildModelOptions` | 313-337 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
-| `modelErrorText` | 350-370 | `error: unknown, t: Translate` | Localized text for a model-list error. |
+| `readPath` | 248-255 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
+| `readDraft` | 263-282 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
+| `toConfigValue` | 291-302 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
+| `collectChanges` | 311-323 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
+| `buildModelOptions` | 339-363 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
+| `modelErrorText` | 376-396 | `error: unknown, t: Translate` | Localized text for a model-list error. |
 
 ### `ui.ts`
 

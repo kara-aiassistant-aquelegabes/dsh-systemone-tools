@@ -1,6 +1,6 @@
 # System One tools
 
-System One is a separate decision model that returns probabilities instead of prose. The plugin runs five automatic gates around the agent loop and exposes six tools you can call on demand. The gates are configured by the user; the tools are for cases where a calibrated second opinion changes what you do next.
+System One is a separate decision model that returns probabilities instead of prose. The plugin runs five automatic gates around the agent loop and exposes seven tools you can call on demand. The gates are configured by the user; the tools are for cases where a calibrated second opinion changes what you do next.
 
 ## The tools
 
@@ -12,6 +12,7 @@ System One is a separate decision model that returns probabilities instead of pr
 | `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold`, `reason` | You need a calibrated probability for a decision between named paths, a yes/no question, or whether an action stays inside the user's request. |
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` | You are unsure which available tool applies to a user request, or one request may need several tools. |
 | `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` | You are unsure which available skill applies to a user request, or the task may match several skills. Load the suggested skills with the `skill` tool before acting. |
+| `systemone_plugin_audit` | `plugin?`, `directory?`, `details?` | `profile`, `plugins[]`, `errors[]`, `truncated` | You installed or are about to install a plugin and want its declared capabilities, red lines and evidence before trusting what it can do. |
 
 Every tool returns `action: "unavailable"` with a reason when its gate is disabled, the provider fails, the registry is missing or the per-minute ceiling is reached. That is a stop signal, not a retry signal.
 
@@ -22,6 +23,7 @@ The gates run without a tool call:
 - the conclusion checker may send the turn back when the final message claims more than the tool evidence supports;
 - the shell risk gate may deny or ask about a command before it runs;
 - the injection filter strips invisible characters, applies deterministic rules, may annotate or remove a block from external content, and fences the result with per-call `UNTRUSTED_EXTERNAL_CONTENT` markers;
+- the optional clean HTTP fetch provider (when enabled and selected as `web.fetchProvider`) removes advertising, newsletter and app-promotion blocks from HTML before the page is read;
 - the tool fit gate appends `[systemone tool fit]` with tools whose fit probability crossed the threshold;
 - the skill fit gate appends `[systemone skill fit]` with skills whose fit probability crossed the threshold.
 
@@ -55,6 +57,10 @@ When `action` is `confirm`, do not act on the answer. Put the decision to the us
 
 Both tools score a catalog against the request text you pass. They are useful when the live catalog is large or when you are unsure which tool or skill fits. `systemone_tool_fit` returns tools with `probability` and `certainty`, limited to the top matches above the threshold; call the fitting tools directly. `systemone_skill_fit` returns model-invocable skills in the same shape; load the fitting skills with the `skill` tool, then follow their instructions.
 
+### `systemone_plugin_audit`
+
+This tool is different from the others: it calls no decision model. It statically scans installed plugins (or one unpacked package directory, given as an absolute path) and returns literal facts with file and line evidence: capabilities, red lines with stable codes (`install-script`, `core-tamper`, `creds-network`, `plaintext-http`, `literal-ip`), prompt and skill injections, install scripts, provenance and secret touches. A verdict of `clear` means nothing was detected in this static pass, never that a plugin is safe; `errors` lists packages that could not be read. Pass `details: false` for a summary without evidence rows. Read the evidence before deciding, and report red lines to the user instead of working around them.
+
 ## When not to call
 
 - A command, a test or reading the file can answer the question. Run it first; evidence beats a probability.
@@ -65,4 +71,4 @@ Both tools score a catalog against the request text you pass. They are useful wh
 
 ## Limits
 
-The decision model judges only the state you pass. It keeps no memory and never sees the session. The gates and tools fail open except where the user configured `failOpen: false`; read the returned reason instead of guessing. Tool fit and skill fit recommend entries from the live registry, never execute or load them, and respect the configured exclusions and ceilings.
+The decision model judges only the state you pass. It keeps no memory and never sees the session. The gates and tools fail open except where the user configured `failOpen: false`; read the returned reason instead of guessing. Tool fit and skill fit recommend entries from the live registry, never execute or load them, and respect the configured exclusions and ceilings. The plugin audit is static and local: it cannot see dynamically built URLs, computed imports or bare package imports, and it sizes skill prose without judging its intent.

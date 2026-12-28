@@ -243,10 +243,140 @@ var activityZh = {
   ruleScanTruncated: "\u626B\u63CF\u622A\u65AD"
 };
 
+// src/client/locales-audit.ts
+var auditEn = {
+  tabPlugins: "Plugins",
+  sectionExternalContent: "External content",
+  sectionPluginTools: "Plugin audit tool",
+  cleanFetchEnabled: "Clean HTTP fetch provider",
+  cleanFetchEnabledDescription: "Removes advertising, newsletter and app-promotion blocks before the page reaches the model, and caps the body after cleaning. Independent from the gates master switch; point web.fetchProvider at systemone-clean-http to use it.",
+  toolPluginAudit: "Plugin audit",
+  toolPluginAuditDescription: "Statically audits installed plugins: capabilities, red lines, injections, provenance and evidence. Runs no model and writes nothing.",
+  auditTitle: "Plugin audit",
+  auditHint: "Static capability disclosure for the plugins installed in this profile. Facts with file and line evidence, not a safety verdict: clear means nothing was detected in this pass.",
+  auditLoading: "Loading plugin audit...",
+  auditError: "Could not load the plugin audit",
+  auditEmpty: "No installed plugins were reported by this profile.",
+  auditRefresh: "Refresh plugin audit",
+  auditVerdictRed: "Red line",
+  auditVerdictReview: "Review",
+  auditVerdictClear: "Nothing detected",
+  auditVerdictUnknown: "Could not read",
+  auditRedLines: "Red lines",
+  auditCapabilities: "Capabilities",
+  auditInjections: "Injections",
+  auditProvenance: "Provenance",
+  auditPinned: "pinned",
+  auditUnpinned: "unpinned",
+  auditScripts: "Install scripts",
+  auditEvidence: "Evidence",
+  auditNotes: "Scan notes",
+  auditErrors: "Errors",
+  auditNone: "None detected",
+  auditDetails: "Details",
+  auditHide: "Hide"
+};
+var auditPt = {
+  tabPlugins: "Plugins",
+  sectionExternalContent: "Conte\xFAdo externo",
+  sectionPluginTools: "Ferramenta de auditoria de plugins",
+  cleanFetchEnabled: "Provedor de busca HTTP limpa",
+  cleanFetchEnabledDescription: "Remove blocos de publicidade, newsletter e divulga\xE7\xE3o de aplicativo antes de a p\xE1gina chegar ao modelo, e limita o corpo depois da limpeza. Independente do interruptor mestre dos port\xF5es; aponte web.fetchProvider para systemone-clean-http para usar.",
+  toolPluginAudit: "Auditoria de plugins",
+  toolPluginAuditDescription: "Audita plugins instalados de forma est\xE1tica: capacidades, linhas vermelhas, inje\xE7\xF5es, origem e evid\xEAncias. N\xE3o chama modelo nem escreve nada.",
+  auditTitle: "Auditoria de plugins",
+  auditHint: "Divulga\xE7\xE3o est\xE1tica de capacidades dos plugins instalados neste perfil. Fatos com evid\xEAncia em arquivo e linha, n\xE3o um veredito de seguran\xE7a: nada detectado significa que esta varredura n\xE3o achou nada.",
+  auditLoading: "Carregando auditoria de plugins...",
+  auditError: "N\xE3o foi poss\xEDvel carregar a auditoria de plugins",
+  auditEmpty: "Este perfil n\xE3o informou nenhum plugin instalado.",
+  auditRefresh: "Atualizar auditoria de plugins",
+  auditVerdictRed: "Linha vermelha",
+  auditVerdictReview: "Revisar",
+  auditVerdictClear: "Nada detectado",
+  auditVerdictUnknown: "N\xE3o foi poss\xEDvel ler",
+  auditRedLines: "Linhas vermelhas",
+  auditCapabilities: "Capacidades",
+  auditInjections: "Inje\xE7\xF5es",
+  auditProvenance: "Origem",
+  auditPinned: "vers\xE3o fixada",
+  auditUnpinned: "vers\xE3o m\xF3vel",
+  auditScripts: "Scripts de instala\xE7\xE3o",
+  auditEvidence: "Evid\xEAncias",
+  auditNotes: "Notas da varredura",
+  auditErrors: "Erros",
+  auditNone: "Nada detectado",
+  auditDetails: "Detalhes",
+  auditHide: "Ocultar"
+};
+var auditEs = {
+  tabPlugins: "Plugins",
+  sectionExternalContent: "Contenido externo",
+  sectionPluginTools: "Herramienta de auditor\xEDa de plugins",
+  cleanFetchEnabled: "Proveedor de b\xFAsqueda HTTP limpia",
+  cleanFetchEnabledDescription: "Elimina bloques de publicidad, boletines y promoci\xF3n de aplicaciones antes de que la p\xE1gina llegue al modelo, y limita el cuerpo despu\xE9s de limpiar. Independiente del interruptor maestro de las compuertas; apunta web.fetchProvider a systemone-clean-http para usarlo.",
+  toolPluginAudit: "Auditor\xEDa de plugins",
+  toolPluginAuditDescription: "Audita plugins instalados de forma est\xE1tica: capacidades, l\xEDneas rojas, inyecciones, procedencia y evidencia. No llama al modelo ni escribe nada.",
+  auditTitle: "Auditor\xEDa de plugins",
+  auditHint: "Divulgaci\xF3n est\xE1tica de capacidades de los plugins instalados en este perfil. Hechos con evidencia en archivo y l\xEDnea, no un veredicto de seguridad: sin detecci\xF3n significa que este escaneo no encontr\xF3 nada.",
+  auditLoading: "Cargando auditor\xEDa de plugins...",
+  auditError: "No se pudo cargar la auditor\xEDa de plugins",
+  auditEmpty: "Este perfil no inform\xF3 ning\xFAn plugin instalado.",
+  auditRefresh: "Actualizar auditor\xEDa de plugins",
+  auditVerdictRed: "L\xEDnea roja",
+  auditVerdictReview: "Revisar",
+  auditVerdictClear: "Sin detecci\xF3n",
+  auditVerdictUnknown: "No se pudo leer",
+  auditRedLines: "L\xEDneas rojas",
+  auditCapabilities: "Capacidades",
+  auditInjections: "Inyecciones",
+  auditProvenance: "Procedencia",
+  auditPinned: "versi\xF3n fijada",
+  auditUnpinned: "versi\xF3n m\xF3vil",
+  auditScripts: "Scripts de instalaci\xF3n",
+  auditEvidence: "Evidencia",
+  auditNotes: "Notas del escaneo",
+  auditErrors: "Errores",
+  auditNone: "Sin detecci\xF3n",
+  auditDetails: "Detalles",
+  auditHide: "Ocultar"
+};
+var auditZh = {
+  tabPlugins: "\u63D2\u4EF6",
+  sectionExternalContent: "\u5916\u90E8\u5185\u5BB9",
+  sectionPluginTools: "\u63D2\u4EF6\u5BA1\u8BA1\u5DE5\u5177",
+  cleanFetchEnabled: "Clean HTTP \u83B7\u53D6\u63D0\u4F9B\u7A0B\u5E8F",
+  cleanFetchEnabledDescription: "\u5728\u9875\u9762\u5230\u8FBE\u6A21\u578B\u4E4B\u524D\u5220\u9664\u5E7F\u544A\u3001\u8BA2\u9605\u548C\u5E94\u7528\u63A8\u5E7F\u533A\u5757\uFF0C\u5E76\u5728\u6E05\u7406\u540E\u9650\u5236\u6B63\u6587\u957F\u5EA6\u3002\u5B83\u4E0E\u95E8\u7981\u603B\u5F00\u5173\u76F8\u4E92\u72EC\u7ACB\uFF1B\u8BF7\u5C06 web.fetchProvider \u6307\u5411 systemone-clean-http \u4EE5\u542F\u7528\u3002",
+  toolPluginAudit: "\u63D2\u4EF6\u5BA1\u8BA1",
+  toolPluginAuditDescription: "\u9759\u6001\u5BA1\u8BA1\u5DF2\u5B89\u88C5\u63D2\u4EF6\uFF1A\u80FD\u529B\u3001\u7EA2\u7EBF\u3001\u6CE8\u5165\u3001\u6765\u6E90\u548C\u8BC1\u636E\u3002\u4E0D\u8C03\u7528\u6A21\u578B\uFF0C\u4E5F\u4E0D\u5199\u5165\u4EFB\u4F55\u5185\u5BB9\u3002",
+  auditTitle: "\u63D2\u4EF6\u5BA1\u8BA1",
+  auditHint: "\u672C\u914D\u7F6E\u6587\u4EF6\u4E2D\u5DF2\u5B89\u88C5\u63D2\u4EF6\u7684\u9759\u6001\u80FD\u529B\u62AB\u9732\u3002\u63D0\u4F9B\u6587\u4EF6\u548C\u884C\u53F7\u8BC1\u636E\u7684\u4E8B\u5B9E\uFF0C\u4E0D\u662F\u5B89\u5168\u7ED3\u8BBA\uFF1A\u672A\u68C0\u6D4B\u5230\u8868\u793A\u672C\u6B21\u626B\u63CF\u6CA1\u6709\u53D1\u73B0\u3002",
+  auditLoading: "\u6B63\u5728\u52A0\u8F7D\u63D2\u4EF6\u5BA1\u8BA1...",
+  auditError: "\u65E0\u6CD5\u52A0\u8F7D\u63D2\u4EF6\u5BA1\u8BA1",
+  auditEmpty: "\u6B64\u914D\u7F6E\u6587\u4EF6\u672A\u62A5\u544A\u4EFB\u4F55\u5DF2\u5B89\u88C5\u63D2\u4EF6\u3002",
+  auditRefresh: "\u5237\u65B0\u63D2\u4EF6\u5BA1\u8BA1",
+  auditVerdictRed: "\u7EA2\u7EBF",
+  auditVerdictReview: "\u9700\u8981\u590D\u6838",
+  auditVerdictClear: "\u672A\u68C0\u6D4B\u5230",
+  auditVerdictUnknown: "\u65E0\u6CD5\u8BFB\u53D6",
+  auditRedLines: "\u7EA2\u7EBF",
+  auditCapabilities: "\u80FD\u529B",
+  auditInjections: "\u6CE8\u5165",
+  auditProvenance: "\u6765\u6E90",
+  auditPinned: "\u5DF2\u9501\u5B9A\u7248\u672C",
+  auditUnpinned: "\u672A\u9501\u5B9A\u7248\u672C",
+  auditScripts: "\u5B89\u88C5\u811A\u672C",
+  auditEvidence: "\u8BC1\u636E",
+  auditNotes: "\u626B\u63CF\u8BF4\u660E",
+  auditErrors: "\u9519\u8BEF",
+  auditNone: "\u672A\u68C0\u6D4B\u5230",
+  auditDetails: "\u8BE6\u60C5",
+  auditHide: "\u9690\u85CF"
+};
+
 // src/client/locales.ts
 var en = {
   summary: "Tools, gates, switches and thresholds for the System One plugin",
-  intro: "The Tools tab switches the model-callable tools and chooses which ones are offered in the model context; Enable all tools is its master switch. The Gates tab switches the automatic gates and separates the Subagents controls, with a master switch for each group. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. Changes apply to the next judgement, without restarting.",
+  intro: "The Tools tab switches the model-callable tools and chooses which ones are offered in the model context; Enable all tools is its master switch. The Gates tab switches the automatic gates and separates the Subagents controls, with a master switch for each group. The Thresholds tab holds the probability thresholds and the model selector. The Free consultation tab configures the general decision tool, and the tool fit gate also includes it in the catalog it can suggest. The Plugins tab statically audits the installed plugins. Changes apply to the next judgement, without restarting.",
   toolsEnabled: "Enable all tools",
   gatesEnabled: "Enable all gates",
   gatesSubagents: "Run all gates in subagents",
@@ -330,7 +460,7 @@ var en = {
 };
 var pt = {
   summary: "Ferramentas, port\xF5es, chaves e limiares do plugin System One",
-  intro: "A aba Ferramentas liga e desliga as ferramentas cham\xE1veis pelo modelo e escolhe quais delas o modelo pode chamar no contexto; Ativar todas as ferramentas \xE9 o interruptor mestre. A aba Port\xF5es liga e desliga os port\xF5es autom\xE1ticos e separa os controles de Subagentes, com um interruptor mestre para cada grupo. A aba Limiares re\xFAne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decis\xE3o geral, e o port\xE3o de tool fit tamb\xE9m a inclui no cat\xE1logo que pode sugerir. As mudan\xE7as valem no pr\xF3ximo julgamento, sem reiniciar.",
+  intro: "A aba Ferramentas liga e desliga as ferramentas cham\xE1veis pelo modelo e escolhe quais delas o modelo pode chamar no contexto; Ativar todas as ferramentas \xE9 o interruptor mestre. A aba Port\xF5es liga e desliga os port\xF5es autom\xE1ticos e separa os controles de Subagentes, com um interruptor mestre para cada grupo. A aba Limiares re\xFAne as probabilidades de corte e o seletor de modelo. A aba Consulta livre configura a ferramenta de decis\xE3o geral, e o port\xE3o de tool fit tamb\xE9m a inclui no cat\xE1logo que pode sugerir. A aba Plugins audita os plugins instalados de forma est\xE1tica. As mudan\xE7as valem no pr\xF3ximo julgamento, sem reiniciar.",
   toolsEnabled: "Ativar todas as ferramentas",
   gatesEnabled: "Ativar todos os port\xF5es",
   gatesSubagents: "Rodar todos os port\xF5es em subagentes",
@@ -414,7 +544,7 @@ var pt = {
 };
 var es = {
   summary: "Herramientas, compuertas, interruptores y umbrales del plugin System One",
-  intro: "La pesta\xF1a Herramientas enciende y apaga las herramientas que el modelo puede llamar y elige cu\xE1les se ofrecen en el contexto; Activar todas las herramientas es su interruptor maestro. La pesta\xF1a Compuertas enciende y apaga las compuertas autom\xE1ticas y separa los controles de Subagentes, con un interruptor maestro para cada grupo. La pesta\xF1a Umbrales re\xFAne las probabilidades de corte y el selector de modelo. La pesta\xF1a Consulta libre configura la herramienta de decisi\xF3n general, y la compuerta de tool fit tambi\xE9n la incluye en el cat\xE1logo que puede sugerir. Los cambios se aplican en el pr\xF3ximo juicio, sin reiniciar.",
+  intro: "La pesta\xF1a Herramientas enciende y apaga las herramientas que el modelo puede llamar y elige cu\xE1les se ofrecen en el contexto; Activar todas las herramientas es su interruptor maestro. La pesta\xF1a Compuertas enciende y apaga las compuertas autom\xE1ticas y separa los controles de Subagentes, con un interruptor maestro para cada grupo. La pesta\xF1a Umbrales re\xFAne las probabilidades de corte y el selector de modelo. La pesta\xF1a Consulta libre configura la herramienta de decisi\xF3n general, y la compuerta de tool fit tambi\xE9n la incluye en el cat\xE1logo que puede sugerir. La pesta\xF1a Plugins audita los plugins instalados de forma est\xE1tica. Los cambios se aplican en el pr\xF3ximo juicio, sin reiniciar.",
   toolsEnabled: "Activar todas las herramientas",
   gatesEnabled: "Activar todas las compuertas",
   gatesSubagents: "Ejecutar todas las compuertas en subagentes",
@@ -498,7 +628,7 @@ var es = {
 };
 var zh = {
   summary: "System One \u63D2\u4EF6\u7684\u5DE5\u5177\u3001\u95E8\u7981\u3001\u5F00\u5173\u4E0E\u9608\u503C",
-  intro: "\u201C\u5DE5\u5177\u201D\u9009\u9879\u5361\u5F00\u5173\u6A21\u578B\u53EF\u8C03\u7528\u5DE5\u5177\u5E76\u9009\u62E9\u5728\u4E0A\u4E0B\u6587\u4E2D\u63D0\u4F9B\u54EA\u4E9B\u5DE5\u5177\uFF1B\u542F\u7528\u6240\u6709\u5DE5\u5177\u662F\u603B\u5F00\u5173\u3002\u201C\u95E8\u7981\u201D\u9009\u9879\u5361\u5F00\u5173\u81EA\u52A8\u95E8\u7981\uFF0C\u5E76\u5C06\u5B50\u4EE3\u7406\u63A7\u5236\u5206\u5F00\uFF0C\u6BCF\u7EC4\u5404\u6709\u4E00\u4E2A\u603B\u5F00\u5173\u3002\u201C\u9608\u503C\u201D\u9009\u9879\u5361\u4FDD\u5B58\u5224\u5B9A\u6982\u7387\u9608\u503C\u548C\u6A21\u578B\u9009\u62E9\u5668\u3002\u201C\u81EA\u7531\u54A8\u8BE2\u201D\u9009\u9879\u5361\u914D\u7F6E\u901A\u7528\u51B3\u7B56\u5DE5\u5177\uFF0Ctool fit \u95E8\u7981\u4E5F\u4F1A\u628A\u5B83\u7EB3\u5165\u53EF\u5EFA\u8BAE\u7684\u76EE\u5F55\u3002\u4FEE\u6539\u4F1A\u5728\u4E0B\u4E00\u6B21\u5224\u65AD\u65F6\u751F\u6548\uFF0C\u65E0\u9700\u91CD\u542F\u3002",
+  intro: "\u201C\u5DE5\u5177\u201D\u9009\u9879\u5361\u5F00\u5173\u6A21\u578B\u53EF\u8C03\u7528\u5DE5\u5177\u5E76\u9009\u62E9\u5728\u4E0A\u4E0B\u6587\u4E2D\u63D0\u4F9B\u54EA\u4E9B\u5DE5\u5177\uFF1B\u542F\u7528\u6240\u6709\u5DE5\u5177\u662F\u603B\u5F00\u5173\u3002\u201C\u95E8\u7981\u201D\u9009\u9879\u5361\u5F00\u5173\u81EA\u52A8\u95E8\u7981\uFF0C\u5E76\u5C06\u5B50\u4EE3\u7406\u63A7\u5236\u5206\u5F00\uFF0C\u6BCF\u7EC4\u5404\u6709\u4E00\u4E2A\u603B\u5F00\u5173\u3002\u201C\u9608\u503C\u201D\u9009\u9879\u5361\u4FDD\u5B58\u5224\u5B9A\u6982\u7387\u9608\u503C\u548C\u6A21\u578B\u9009\u62E9\u5668\u3002\u201C\u81EA\u7531\u54A8\u8BE2\u201D\u9009\u9879\u5361\u914D\u7F6E\u901A\u7528\u51B3\u7B56\u5DE5\u5177\uFF0Ctool fit \u95E8\u7981\u4E5F\u4F1A\u628A\u5B83\u7EB3\u5165\u53EF\u5EFA\u8BAE\u7684\u76EE\u5F55\u3002\u201C\u63D2\u4EF6\u201D\u9009\u9879\u5361\u4F1A\u9759\u6001\u5BA1\u8BA1\u5DF2\u5B89\u88C5\u63D2\u4EF6\u3002\u4FEE\u6539\u4F1A\u5728\u4E0B\u4E00\u6B21\u5224\u65AD\u65F6\u751F\u6548\uFF0C\u65E0\u9700\u91CD\u542F\u3002",
   toolsEnabled: "\u542F\u7528\u6240\u6709\u5DE5\u5177",
   gatesEnabled: "\u542F\u7528\u6240\u6709\u95E8\u7981",
   gatesSubagents: "\u5728\u6240\u6709\u5B50\u4EE3\u7406\u4E2D\u8FD0\u884C\u95E8\u7981",
@@ -581,10 +711,10 @@ var zh = {
   modelsErrorMethod: "\u6A21\u578B\u8DEF\u7531\u4E0D\u652F\u6301\u6B64\u65B9\u6CD5"
 };
 var dictionaries = {
-  en: { ...en, ...activityEn },
-  pt: { ...pt, ...activityPt },
-  es: { ...es, ...activityEs },
-  zh: { ...zh, ...activityZh }
+  en: { ...en, ...activityEn, ...auditEn },
+  pt: { ...pt, ...activityPt, ...auditPt },
+  es: { ...es, ...activityEs, ...auditEs },
+  zh: { ...zh, ...activityZh, ...auditZh }
 };
 
 // src/client/activity.ts
@@ -927,7 +1057,8 @@ var styles2 = {
   activityExcerptToggle: { display: "flex", alignItems: "center", gap: "8px", marginTop: "2px" },
   activityExcerpt: { marginTop: "4px", minWidth: 0 },
   activityPagination: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" },
-  activityPaginationButtons: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }
+  activityPaginationButtons: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" },
+  auditDetail: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px", minWidth: 0 }
 };
 
 // src/client/activity-view.ts
@@ -1152,18 +1283,259 @@ function InjectionActivity({ t }) {
 }
 
 // src/client/page.ts
-var React6 = __toESM(require("react"), 1);
-var import_client6 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var React7 = __toESM(require("react"), 1);
+var import_client7 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// src/client/plugin-audit.ts
+var React4 = __toESM(require("react"), 1);
+var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var PLUGIN_AUDIT_URL = "/systemone-tools/plugin-audit";
+function recordAt(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+}
+function stringAt2(record, key) {
+  const value = record[key];
+  return typeof value === "string" ? value : "";
+}
+function stringsAt(record, key) {
+  const value = record[key];
+  return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+}
+function verdictAt(value) {
+  return value === "red" || value === "review" || value === "clear" ? value : "unknown";
+}
+function pluginAt(value) {
+  const record = recordAt(value);
+  if (record === void 0 || typeof record.name !== "string" || record.name === "") return void 0;
+  const redLinesRaw = Array.isArray(record.redLines) ? record.redLines : [];
+  const injectionsRaw = Array.isArray(record.injections) ? record.injections : [];
+  const evidenceRaw = Array.isArray(record.evidence) ? record.evidence : [];
+  const scripts = recordAt(record.scripts) ?? {};
+  const provenance = recordAt(record.provenance) ?? {};
+  return {
+    name: record.name,
+    version: stringAt2(record, "version"),
+    spec: stringAt2(record, "spec"),
+    verdict: verdictAt(record.verdict),
+    redLines: redLinesRaw.flatMap((item) => {
+      const row = recordAt(item);
+      return row === void 0 ? [] : [{ code: stringAt2(row, "code"), message: stringAt2(row, "message") }];
+    }),
+    capabilities: stringsAt(record, "capabilities"),
+    injections: injectionsRaw.flatMap((item) => {
+      const row = recordAt(item);
+      if (row === void 0) return [];
+      const pathValue = typeof row.path === "string" ? row.path : void 0;
+      return [{ kind: stringAt2(row, "kind"), detail: stringAt2(row, "detail"), ...pathValue === void 0 ? {} : { path: pathValue } }];
+    }),
+    scripts: { install: stringsAt(scripts, "install"), prepare: stringsAt(scripts, "prepare") },
+    provenance: {
+      repository: typeof provenance.repository === "string" ? provenance.repository : null,
+      spec: stringAt2(provenance, "spec"),
+      pinned: provenance.pinned === true
+    },
+    evidence: evidenceRaw.flatMap((item) => {
+      const row = recordAt(item);
+      return row === void 0 ? [] : [{
+        capability: stringAt2(row, "capability"),
+        file: stringAt2(row, "file"),
+        line: typeof row.line === "number" && Number.isFinite(row.line) ? row.line : 0,
+        snippet: stringAt2(row, "snippet"),
+        rule: stringAt2(row, "rule")
+      }];
+    }),
+    notes: stringsAt(record, "notes")
+  };
+}
+function parsePluginAuditPayload(raw) {
+  const record = recordAt(raw);
+  if (record === void 0) return void 0;
+  const pluginsRaw = Array.isArray(record.plugins) ? record.plugins : [];
+  const errorsRaw = Array.isArray(record.errors) ? record.errors : [];
+  return {
+    profile: stringAt2(record, "profile"),
+    dir: stringAt2(record, "dir"),
+    plugins: pluginsRaw.flatMap((item) => {
+      const plugin = pluginAt(item);
+      return plugin === void 0 ? [] : [plugin];
+    }),
+    errors: errorsRaw.flatMap((item) => {
+      const row = recordAt(item);
+      return row === void 0 ? [] : [{ name: stringAt2(row, "name"), message: stringAt2(row, "message") }];
+    }),
+    truncated: record.truncated === true
+  };
+}
+function verdictLabel(verdict, t) {
+  if (verdict === "red") return t("auditVerdictRed");
+  if (verdict === "review") return t("auditVerdictReview");
+  if (verdict === "clear") return t("auditVerdictClear");
+  return t("auditVerdictUnknown");
+}
+function detailLine(label, value, t) {
+  return React4.createElement(
+    "div",
+    { style: styles2.auditDetail },
+    React4.createElement("span", { style: styles2.label }, label),
+    React4.createElement("p", { style: styles2.activityMeasures }, value === "" ? t("auditNone") : value)
+  );
+}
+function pluginDetail(plugin, t) {
+  const redLines = plugin.redLines.map((row) => `${row.code}: ${row.message}`).join("\n");
+  const injections = plugin.injections.map((row) => row.detail).join("\n");
+  const scripts = [...plugin.scripts.install, ...plugin.scripts.prepare].join(", ");
+  const provenance = [
+    plugin.provenance.repository ?? "",
+    plugin.provenance.pinned ? t("auditPinned") : t("auditUnpinned")
+  ].filter((part) => part !== "").join(" \xB7 ");
+  const evidence = plugin.evidence.map((row) => `${row.file}:${row.line} (${row.capability}) ${row.snippet}`).join("\n");
+  const notes = plugin.notes.join("\n");
+  return React4.createElement(
+    "div",
+    { style: styles2.auditDetail, "data-audit-detail": plugin.name },
+    detailLine(t("auditRedLines"), redLines, t),
+    detailLine(t("auditCapabilities"), plugin.capabilities.join(", "), t),
+    detailLine(t("auditInjections"), injections, t),
+    detailLine(t("auditProvenance"), provenance, t),
+    detailLine(t("auditScripts"), scripts, t),
+    detailLine(t("auditEvidence"), evidence, t),
+    detailLine(t("auditNotes"), notes, t)
+  );
+}
+function PluginAudit({ t }) {
+  const [status, setStatus] = React4.useState("loading");
+  const [payload, setPayload] = React4.useState(void 0);
+  const [error, setError] = React4.useState("");
+  const [reload, setReload] = React4.useState(0);
+  const [expanded, setExpanded] = React4.useState("");
+  React4.useEffect(() => {
+    let cancelled = false;
+    setStatus("loading");
+    setError("");
+    Promise.resolve().then(() => fetch(PLUGIN_AUDIT_URL, { headers: { accept: "application/json" } })).then(async (response) => {
+      const answer = response;
+      if (answer.ok !== true || typeof answer.json !== "function") {
+        throw new Error(`HTTP ${String(answer.status ?? "error")}`);
+      }
+      const parsed = parsePluginAuditPayload(await answer.json());
+      if (parsed === void 0) throw new Error("invalid response");
+      if (!cancelled) {
+        setPayload(parsed);
+        setStatus("ready");
+      }
+    }).catch((failure) => {
+      if (cancelled) return;
+      setError(failure instanceof Error ? failure.message : String(failure));
+      setStatus("error");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reload]);
+  const refresh = React4.createElement(
+    import_client4.Tooltip,
+    { label: t("auditRefresh"), side: "bottom" },
+    React4.createElement(import_client4.Button, {
+      variant: "ghost",
+      "aria-label": t("auditRefresh"),
+      disabled: status === "loading",
+      onClick: () => setReload((current) => current + 1),
+      icon: React4.createElement(import_client4.IconRefreshOutlineRegular, { size: 18 })
+    })
+  );
+  const header = React4.createElement(
+    "div",
+    { style: styles2.activityHeader },
+    React4.createElement("h3", { style: styles2.sectionTitle }, t("auditTitle")),
+    React4.createElement("div", { style: styles2.activityHeaderActions }, refresh)
+  );
+  const hint = React4.createElement("p", { style: styles2.helper }, t("auditHint"));
+  let body;
+  if (status === "loading") {
+    body = React4.createElement("p", { style: styles2.note, role: "status" }, t("auditLoading"));
+  } else if (status === "error") {
+    body = React4.createElement(
+      "p",
+      { style: styles2.error, role: "alert" },
+      error === "" ? t("auditError") : `${t("auditError")}: ${error}`
+    );
+  } else if (payload === void 0 || payload.plugins.length === 0 && payload.errors.length === 0) {
+    body = React4.createElement("p", { style: styles2.note }, t("auditEmpty"));
+  } else {
+    const counts = [
+      { key: "red", label: verdictLabel("red", t), value: payload.plugins.filter((plugin) => plugin.verdict === "red").length },
+      { key: "review", label: verdictLabel("review", t), value: payload.plugins.filter((plugin) => plugin.verdict === "review").length },
+      { key: "clear", label: verdictLabel("clear", t), value: payload.plugins.filter((plugin) => plugin.verdict === "clear").length },
+      { key: "unknown", label: verdictLabel("unknown", t), value: payload.plugins.filter((plugin) => plugin.verdict === "unknown").length }
+    ];
+    const metricRow = React4.createElement(
+      "div",
+      { style: styles2.activityMetrics },
+      counts.map((metric) => React4.createElement(
+        "div",
+        { key: metric.key, style: styles2.activityMetric, "data-metric": metric.key },
+        React4.createElement("span", { style: styles2.label }, metric.label),
+        React4.createElement("strong", null, String(metric.value))
+      ))
+    );
+    const errorLines = payload.errors.map(
+      (entry) => React4.createElement("p", { key: entry.name, style: styles2.error }, `${t("auditErrors")}: ${entry.name}: ${entry.message}`)
+    );
+    const cards = payload.plugins.map((plugin) => {
+      const isOpen = expanded === plugin.name;
+      return React4.createElement(
+        "div",
+        { key: plugin.name, style: styles2.activityEvent, "data-audit-plugin": plugin.name, "data-audit-verdict": plugin.verdict },
+        React4.createElement(
+          "div",
+          { style: styles2.activityEventHeader },
+          React4.createElement(
+            "span",
+            { style: styles2.activityRules },
+            plugin.version === "" ? plugin.name : `${plugin.name} ${plugin.version}`
+          ),
+          React4.createElement("span", { style: styles2.activityMeta }, verdictLabel(plugin.verdict, t))
+        ),
+        React4.createElement("p", { style: styles2.activityMeta }, plugin.spec),
+        React4.createElement(
+          "div",
+          { style: styles2.activityExcerptToggle },
+          React4.createElement(import_client4.Button, {
+            variant: "ghost",
+            "aria-label": isOpen ? t("auditHide") : t("auditDetails"),
+            onClick: () => setExpanded((current) => current === plugin.name ? "" : plugin.name)
+          }, isOpen ? t("auditHide") : t("auditDetails"))
+        ),
+        isOpen ? pluginDetail(plugin, t) : null
+      );
+    });
+    body = React4.createElement(
+      "div",
+      { style: styles2.activityBody },
+      metricRow,
+      errorLines,
+      React4.createElement("div", { style: styles2.activityEvents }, cards)
+    );
+  }
+  return React4.createElement(
+    "section",
+    { style: styles2.activitySection, "data-plugin-audit": true },
+    header,
+    hint,
+    body
+  );
+}
 
 // src/client/fields.ts
-var React5 = __toESM(require("react"), 1);
-var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var React6 = __toESM(require("react"), 1);
+var import_client6 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/schema.ts
 var CATEGORY_TOOLS = "tools";
 var CATEGORY_GATES = "gates";
 var CATEGORY_THRESHOLDS = "thresholds";
 var CATEGORY_FREE = "free";
+var CATEGORY_PLUGINS = "plugins";
 var TABS = [
   { value: CATEGORY_TOOLS, labelKey: "tabTools", id: "systemone-tab-tools", panelId: "systemone-panel-tools" },
   { value: CATEGORY_GATES, labelKey: "tabGates", id: "systemone-tab-gates", panelId: "systemone-panel-gates" },
@@ -1173,12 +1545,15 @@ var TABS = [
     id: "systemone-tab-thresholds",
     panelId: "systemone-panel-thresholds"
   },
-  { value: CATEGORY_FREE, labelKey: "tabFree", id: "systemone-tab-free", panelId: "systemone-panel-free" }
+  { value: CATEGORY_FREE, labelKey: "tabFree", id: "systemone-tab-free", panelId: "systemone-panel-free" },
+  { value: CATEGORY_PLUGINS, labelKey: "tabPlugins", id: "systemone-tab-plugins", panelId: "systemone-panel-plugins" }
 ];
 var SECTIONS = [
   { key: "modelTools", labelKey: "sectionModelTools", category: CATEGORY_TOOLS },
   { key: "gates", labelKey: "sectionGates", category: CATEGORY_GATES },
-  { key: "subagents", labelKey: "sectionSubagents", category: CATEGORY_GATES }
+  { key: "subagents", labelKey: "sectionSubagents", category: CATEGORY_GATES },
+  { key: "externalContent", labelKey: "sectionExternalContent", category: CATEGORY_GATES },
+  { key: "pluginTools", labelKey: "sectionPluginTools", category: CATEGORY_PLUGINS }
 ];
 var FIELDS = [
   { key: "toolsEnabled", path: ["tools", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "modelTools" },
@@ -1266,6 +1641,16 @@ var FIELDS = [
   { key: "injectionSubagents", path: ["injection", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
   { key: "toolFitSubagents", path: ["toolFit", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
   { key: "skillFitSubagents", path: ["skillFit", "runInSubagents"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "subagents", dependsOn: ["gatesEnabled", "gatesSubagents"] },
+  {
+    key: "cleanFetchEnabled",
+    path: ["cleanFetch", "enabled"],
+    kind: "boolean",
+    unit: null,
+    defaultValue: false,
+    category: CATEGORY_GATES,
+    section: "externalContent",
+    descriptionKey: "cleanFetchEnabledDescription"
+  },
   { key: "model", path: ["model"], kind: "model", unit: null, category: CATEGORY_THRESHOLDS },
   { key: "conclusionBlock", path: ["conclusion", "blockBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: "riskScore", path: ["bashRisk", "blockAtRisk"], kind: "score", unit: "score", min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },
@@ -1281,7 +1666,19 @@ var FIELDS = [
   { key: "freeConfirm", path: ["free", "confirmBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_FREE },
   { key: "freeOptions", path: ["free", "maxOptions"], kind: "count", unit: "options", min: 2, max: 10, step: 1, category: CATEGORY_FREE },
   { key: "freePerMinute", path: ["free", "maxPerMinute"], kind: "count", unit: "perMinute", min: 1, max: 200, step: 1, category: CATEGORY_FREE },
-  { key: "freeStateChars", path: ["free", "maxStateChars"], kind: "count", unit: "chars", min: 500, max: 4e4, step: 100, category: CATEGORY_FREE }
+  { key: "freeStateChars", path: ["free", "maxStateChars"], kind: "count", unit: "chars", min: 500, max: 4e4, step: 100, category: CATEGORY_FREE },
+  {
+    key: "toolPluginAudit",
+    path: ["tools", "pluginAudit"],
+    kind: "boolean",
+    unit: null,
+    defaultValue: true,
+    category: CATEGORY_PLUGINS,
+    section: "pluginTools",
+    toolName: "systemone_plugin_audit",
+    descriptionKey: "toolPluginAuditDescription",
+    dependsOn: "toolsEnabled"
+  }
 ];
 var MODELS_URL = "/systemone-tools/models";
 var MODEL_ERROR_BY_CODE = {
@@ -1388,8 +1785,8 @@ function modelErrorText(error, t) {
 }
 
 // src/client/ui.ts
-var React4 = __toESM(require("react"), 1);
-var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var React5 = __toESM(require("react"), 1);
+var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 function filterOptions(options, query) {
   const needle = normalizeText(query);
   if (needle === "") return [...options];
@@ -1479,12 +1876,12 @@ function createSearchableSelect(deps) {
   }
   return SearchableSelect2;
 }
-var SearchableSelect = createSearchableSelect({ React: React4, Menu: import_client4.Menu, Button: import_client4.Button });
+var SearchableSelect = createSearchableSelect({ React: React5, Menu: import_client5.Menu, Button: import_client5.Button });
 
 // src/client/fields.ts
 function useModels() {
-  const [models, setModels] = React5.useState({ ids: [], error: null, loading: true, at: 0 });
-  const load = React5.useCallback((refresh) => {
+  const [models, setModels] = React6.useState({ ids: [], error: null, loading: true, at: 0 });
+  const load = React6.useCallback((refresh) => {
     setModels((current) => ({ ...current, loading: true }));
     fetch(MODELS_URL + (refresh === true ? "?refresh=1" : ""), { headers: { accept: "application/json" } }).then(
       (response) => response.json().then(
@@ -1525,7 +1922,7 @@ function useModels() {
       });
     });
   }, []);
-  React5.useEffect(() => {
+  React6.useEffect(() => {
     load(false);
   }, [load]);
   return { models, load };
@@ -1542,13 +1939,13 @@ function renderModelField(props) {
   const hintStyle = models.error === null ? styles2.helper : styles2.error;
   const options = fallback ? [] : buildModelOptions(field, current, models.ids, t);
   const useFallback = fallback || options.length === 0;
-  const control = useFallback ? React5.createElement(import_client5.Input, {
+  const control = useFallback ? React6.createElement(import_client6.Input, {
     id,
     value: current,
     disabled: !editable,
     placeholder: t("modelPlaceholder"),
     onChange: (event) => onFieldChange(field.key, event.target.value)
-  }) : React5.createElement(SearchableSelect, {
+  }) : React6.createElement(SearchableSelect, {
     label: t(field.key),
     value: current,
     options,
@@ -1559,15 +1956,15 @@ function renderModelField(props) {
     clearLabel: t("modelSearchClear"),
     disabled: !editable
   });
-  return React5.createElement(
+  return React6.createElement(
     "div",
     { key: field.key, style: styles2.field, "data-field": field.key },
-    useFallback ? React5.createElement("label", { htmlFor: id, style: styles2.label }, t(field.key)) : null,
+    useFallback ? React6.createElement("label", { htmlFor: id, style: styles2.label }, t(field.key)) : null,
     control,
-    React5.createElement(
+    React6.createElement(
       "div",
       { style: styles2.modelMeta },
-      hint === "" ? null : React5.createElement(
+      hint === "" ? null : React6.createElement(
         "span",
         {
           style: hintStyle,
@@ -1576,8 +1973,8 @@ function renderModelField(props) {
         },
         hint
       ),
-      React5.createElement(
-        import_client5.Button,
+      React6.createElement(
+        import_client6.Button,
         {
           variant: "outline",
           size: "sm",
@@ -1592,11 +1989,11 @@ function renderModelField(props) {
 function renderNumberField(props) {
   const { field, id, value, editable, t, onValueChange } = props;
   const unit = t(field.unit);
-  return React5.createElement(
+  return React6.createElement(
     "div",
     { key: field.key, style: styles2.field, "data-field": field.key },
-    React5.createElement("label", { htmlFor: id, style: styles2.label }, t(field.key)),
-    React5.createElement(import_client5.Input, {
+    React6.createElement("label", { htmlFor: id, style: styles2.label }, t(field.key)),
+    React6.createElement(import_client6.Input, {
       id,
       type: "number",
       inputMode: "decimal",
@@ -1608,7 +2005,7 @@ function renderNumberField(props) {
       disabled: !editable,
       onChange: (event) => onValueChange(field.key, event.target.value)
     }),
-    unit === "" ? null : React5.createElement("span", { style: styles2.helper }, unit)
+    unit === "" ? null : React6.createElement("span", { style: styles2.helper }, unit)
   );
 }
 function renderBooleanField(props) {
@@ -1616,7 +2013,7 @@ function renderBooleanField(props) {
   const description = field.descriptionKey === void 0 ? "" : t(field.descriptionKey);
   const disabled = !editable || disabledByParent;
   const descriptionId = `${id}-description`;
-  return React5.createElement(
+  return React6.createElement(
     "div",
     {
       key: field.key,
@@ -1624,17 +2021,17 @@ function renderBooleanField(props) {
       "data-field": field.key,
       ...field.toolName === void 0 ? {} : { "data-tool": field.toolName }
     },
-    React5.createElement(
+    React6.createElement(
       "div",
       { style: styles2.switchText },
-      React5.createElement("span", { id: `${id}-label`, style: styles2.label }, t(field.key)),
-      description === "" ? null : React5.createElement(
+      React6.createElement("span", { id: `${id}-label`, style: styles2.label }, t(field.key)),
+      description === "" ? null : React6.createElement(
         "span",
         { id: descriptionId, style: styles2.helper, "data-tool-description": true },
         description
       )
     ),
-    React5.createElement(import_client5.Switch, {
+    React6.createElement(import_client6.Switch, {
       checked,
       onChange: (next) => onCheckedChange(field.key, Boolean(next)),
       label: t(field.key),
@@ -1730,19 +2127,19 @@ var PAGE_STYLES = `
 function RowConfigPage(props) {
   const { view, form, t } = props;
   const state = form?.state;
-  const [draft, setDraft] = React6.useState(() => readDraft(state));
-  const [status, setStatus] = React6.useState("idle");
-  const [failureDetail, setFailureDetail] = React6.useState("");
-  const [activeTab, setActiveTab] = React6.useState(TABS[0]?.value ?? CATEGORY_TOOLS);
+  const [draft, setDraft] = React7.useState(() => readDraft(state));
+  const [status, setStatus] = React7.useState("idle");
+  const [failureDetail, setFailureDetail] = React7.useState("");
+  const [activeTab, setActiveTab] = React7.useState(TABS[0]?.value ?? CATEGORY_TOOLS);
   const { models, load: loadModels } = useModels();
   const revision = state?.revision;
-  React6.useEffect(() => {
+  React7.useEffect(() => {
     setDraft(readDraft(state));
     setStatus("idle");
     setFailureDetail("");
   }, [revision]);
-  if (view === "summary") return React6.createElement("span", null, t("summary"));
-  if (form === void 0) return React6.createElement("p", { style: styles2.note }, t("unavailable"));
+  if (view === "summary") return React7.createElement("span", null, t("summary"));
+  if (form === void 0) return React7.createElement("p", { style: styles2.note }, t("unavailable"));
   const activeForm = form;
   const editable = state?.writable === true && status !== "saving";
   const pending = collectChanges(draft, state);
@@ -1829,15 +2226,15 @@ function RowConfigPage(props) {
   const tabContent = tabSections.length > 0 ? tabSections.map((sectionDef) => {
     const fields = tabFields.filter((field) => field.section === sectionDef.key);
     if (fields.length === 0) return null;
-    return React6.createElement(
+    return React7.createElement(
       "div",
       { key: sectionDef.key, style: styles2.section },
-      React6.createElement("h3", { style: styles2.sectionTitle }, t(sectionDef.labelKey)),
+      React7.createElement("h3", { style: styles2.sectionTitle }, t(sectionDef.labelKey)),
       fields.map(renderField)
     );
   }) : tabFields.map(renderField);
   const statusText = status === "saved" ? t("saved") : status === "saving" ? t("saving") : status === "refused" ? t("refused") : status === "failed" ? failureDetail === "" ? t("failed") : `${t("failed")}: ${failureDetail}` : pending.length > 0 ? t("dirty") : "";
-  return React6.createElement(
+  return React7.createElement(
     "div",
     {
       style: styles2.panel,
@@ -1845,25 +2242,25 @@ function RowConfigPage(props) {
       "data-plugin-settings": true,
       "data-systemone-page": ""
     },
-    React6.createElement("style", { "data-systemone-page-style": true }, PAGE_STYLES),
-    React6.createElement(
+    React7.createElement("style", { "data-systemone-page-style": true }, PAGE_STYLES),
+    React7.createElement(
       "div",
       {
         "data-systemone-content": "",
         style: styles2.content
       },
-      React6.createElement("p", { style: styles2.intro }, t("intro")),
-      React6.createElement(
+      React7.createElement("p", { style: styles2.intro }, t("intro")),
+      React7.createElement(
         "div",
         { "data-systemone-tabs": "", "data-tab-count": String(TABS.length), style: styles2.tabs },
-        React6.createElement(import_client6.SegmentedTabs, {
+        React7.createElement(import_client7.SegmentedTabs, {
           items: tabItems,
           value: activeTab,
           onChange: setActiveTab,
           label: t("tabsLabel")
         })
       ),
-      React6.createElement(
+      React7.createElement(
         "div",
         {
           role: "tabpanel",
@@ -1872,14 +2269,15 @@ function RowConfigPage(props) {
           style: styles2.tabpanel
         },
         tabContent,
-        currentTab.value === CATEGORY_GATES ? React6.createElement(InjectionActivity, { key: "injection-activity", t }) : null
+        currentTab.value === CATEGORY_GATES ? React7.createElement(InjectionActivity, { key: "injection-activity", t }) : null,
+        currentTab.value === CATEGORY_PLUGINS ? React7.createElement(PluginAudit, { key: "plugin-audit", t }) : null
       ),
-      state?.writable === true ? null : React6.createElement("p", { style: styles2.note }, t("readOnly")),
-      React6.createElement(
+      state?.writable === true ? null : React7.createElement("p", { style: styles2.note }, t("readOnly")),
+      React7.createElement(
         "div",
         { style: styles2.actions },
-        React6.createElement(
-          import_client6.Button,
+        React7.createElement(
+          import_client7.Button,
           {
             variant: "primary",
             disabled: !editable || pending.length === 0,
@@ -1887,8 +2285,8 @@ function RowConfigPage(props) {
           },
           t("save")
         ),
-        React6.createElement(
-          import_client6.Button,
+        React7.createElement(
+          import_client7.Button,
           {
             variant: "outline",
             disabled: !editable,
@@ -1896,7 +2294,7 @@ function RowConfigPage(props) {
           },
           t("reset")
         ),
-        React6.createElement("span", { style: styles2.status, role: "status" }, statusText)
+        React7.createElement("span", { style: styles2.status, role: "status" }, statusText)
       )
     )
   );
@@ -1930,7 +2328,9 @@ var helpers = {
   buildModelOptions,
   modelErrorText,
   MODEL_ERROR_BY_CODE,
-  InjectionActivity
+  InjectionActivity,
+  PluginAudit,
+  parsePluginAuditPayload
 };
 
     })(module, exports, require);

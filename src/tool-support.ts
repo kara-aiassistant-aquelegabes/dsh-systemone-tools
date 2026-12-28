@@ -7,13 +7,14 @@ import type { AgentLike, ConfigShape, SkillRegistryService } from './types.js';
 /** JSON value accepted by the tool output schema. */
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
-/** Dependencies shared by the six tool definitions. */
+/** Dependencies shared by the seven tool definitions. */
 export interface ToolDependencies {
   configOf: () => ConfigShape;
   judge: JudgeFn;
   record: (entry: Record<string, unknown>) => void;
   listTools: (agent?: AgentLike) => unknown[];
   skillsOf: () => SkillRegistryService | undefined;
+  serviceOf?: (name: string) => unknown;
 }
 
 /**

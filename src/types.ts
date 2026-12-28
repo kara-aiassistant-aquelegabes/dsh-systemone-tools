@@ -218,6 +218,7 @@ export interface PluginContext {
   tools?: ToolRegistryService;
   skills?: SkillRegistryService;
   webServer?: WebServerService;
+  web?: import('./clean-fetch/provider.js').WebServiceLike;
   systemPrompt?: SystemPromptService;
   [key: string]: unknown;
 }
@@ -371,6 +372,7 @@ export interface ToolsConfig {
   decide: boolean;
   toolFit: boolean;
   skillFit: boolean;
+  pluginAudit: boolean;
 }
 
 /** Effective plugin configuration after schema defaults and volatile unwrapping. */
@@ -392,6 +394,7 @@ export interface ConfigShape {
   free: FreeConfig;
   toolFit: ToolFitConfig;
   skillFit: SkillFitConfig;
+  cleanFetch: import('./clean-fetch/provider.js').CleanFetchConfig;
   tools: ToolsConfig;
   cache: { ttlMs: number };
 }

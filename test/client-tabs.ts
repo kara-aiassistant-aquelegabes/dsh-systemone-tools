@@ -16,7 +16,7 @@ import {
   setup,
 } from './client-harness.ts';
 
-test('the page uses SegmentedTabs with four tabs and preserves the draft across tabs', async (t) => {
+test('the page uses SegmentedTabs with five tabs and preserves the draft across tabs', async (t) => {
   const client = setup({
     fetchImpl: async () => ({
       ok: true,
@@ -43,6 +43,7 @@ test('the page uses SegmentedTabs with four tabs and preserves the draft across 
     { value: 'gates', label: 'Gates', id: 'systemone-tab-gates', panelId: 'systemone-panel-gates' },
     { value: 'thresholds', label: 'Thresholds', id: 'systemone-tab-thresholds', panelId: 'systemone-panel-thresholds' },
     { value: 'free', label: 'Free consultation', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
+    { value: 'plugins', label: 'Plugins', id: 'systemone-tab-plugins', panelId: 'systemone-panel-plugins' },
   ]);
 
   let panels = findAll(tree, (node) => node.props?.role === 'tabpanel');
@@ -109,7 +110,7 @@ test('the page uses SegmentedTabs with four tabs and preserves the draft across 
   assert.deepEqual(fieldKeys(tree), GATE_FIELDS);
   assert.deepEqual(
     findAll(tree, (node) => node.type === 'h3').map((node) => node.props.children),
-    ['Automatic gates', 'Subagents'],
+    ['Automatic gates', 'Subagents', 'External content'],
   );
 
   // Thresholds tab holds the threshold fields and keeps edits in the draft.
@@ -214,7 +215,7 @@ test('the summary still runs hooks and the form handles missing and read-only st
   (readTabs.props.onChange as (value: string) => void)('gates');
   const gateTree = client.render({ writable: false });
   const gateSwitches = findAll(gateTree, (node) => node.type === client.natives.Switch);
-  assert.equal(gateSwitches.length, 12);
+  assert.equal(gateSwitches.length, 13);
   for (const toggle of gateSwitches) assert.equal(toggle.props.disabled, true);
 });
 

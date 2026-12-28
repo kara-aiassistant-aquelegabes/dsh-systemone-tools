@@ -9,7 +9,7 @@
  */
 import z from '@deepseek-ai/schemastery';
 import { defaultBaseURL, defaultModel } from './ask.js';
-import { buildGatesSection, buildSkillFitSection } from './config-sections.js';
+import { buildCleanFetchSection, buildGatesSection, buildSkillFitSection } from './config-sections.js';
 import * as bashRisk from './tools/bash-risk.js';
 /** Tools that never count as evidence or as fit targets by default. */
 export const DEFAULT_EXCLUDED_TOOLS = ['todo_write', 'ask_user_question'];
@@ -208,6 +208,7 @@ export const Config = z.object({
         prefilter: z.string().default('(?i)(ignore|disregard|you are|system prompt|instru[cç][oõ]es anteriores|revele|execute|do not tell|n[aã]o mencione)').description('Lexical pre-filter: only matching blocks are judged.'),
     })
         .description('Injection filter.'),
+    cleanFetch: buildCleanFetchSection(),
     free: z
         .object({
         enabled: z
@@ -344,6 +345,11 @@ export const Config = z.object({
             .boolean()
             .default(true)
             .description('Offers systemone_skill_fit to the model.')
+            .volatile(),
+        pluginAudit: z
+            .boolean()
+            .default(true)
+            .description('Offers systemone_plugin_audit to the model.')
             .volatile(),
     })
         .description('Tools on demand, with one visibility switch per tool.'),

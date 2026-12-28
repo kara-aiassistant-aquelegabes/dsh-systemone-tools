@@ -1,0 +1,319 @@
+/**
+ * Deterministic rules of the static plugin scanner.
+ *
+ * The tables below are the whole opinion of the scanner: a capability row
+ * exists only when a call site with the DSH interface shape matched, and
+ * comments are stripped before scanning so prose never counts as code.
+ * Rules only report presence; they never infer absence of risk.
+ *
+ * @module @kara/dsh-systemone-tools/plugin-audit/rules
+ */
+import type { AuditEvidence, AuditInjection, Capability, Destination, SecretTouch } from './types.js';
+
+/** One capability rule: a call-site pattern and its stable rule id. */
+export interface CapabilityRule {
+  readonly capability: Capability;
+  readonly rule: string;
+  readonly pattern: RegExp;
+}
+
+/** Capability rules, matched against comment-stripped source lines. */
+export const CAPABILITY_RULES: readonly CapabilityRule[] = [
+  { capability: 'shell', rule: 'shell-child-process', pattern: /\b(child_process|execSync|execFileSync|spawnSync|spawn|execFile|exec)\s*\(/ },
+  { capability: 'shell', rule: 'shell-bun-spawn', pattern: /\bBun\s*\.\s*spawn\b/ },
+  { capability: 'fs-read', rule: 'fs-read-call', pattern: /\b(readFile|readFileSync|createReadStream|readdir|readdirSync|statSync|existsSync|realpathSync|lstatSync)\s*\(/ },
+  { capability: 'fs-write', rule: 'fs-write-call', pattern: /\b(writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|mkdir|mkdirSync|rename|renameSync|unlink|unlinkSync|rmSync|cpSync|copyFileSync)\s*\(/ },
+  { capability: 'network', rule: 'network-fetch-call', pattern: /\b(fetch|axios|got|ofetch)\s*\(/ },
+  { capability: 'network', rule: 'network-http-module', pattern: /\b(http|https)\s*\.\s*(request|get)\s*\(/ },
+  { capability: 'network', rule: 'network-websocket', pattern: /\b(WebSocket|XMLHttpRequest)\b/ },
+  { capability: 'credentials', rule: 'credentials-value-read', pattern: /\bcredentials\b[^;\n]*\.\s*(resolve|read|readRecord|get|getRecord)\s*\(/ },
+  { capability: 'credentials', rule: 'credentials-keytar', pattern: /\b(getPassword|findCredentials)\s*\(/ },
+  { capability: 'env', rule: 'env-read', pattern: /\bprocess\s*\.\s*env\b/ },
+  { capability: 'subagent', rule: 'subagent-spawn', pattern: /\b(subagent|spawnAgent|delegateAgent)\s*\(/ },
+  { capability: 'host-runtime', rule: 'host-service-access', pattern: /\bctx\s*\.\s*(get|inject)\s*\(/ },
+  { capability: 'host-runtime', rule: 'host-web-register', pattern: /\bwebServer\s*\.\s*register\s*\(/ },
+  { capability: 'host-runtime', rule: 'host-provider-register', pattern: /\bregister(Fetch|Search)Provider\s*\(/ },
+  { capability: 'llm', rule: 'llm-call', pattern: /\b(chat\s*\.\s*completions|complete|llm\s*\.\s*(call|complete|chat))\s*\(/ },
+  { capability: 'dynamic-code', rule: 'dynamic-eval', pattern: /\b(eval|Function)\s*\(/ },
+  { capability: 'dynamic-code', rule: 'dynamic-import', pattern: /\bimport\s*\(\s*(?!['"`])[^)]*\)/ },
+];
+
+/** Environment variable names that look like secrets. */
+const SECRET_ENV_NAME = /KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|AUTH/i;
+
+/** File path shapes that point at credential material. */
+const SECRET_PATH_SHAPE = /(\.ssh|\.aws|\.gnupg|\.kube|\.docker|id_rsa|\.netrc|\.env\b|credentials)/i;
+
+/** One literal URL in source, with scheme and host captured. */
+const URL_LITERAL = /\b(https?):\/\/([A-Za-z0-9.\-[\]:]+)/gi;
+
+/** One literal IPv4 address in source. */
+const IPV4_LITERAL = /\b(\d{1,3}(?:\.\d{1,3}){3})\b/g;
+
+/**
+ * Strip line and block comments while preserving line numbers and strings.
+ *
+ * Comment characters become spaces, newlines stay, and quoted text is kept,
+ * so a commented-out call never counts as a capability.
+ *
+ * @param content - the source text.
+ * @returns the source with comments blanked out.
+ */
+export function stripComments(content: string): string {
+  let result = '';
+  let state: 'code' | 'single' | 'double' | 'template' | 'line' | 'block' = 'code';
+  for (let index = 0; index < content.length; index += 1) {
+    const char = content[index] ?? '';
+    const next = content[index + 1] ?? '';
+    if (state === 'line') {
+      if (char === '\n') {
+        state = 'code';
+        result += char;
+      } else {
+        result += ' ';
+      }
+      continue;
+    }
+    if (state === 'block') {
+      if (char === '\n') result += char;
+      else result += ' ';
+      if (char === '*' && next === '/') {
+        result += ' ';
+        index += 1;
+        state = 'code';
+      }
+      continue;
+    }
+    if (state === 'single' || state === 'double' || state === 'template') {
+      const quote = state === 'single' ? "'" : state === 'double' ? '"' : '`';
+      result += char;
+      if (char === '\\' && index + 1 < content.length) {
+        result += content[index + 1] ?? '';
+        index += 1;
+      } else if (char === quote) {
+        state = 'code';
+      }
+      continue;
+    }
+    if (char === '/' && next === '/') {
+      state = 'line';
+      result += '  ';
+      index += 1;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      state = 'block';
+      result += '  ';
+      index += 1;
+      continue;
+    }
+    if (char === "'") state = 'single';
+    else if (char === '"') state = 'double';
+    else if (char === '`') state = 'template';
+    result += char;
+  }
+  return result;
+}
+
+/**
+ * Clip one evidence snippet to its ceiling.
+ *
+ * @param line - the raw source line.
+ * @param maxChars - maximum kept characters.
+ * @returns the trimmed, clipped snippet.
+ */
+function clipSnippet(line: string, maxChars: number): string {
+  const trimmed = line.trim();
+  return trimmed.length <= maxChars ? trimmed : `${trimmed.slice(0, Math.max(0, maxChars - 3))}...`;
+}
+
+/**
+ * Scan one stripped source file for capability evidence.
+ *
+ * @param file - path relative to the package root.
+ * @param stripped - comment-stripped source text.
+ * @param maxSnippetChars - evidence snippet ceiling.
+ * @returns one evidence row per matching rule and line.
+ */
+export function scanCapabilities(file: string, stripped: string, maxSnippetChars: number): AuditEvidence[] {
+  const evidence: AuditEvidence[] = [];
+  const lines = stripped.split('\n');
+  for (const rule of CAPABILITY_RULES) {
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index] ?? '';
+      if (rule.pattern.test(line)) {
+        evidence.push({
+          capability: rule.capability,
+          file,
+          line: index + 1,
+          snippet: clipSnippet(line, maxSnippetChars),
+          rule: rule.rule,
+        });
+      }
+    }
+  }
+  return evidence;
+}
+
+/**
+ * Find prompt registrations in one stripped source file.
+ *
+ * @param file - path relative to the package root.
+ * @param stripped - comment-stripped source text.
+ * @returns one injection finding per registering line.
+ */
+export function scanPromptRegistrations(file: string, stripped: string): AuditInjection[] {
+  const findings: AuditInjection[] = [];
+  const lines = stripped.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    let detail: string | undefined;
+    if (/\bctx\s*\.\s*skills\s*\.\s*register\s*\(/.test(line)) detail = `registers a runtime skill (${file}:${index + 1})`;
+    else if (/system-prompt\/assemble/.test(line)) detail = `hooks the system-prompt assembly (${file}:${index + 1})`;
+    else if (/\bsystemPrompt\b|\bsystem_prompt\b/.test(line)) detail = `registers a system prompt (${file}:${index + 1})`;
+    if (detail !== undefined) {
+      findings.push({ kind: 'system-prompt', detail, bytes: Buffer.byteLength(line, 'utf8') });
+    }
+  }
+  return findings;
+}
+
+/**
+ * Whether a host name only ever names this machine or documentation space.
+ *
+ * @param host - the literal host from a URL.
+ * @returns true for loopback, private, local and documentation hosts.
+ */
+export function isLocalOrDocumentationHost(host: string): boolean {
+  const lower = host.toLowerCase().replace(/^\[|\]$/g, '');
+  if (lower === 'localhost' || lower === '::1' || lower.endsWith('.local')) return true;
+  if (/\.(example|invalid|test)$/.test(lower)) return true;
+  return isPrivateOrLoopbackIpv4(lower);
+}
+
+/**
+ * Whether an IPv4 literal is loopback, private or otherwise not a public peer.
+ *
+ * @param ip - the dotted quad.
+ * @returns true when the address is not a public unicast destination.
+ */
+export function isPrivateOrLoopbackIpv4(ip: string): boolean {
+  const parts = ip.split('.');
+  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255)) return false;
+  const first = Number(parts[0]);
+  const second = Number(parts[1]);
+  if (first === 0 || first === 127 || first === 10) return true;
+  if (first === 192 && second === 168) return true;
+  if (first === 172 && second >= 16 && second <= 31) return true;
+  if (first === 169 && second === 254) return true;
+  if (ip === '192.0.2.1' || ip.startsWith('198.51.100.') || ip.startsWith('203.0.113.')) return true;
+  return false;
+}
+
+/**
+ * Find literal destinations in one stripped source file.
+ *
+ * @param file - path relative to the package root.
+ * @param stripped - comment-stripped source text.
+ * @returns one destination finding per literal occurrence.
+ */
+export function scanDestinations(file: string, stripped: string): Destination[] {
+  const findings: Destination[] = [];
+  const lines = stripped.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    URL_LITERAL.lastIndex = 0;
+    for (let match = URL_LITERAL.exec(line); match !== null; match = URL_LITERAL.exec(line)) {
+      const scheme = match[1] ?? 'https';
+      const hostPort = match[2] ?? '';
+      const host = hostPort.split(':')[0] ?? hostPort;
+      const kind: Destination['kind'] = isLocalOrDocumentationHost(host)
+        ? 'loopback'
+        : scheme === 'http'
+          ? 'http-host'
+          : 'https-host';
+      findings.push({ kind, value: host.toLowerCase(), file, line: index + 1 });
+    }
+    IPV4_LITERAL.lastIndex = 0;
+    for (let match = IPV4_LITERAL.exec(line); match !== null; match = IPV4_LITERAL.exec(line)) {
+      const ip = match[1] ?? '';
+      if (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) continue;
+      findings.push({ kind: isPrivateOrLoopbackIpv4(ip) ? 'private-ip' : 'ip', value: ip, file, line: index + 1 });
+    }
+  }
+  return findings;
+}
+
+/**
+ * Find secret touches in one stripped source file.
+ *
+ * @param file - path relative to the package root.
+ * @param stripped - comment-stripped source text.
+ * @returns env-key, path and credential-API touches with line numbers.
+ */
+export function scanSecretTouches(file: string, stripped: string): SecretTouch[] {
+  const touches: SecretTouch[] = [];
+  const lines = stripped.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    const lineNumber = index + 1;
+
+    const envPattern = /process\s*\.\s*env\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)/g;
+    for (let match = envPattern.exec(line); match !== null; match = envPattern.exec(line)) {
+      const name = match[1] ?? '';
+      if (SECRET_ENV_NAME.test(name)) touches.push({ kind: 'env-key', value: name, file, line: lineNumber });
+    }
+
+    if (/\bcredentials\b[^;\n]*\.\s*(resolve|read|readRecord|get|getRecord)\s*\(/.test(line) || /\b(getPassword|findCredentials)\s*\(/.test(line)) {
+      touches.push({ kind: 'api', value: 'credentials-value', file, line: lineNumber });
+    }
+
+    const quoted = line.match(/['"`]([^'"`]+)['"`]/g) ?? [];
+    for (const literal of quoted) {
+      if (SECRET_PATH_SHAPE.test(literal) && !/\s/.test(literal)) {
+        touches.push({ kind: 'path', value: literal.slice(1, -1), file, line: lineNumber });
+      }
+    }
+  }
+  return touches;
+}
+
+/**
+ * Whether an install spec pins an exact build instead of a moving range.
+ *
+ * @param spec - the install spec from the profile manifest.
+ * @returns true for exact versions and commit-addressed git specs.
+ */
+export function isPinnedSpec(spec: string): boolean {
+  const trimmed = spec.trim();
+  if (trimmed === '' || trimmed.startsWith('link:') || trimmed.startsWith('file:')) return false;
+  const hashIndex = trimmed.lastIndexOf('#');
+  if (hashIndex >= 0) {
+    const ref = trimmed.slice(hashIndex + 1);
+    return /^[0-9a-f]{7,40}$/i.test(ref) || /^v?\d+\.\d+\.\d+/.test(ref);
+  }
+  const atIndex = trimmed.indexOf('@', 1);
+  const versionPart = atIndex >= 0 ? trimmed.slice(atIndex + 1) : trimmed;
+  if (/[\s^~><|*xX]/.test(versionPart)) return false;
+  return /^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(versionPart);
+}
+
+/**
+ * Normalize a manifest `repository` field into a browsable URL.
+ *
+ * @param repository - the raw manifest value.
+ * @returns the URL text, or null when the manifest declares none.
+ */
+export function repositoryHref(repository: unknown): string | null {
+  let raw: string | undefined;
+  if (typeof repository === 'string') raw = repository;
+  else if (repository !== null && typeof repository === 'object') {
+    const url = (repository as { url?: unknown }).url;
+    if (typeof url === 'string') raw = url;
+  }
+  if (raw === undefined || raw.trim() === '') return null;
+  const trimmed = raw.trim().replace(/^git\+/, '');
+  const scpLike = /^git@([^:]+):(.+)$/.exec(trimmed);
+  if (scpLike) return `https://${scpLike[1]}/${scpLike[2]}`;
+  return trimmed;
+}

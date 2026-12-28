@@ -4,6 +4,37 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## Unreleased
+
+### Clean fetch provider and static plugin audit
+
+- **Clean HTTP fetch provider.** The plugin now registers an optional
+  `systemone-clean-http` fetch provider that removes advertising, newsletter
+  and app-promotion blocks (and non-content markup) from HTML before the
+  character cap, with the built-in provider's public-URL, redirect, byte and
+  time hygiene. It reports unavailable while `cleanFetch.enabled` is off
+  (default), so deployments that did not ask for it keep the stock provider
+  choice; enabling the switch in the `External content` subsection of the
+  `Gates` tab and pointing `web.fetchProvider` at the new id turns it on.
+- **Static plugin audit.** A deterministic scanner (no model call, no
+  writes, no network) reports plugin capabilities, red lines
+  (`install-script`, `core-tamper`, `creds-network`, `plaintext-http`,
+  `literal-ip`), prompt and skill injections, provenance and file:line
+  evidence for every installed plugin. It ships as the
+  `systemone_plugin_audit` tool (profile, one plugin, or an absolute
+  directory before installation), the read-only
+  `GET /systemone-tools/plugin-audit` route, and a new `Plugins` tab in the
+  settings form with verdict counts and expandable plugin cards. `clear`
+  means nothing was detected in this static pass, never that a plugin is
+  safe; there is no acknowledgement store, feedback dialog or LLM
+  explanation, unlike the standalone scanner this replaces.
+- **Tests and docs.** Added Host checks for the HTML filter guards, the
+  provider redirects, caps, charset and refusals against an injected fake
+  fetch; scanner checks per verdict and per red line on synthetic plugins;
+  route and tool checks; and client checks for the `Plugins` tab, its
+  switch, panel states and expansion. Updated README, the embedded skill
+  (now seven tools) and locale metadata.
+
 ## 1.12.0 - 2026-12-28
 
 ### Flagged excerpts, pagination and settings page standards

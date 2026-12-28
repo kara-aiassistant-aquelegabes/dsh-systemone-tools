@@ -44,3 +44,23 @@ export declare function buildSkillFitSection(defaults: {
     excludeSkills: z<string[], string[], "defined">;
     maxPerMinute: z<number, number, "defined">;
 }>>, "plain">;
+/**
+ * Build the clean fetch provider section.
+ *
+ * @returns schema section for `cleanFetch`.
+ */
+export declare function buildCleanFetchSection(): z<Schemastery.ObjectS<NoInfer<{
+    enabled: z<boolean, boolean, "volatile-defined">;
+    maxResponseBytes: z<number, number, "defined">;
+    maxBodyChars: z<number, number, "defined">;
+    timeoutMs: z<number, number, "defined">;
+    maxRedirects: z<number, number, "defined">;
+    userAgent: z<string, string, "defined">;
+}>>, Schemastery.ObjectT<NoInfer<{
+    enabled: z<boolean, boolean, "volatile-defined">;
+    maxResponseBytes: z<number, number, "defined">;
+    maxBodyChars: z<number, number, "defined">;
+    timeoutMs: z<number, number, "defined">;
+    maxRedirects: z<number, number, "defined">;
+    userAgent: z<string, string, "defined">;
+}>>, "plain">;

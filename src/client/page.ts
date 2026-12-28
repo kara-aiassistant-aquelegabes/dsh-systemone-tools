@@ -7,9 +7,11 @@
 import * as React from 'react';
 import { Button, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import { InjectionActivity } from './activity';
+import { PluginAudit } from './plugin-audit';
 import { renderBooleanField, renderModelField, renderNumberField, useModels } from './fields';
 import {
   CATEGORY_GATES,
+  CATEGORY_PLUGINS,
   CATEGORY_TOOLS,
   FIELDS,
   SECTIONS,
@@ -217,6 +219,9 @@ export function RowConfigPage(props: RowConfigProps): React.ReactElement {
         tabContent,
         currentTab.value === CATEGORY_GATES
           ? React.createElement(InjectionActivity, { key: 'injection-activity', t })
+          : null,
+        currentTab.value === CATEGORY_PLUGINS
+          ? React.createElement(PluginAudit, { key: 'plugin-audit', t })
           : null,
       ),
       state?.writable === true

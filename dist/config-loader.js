@@ -41,6 +41,7 @@ function parseConfig(raw) {
     const liveConfig = objectAt(root, 'liveConfig');
     const modelsRoute = objectAt(root, 'modelsRoute');
     const rateLimit = objectAt(root, 'rateLimit');
+    const pluginAudit = objectAt(root, 'pluginAudit');
     return Object.freeze({
         toolFit: Object.freeze({
             toolsPerCall: positiveInteger(toolFit, 'toolsPerCall', 'toolFit.'),
@@ -81,6 +82,13 @@ function parseConfig(raw) {
             windowMs: positiveInteger(rateLimit, 'windowMs', 'rateLimit.'),
             maxSessions: positiveInteger(rateLimit, 'maxSessions', 'rateLimit.'),
             defaultPerMinute: positiveInteger(rateLimit, 'defaultPerMinute', 'rateLimit.'),
+        }),
+        pluginAudit: Object.freeze({
+            maxFileBytes: positiveInteger(pluginAudit, 'maxFileBytes', 'pluginAudit.'),
+            maxFiles: positiveInteger(pluginAudit, 'maxFiles', 'pluginAudit.'),
+            maxEvidencePerPlugin: positiveInteger(pluginAudit, 'maxEvidencePerPlugin', 'pluginAudit.'),
+            maxPlugins: positiveInteger(pluginAudit, 'maxPlugins', 'pluginAudit.'),
+            maxSnippetChars: positiveInteger(pluginAudit, 'maxSnippetChars', 'pluginAudit.'),
         }),
         eventTail: positiveInteger(root, 'eventTail', ''),
         sessionMapMaxEntries: positiveInteger(root, 'sessionMapMaxEntries', ''),

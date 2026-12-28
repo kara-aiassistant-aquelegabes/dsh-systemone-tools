@@ -88,3 +88,25 @@ export function buildSkillFitSection(defaults: {
     })
     .description('Skill fit gate: suggests available skills that fit the user request.');
 }
+
+/**
+ * Build the clean fetch provider section.
+ *
+ * @returns schema section for `cleanFetch`.
+ */
+export function buildCleanFetchSection() {
+  return z
+    .object({
+      enabled: z
+        .boolean()
+        .default(false)
+        .description('Registers the clean HTTP fetch provider as usable. It removes advertising, newsletter and app-promotion blocks from HTML before the page reaches the model, and applies its character cap after cleaning. Off by default so deployments that did not ask for it keep the stock provider choice. To use it, point web.fetchProvider at systemone-clean-http.')
+        .volatile(),
+      maxResponseBytes: z.number().min(1000).max(50_000_000).default(5_000_000).description('Maximum response body size in bytes before the fetch is refused.'),
+      maxBodyChars: z.number().min(1000).max(1_000_000).default(100_000).description('Maximum decoded characters kept after cleaning.'),
+      timeoutMs: z.number().min(500).max(120_000).default(30_000).description('Wall-clock limit for one fetch.'),
+      maxRedirects: z.number().min(0).max(20).default(5).description('Same-origin redirect hops followed before giving up.'),
+      userAgent: z.string().default('deepseek-harness/0.0.1 (+https://github.com/deepseek-ai)').description('User-Agent header sent on every request.'),
+    })
+    .description('Clean HTTP fetch provider.');
+}

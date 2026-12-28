@@ -26,10 +26,10 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 76-78 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
-| `objectAt` | 81-87 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
-| `positiveInteger` | 90-96 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
-| `parseConfig` | 99-158 | `raw: unknown` | Validate the parsed JSON document once at startup. |
+| `fail` | 85-87 | `path: string, expectation: string` | Fail with the full config path so a bad edit names the offending key. |
+| `objectAt` | 90-96 | `record: UnknownRecord, key: string` | Read one nested object and fail when the key is missing or not an object. |
+| `positiveInteger` | 99-105 | `record: UnknownRecord, key: string, path: string` | Require a positive integer at one nested config path. |
+| `parseConfig` | 108-175 | `raw: unknown` | Validate the parsed JSON document once at startup. |
 
 ### `config-sections.ts`
 
@@ -37,14 +37,15 @@
 | --- | --- | --- | --- |
 | `buildGatesSection` | 14-29 | none | Build the master gate switches section. |
 | `buildSkillFitSection` | 37-90 | `defaults: { fitAbove: number; maxSkills: number; maxCatalogChars: number; }` | Build the skill fit gate section. |
+| `buildCleanFetchSection` | 97-112 | none | Build the clean fetch provider section. |
 
 ### `exposed.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `registerTools` | 29-75 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
-| `registerTools.sync` | 41-60 | none | Register or remove tools so the registry matches the visibility switches. |
-| `registerTools.dispose` | 63-72 | none | Remove every registered tool. |
+| `registerTools` | 30-76 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
+| `registerTools.sync` | 42-61 | none | Register or remove tools so the registry matches the visibility switches. |
+| `registerTools.dispose` | 64-73 | none | Remove every registered tool. |
 
 ### `guard.ts`
 
@@ -56,15 +57,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 66-226 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
-| `apply.configOf` | 69-69 | none | Read the effective configuration, resolving live overrides each time. |
-| `apply.syncTools` | 73-73 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
-| `apply.recordDecision` | 107-110 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 138-145 | none | Register the read-only models route and return its disposer. |
-| `apply.mount` | 170-170 | none | Register the guidance section and return its disposer. |
-| `apply.listTools` | 189-189 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 191-203 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
-| `apply.mountSkills` | 215-219 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply` | 69-290 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply.configOf` | 72-72 | none | Read the effective configuration, resolving live overrides each time. |
+| `apply.syncTools` | 76-76 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
+| `apply.recordDecision` | 112-115 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
+| `apply.mount` | 143-175 | none | Register the read-only models route and return its disposer. |
+| `apply.mount` | 200-200 | none | Register the guidance section and return its disposer. |
+| `apply.listTools` | 219-219 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 221-240 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 252-256 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply.mountWeb` | 270-283 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
 
 ### `injection-log.ts`
 
@@ -150,15 +152,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `send` | 70-77 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
-| `trusted` | 80-93 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
-| `pageOf` | 101-105 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
-| `endpointKey` | 108-110 | `config: ConfigShape` | Cache key for one provider configuration. |
-| `knownIds` | 113-116 | `config: ConfigShape` | Adapter ids known without asking the provider. |
-| `modelsPayload` | 119-173 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
-| `createRouteHandler` | 181-244 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; }` | Build the route handler for the model list endpoint. |
-| `createRouteHandler.handler` | 187-242 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
-| `resetRouteCache` | 247-249 | none | Clear the route cache (tests only). |
+| `send` | 72-79 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
+| `trusted` | 82-95 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
+| `pageOf` | 103-107 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
+| `defaultAuditPayload` | 115-127 | `serviceOf: ((name: string) => unknown) \| undefined` | Build the plugin audit payload for the active profile. |
+| `endpointKey` | 130-132 | `config: ConfigShape` | Cache key for one provider configuration. |
+| `knownIds` | 135-138 | `config: ConfigShape` | Adapter ids known without asking the provider. |
+| `modelsPayload` | 141-195 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
+| `createRouteHandler` | 203-281 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; serviceOf?: (name: string) => unknown; auditPayload?: () => unknown; }` | Build the route handler for the model list endpoint. |
+| `createRouteHandler.handler` | 211-279 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
+| `resetRouteCache` | 284-286 | none | Clear the route cache (tests only). |
 
 ### `session.ts`
 
@@ -189,6 +192,13 @@
 | `planReviewDismissed` | 323-349 | `options: { events: readonly SessionEvent[]; turn: number }` | Whether the current turn ended with a dismissed plan review. |
 | `safeJSON` | 357-363 | `value: unknown` | Serialize tool arguments without throwing on circular values. |
 
+### `tool-audit.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `summarize` | 27-30 | `report: AuditReport` | Drop evidence rows from one report for a summary answer. |
+| `buildAuditToolDefinition` | 38-116 | `deps: AuditToolDependencies` | Build the plugin audit tool definition. |
+
 ### `tool-decide.ts`
 
 | Function | Lines | Parameters | Description |
@@ -199,7 +209,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `buildToolDefinitions` | 23-29 | `deps: ToolDependencies` | Build the six tool definitions. |
+| `buildToolDefinitions` | 24-31 | `deps: ToolDependencies` | Build the seven tool definitions. |
 
 ### `tool-fit-tools.ts`
 
@@ -217,17 +227,19 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `jsonSafe` | 25-38 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
-| `round` | 41-43 | `value: number` | Round a number to three decimals for the wire. |
-| `renderJson` | 46-48 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
-| `agentOf` | 51-53 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
+| `jsonSafe` | 26-39 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
+| `round` | 42-44 | `value: number` | Round a number to three decimals for the wire. |
+| `renderJson` | 47-49 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
+| `agentOf` | 52-54 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
 <!-- agents-index:end -->
 
 <!-- folder-indexes:begin -->
 ## Folder indexes
 
 - [src/adapters/AGENTS.md](adapters/AGENTS.md)
+- [src/clean-fetch/AGENTS.md](clean-fetch/AGENTS.md)
 - [src/client/AGENTS.md](client/AGENTS.md)
 - [src/gates/AGENTS.md](gates/AGENTS.md)
+- [src/plugin-audit/AGENTS.md](plugin-audit/AGENTS.md)
 - [src/tools/AGENTS.md](tools/AGENTS.md)
 <!-- folder-indexes:end -->

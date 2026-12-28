@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Herramientas de Decisión System One",
-    "description": "Herramientas de decisión sobre el modelo typesafe/jev: verificador de conclusión, compuerta de riesgo del shell, filtro de inyección en contenido externo, compuerta de tool fit y compuerta de skill fit dentro del bucle, más seis herramientas que el modelo puede llamar bajo demanda, incluida consulta libre, tool fit y skill fit, una skill systemone-tools embarcada y una página de configuración con pestañas."
+    "description": "Herramientas de decisión sobre el modelo typesafe/jev: verificador de conclusión, compuerta de riesgo del shell, filtro de inyección en contenido externo, compuerta de tool fit y compuerta de skill fit dentro del bucle, más siete herramientas que el modelo puede llamar bajo demanda, incluida consulta libre, tool fit, skill fit y una auditoría estática de plugins, un proveedor de búsqueda HTTP limpia, una skill systemone-tools embarcada y una página de configuración con pestañas con la pestaña Plugins de auditoría."
   }
 }
