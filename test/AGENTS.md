@@ -100,7 +100,7 @@
 | --- | --- | --- | --- |
 | `startFake` | 29-62 | none | A fake decision endpoint answering the probability set a case declared. |
 | `createFakeContext` | 69-158 | none | Create a fresh plugin context double. |
-| `createFakeContext.runner` | 138-140 | none | Run the disposer returned by the effect callback. |
+| `createFakeContext.runner` | 140-140 | none | Run the disposer returned by the effect callback. |
 | `chainHandlers` | 166-183 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
 | `chainHandlers.dispatch` | 170-180 | `position: number` | Run one listener and hand the continuation to the next listener. |
 | `applyPlugin` | 191-193 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
@@ -132,12 +132,13 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fakeResponse` | 27-41 | `status: number, body: string \| Uint8Array, headers: Record<string, string>` | Build one fake response from a body text and headers. |
-| `fakeFetchOf` | 44-52 | `responder: (url: string, call: number) => FakeResponseLike` | Wrap a responder in a fetch function that counts its calls. |
-| `fakeFetchOf.fetchFn` | 47-50 | `input` | Count one call and answer it through the responder. |
-| `runCleanFetchChecks` | 82-230 | `env: Pick<SelftestEnv, 'failures'>` | Run the clean fetch checks. |
-| `runCleanFetchChecks.check` | 85-87 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
-| `runCleanFetchChecks.slowFetch` | 214-218 | `_input, init` | The timeout aborts a slow fetch. |
+| `fakeResponse` | 31-45 | `status: number, body: string \| Uint8Array, headers: Record<string, string>` | Build one fake response from a body text and headers. |
+| `fakeFetchOf` | 48-56 | `responder: (url: string, call: number) => FakeResponseLike` | Wrap a responder in a fetch function that counts its calls. |
+| `fakeFetchOf.fetchFn` | 51-54 | `input` | Count one call and answer it through the responder. |
+| `runCleanFetchChecks` | 86-299 | `env: Pick<SelftestEnv, 'failures'>` | Run the clean fetch checks. |
+| `runCleanFetchChecks.check` | 89-91 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runCleanFetchChecks.slowFetch` | 229-233 | `_input, init` | The timeout aborts a slow fetch. |
+| `runCleanFetchChecks.streamFetch` | 249-275 | none | Answer with a chunked reader body that refuses buffering. |
 
 ### `selftest-conclusion.ts`
 
@@ -194,9 +195,9 @@
 | --- | --- | --- | --- |
 | `writeFixture` | 23-27 | `root: string, relative: string, content: string` | Write one fixture file, creating parent folders as needed. |
 | `pluginDir` | 30-35 | `root: string, name: string, files: Record<string, string>` | Create one synthetic plugin directory with the given files. |
-| `runPluginAuditChecks` | 42-227 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
+| `runPluginAuditChecks` | 42-313 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
 | `runPluginAuditChecks.check` | 45-47 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
-| `runPluginAuditChecks.serviceOf` | 204-205 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
+| `runPluginAuditChecks.serviceOf` | 283-284 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
 
 ### `selftest-route.ts`
 

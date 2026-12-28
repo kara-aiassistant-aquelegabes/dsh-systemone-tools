@@ -21,7 +21,10 @@ export declare const CAPABILITY_RULES: readonly CapabilityRule[];
  * Strip line and block comments while preserving line numbers and strings.
  *
  * Comment characters become spaces, newlines stay, and quoted text is kept,
- * so a commented-out call never counts as a capability.
+ * so a commented-out call never counts as a capability. Regex literals are
+ * tracked too: a `//` inside `/https?:\/\//` must not swallow the code that
+ * follows it on the line. A quote right after a word character is JSX text,
+ * not a string opener, and is kept as plain text.
  *
  * @param content - the source text.
  * @returns the source with comments blanked out.

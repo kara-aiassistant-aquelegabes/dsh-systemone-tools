@@ -57,16 +57,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 69-290 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply` | 69-289 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
 | `apply.configOf` | 72-72 | none | Read the effective configuration, resolving live overrides each time. |
 | `apply.syncTools` | 76-76 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
 | `apply.recordDecision` | 112-115 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 143-175 | none | Register the read-only models route and return its disposer. |
-| `apply.mount` | 200-200 | none | Register the guidance section and return its disposer. |
-| `apply.listTools` | 219-219 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 221-240 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
-| `apply.mountSkills` | 252-256 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
-| `apply.mountWeb` | 270-283 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
+| `apply.mount` | 143-174 | none | Register the read-only models route and return its disposer. |
+| `apply.mount` | 199-199 | none | Register the guidance section and return its disposer. |
+| `apply.listTools` | 218-218 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 220-239 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 251-255 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply.mountWeb` | 269-282 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
 
 ### `injection-log.ts`
 
@@ -155,13 +155,13 @@
 | `send` | 72-79 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
 | `trusted` | 82-95 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
 | `pageOf` | 103-107 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
-| `defaultAuditPayload` | 115-127 | `serviceOf: ((name: string) => unknown) \| undefined` | Build the plugin audit payload for the active profile. |
-| `endpointKey` | 130-132 | `config: ConfigShape` | Cache key for one provider configuration. |
-| `knownIds` | 135-138 | `config: ConfigShape` | Adapter ids known without asking the provider. |
-| `modelsPayload` | 141-195 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
-| `createRouteHandler` | 203-281 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; serviceOf?: (name: string) => unknown; auditPayload?: () => unknown; }` | Build the route handler for the model list endpoint. |
-| `createRouteHandler.handler` | 211-279 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
-| `resetRouteCache` | 284-286 | none | Clear the route cache (tests only). |
+| `defaultAuditPayload` | 115-126 | `serviceOf: ((name: string) => unknown) \| undefined` | Build the plugin audit payload for the active profile. |
+| `endpointKey` | 129-131 | `config: ConfigShape` | Cache key for one provider configuration. |
+| `knownIds` | 134-137 | `config: ConfigShape` | Adapter ids known without asking the provider. |
+| `modelsPayload` | 140-194 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
+| `createRouteHandler` | 202-284 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; serviceOf?: (name: string) => unknown; auditPayload?: () => unknown; }` | Build the route handler for the model list endpoint. |
+| `createRouteHandler.handler` | 210-282 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
+| `resetRouteCache` | 287-289 | none | Clear the route cache (tests only). |
 
 ### `session.ts`
 
@@ -196,8 +196,11 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `summarize` | 27-30 | `report: AuditReport` | Drop evidence rows from one report for a summary answer. |
-| `buildAuditToolDefinition` | 38-116 | `deps: AuditToolDependencies` | Build the plugin audit tool definition. |
+| `summarize` | 29-32 | `report: AuditReport` | Drop evidence rows from one report for a summary answer. |
+| `canonical` | 40-46 | `target: string` | Canonicalize a path when it exists, keeping the resolved form otherwise. |
+| `insideRoot` | 55-58 | `candidate: string, root: string` | Whether a candidate path stays inside one root directory. |
+| `auditRoots` | 67-69 | `profileDir: string` | Roots a directory audit may read: the profile, the working directory and the temporary directory. |
+| `buildAuditToolDefinition` | 77-160 | `deps: AuditToolDependencies` | Build the plugin audit tool definition. |
 
 ### `tool-decide.ts`
 

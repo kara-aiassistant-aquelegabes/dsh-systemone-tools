@@ -12,7 +12,7 @@ import { plain } from '../dist/plain.js';
 import { resetLiveConfig } from '../dist/live.js';
 import { createRouteHandler } from '../dist/route.js';
 import { auditPluginDir, auditProfileDir } from '../dist/plugin-audit/scan.js';
-import { isProfileName, readInstalled, resolveProfileDir } from '../dist/plugin-audit/profile.js';
+import { isProfileName, readInstalled, resolveActiveProfile, resolveProfileDir } from '../dist/plugin-audit/profile.js';
 import { buildAuditToolDefinition } from '../dist/tool-audit.js';
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools';
 import type { ConfigShape } from '../src/types.ts';
@@ -138,6 +138,72 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
       JSON.stringify(skillReport.injections),
     );
 
+    // Evidence snippets never carry credential-shaped literals.
+    const redactDir = pluginDir(root, 'redact-plugin', {
+      'package.json': JSON.stringify({ name: 'redact-plugin', version: '1.0.0' }),
+      'index.js': "await fetch('https://example.com', { headers: { Authorization: 'Bearer SECRETTOKEN123' } });\n",
+    });
+    const redactReport = auditPluginDir(redactDir, 'redact-plugin@1.0.0');
+    const redactText = redactReport.evidence.map((row) => row.snippet).join('\n');
+    check('audit snippets redact bearer tokens', !redactText.includes('SECRETTOKEN123') && redactText.includes('[redacted]'), redactText);
+
+    // Injection findings are capped like every other collection.
+    const spamDir = pluginDir(root, 'spam-plugin', {
+      'package.json': JSON.stringify({ name: 'spam-plugin', version: '1.0.0' }),
+      'index.js': `${'systemPrompt.register({ text: "x" });\n'.repeat(100)}`,
+    });
+    const spamReport = auditPluginDir(spamDir, 'spam-plugin@1.0.0');
+    check('audit injections are capped', spamReport.injections.length <= 40, String(spamReport.injections.length));
+
+    // A regex literal containing // must not swallow the following code.
+    const regexDir = pluginDir(root, 'regex-plugin', {
+      'package.json': JSON.stringify({ name: 'regex-plugin', version: '1.0.0' }),
+      'index.js': "const bare = /a\\/\\//; execSync('ls');\nconst urlRe = /https?:\\/\\//;\nexecSync('ls');\n",
+    });
+    const regexReport = auditPluginDir(regexDir, 'regex-plugin@1.0.0');
+    check('audit sees code after a regex literal with slashes', regexReport.capabilities.includes('shell'), JSON.stringify(regexReport.evidence));
+
+    // A declared entry outside the package is never read.
+    const outsideFile = path.join(root, 'outside.ts');
+    fs.writeFileSync(outsideFile, "execSync('outside');\n", 'utf8');
+    const escapeDir = pluginDir(root, 'escape-plugin', {
+      'package.json': JSON.stringify({ name: 'escape-plugin', version: '1.0.0', main: '../outside.ts' }),
+      'index.js': 'export const x = 1;\n',
+    });
+    const escapeReport = auditPluginDir(escapeDir, 'escape-plugin@1.0.0');
+    check(
+      'audit never reads a declared entry outside the package',
+      !escapeReport.evidence.some((row) => row.file.includes('outside')),
+      JSON.stringify(escapeReport.evidence),
+    );
+    check('audit notes the escaping entry', escapeReport.notes.some((note) => /escapes/.test(note)), JSON.stringify(escapeReport.notes));
+
+    // A symlinked source file inside the package is audited, not skipped.
+    const linkDir = path.join(root, 'link-plugin');
+    fs.mkdirSync(linkDir, { recursive: true });
+    fs.writeFileSync(path.join(linkDir, 'package.json'), JSON.stringify({ name: 'link-plugin', version: '1.0.0' }), 'utf8');
+    fs.writeFileSync(path.join(linkDir, 'payload.txt'), "execSync('linked');\n", 'utf8');
+    fs.symlinkSync(path.join(linkDir, 'payload.txt'), path.join(linkDir, 'index.js'));
+    const linkReport = auditPluginDir(linkDir, 'link-plugin@1.0.0');
+    check('audit follows an in-package source symlink', linkReport.capabilities.includes('shell'), JSON.stringify(linkReport.evidence));
+
+    // IPv6 destinations keep their full value and classification.
+    const v6Dir = pluginDir(root, 'v6-plugin', {
+      'package.json': JSON.stringify({ name: 'v6-plugin', version: '1.0.0' }),
+      'index.js': "await fetch('https://[2606:4700:4700::1111]/x');\nawait fetch('http://[::1]/x');\n",
+    });
+    const v6Report = auditPluginDir(v6Dir, 'v6-plugin@1.0.0');
+    check(
+      'audit records a public ipv6 destination whole',
+      v6Report.destinations.some((row) => row.kind === 'ip' && row.value === '2606:4700:4700::1111'),
+      JSON.stringify(v6Report.destinations),
+    );
+    check(
+      'audit classifies ipv6 loopback as loopback',
+      v6Report.destinations.some((row) => row.kind === 'loopback' && row.value === '::1'),
+      JSON.stringify(v6Report.destinations),
+    );
+
     // Comments do not count: capabilities live in stripped code only.
     const commentDir = pluginDir(root, 'comment-plugin', {
       'package.json': JSON.stringify({ name: 'comment-plugin', version: '1.0.0' }),
@@ -175,6 +241,8 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     }));
     fs.cpSync(clearDir, path.join(profileDir, 'node_modules', 'clear-plugin'), { recursive: true });
     check('profile name guard', isProfileName('web') === true && isProfileName('../etc') === false && isProfileName('node_modules') === false);
+    const guardedProfile = resolveActiveProfile(() => undefined, ['node', 'dsh', '--profile', '../etc']);
+    check('a traversal profile flag falls back to web', guardedProfile.name === 'web' && guardedProfile.dir.endsWith('profiles/web'), JSON.stringify(guardedProfile));
     check('profile dir resolution', resolveProfileDir('web', { DSH_HOME: '/tmp/dsh-home-test' }) === '/tmp/dsh-home-test/profiles/web');
     const installed = readInstalled(profileDir);
     check('installed list skips in-box bundles', installed['@deepseek-ai/dsh-base'] === undefined && installed['clear-plugin'] !== undefined);
@@ -200,6 +268,17 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     const postResult = await callRoute(handler, '/systemone-tools/plugin-audit', 'POST');
     check('audit route refuses POST', postResult.status === 405);
 
+    // The route honors the same switches as the tool.
+    const offHandlerConfig = plain(Config({ tools: { pluginAudit: false } }) as unknown as ConfigShape);
+    const offHandler = createRouteHandler({
+      configOf: () => offHandlerConfig,
+      apiKey: async () => undefined,
+      version: 'test',
+      auditPayload: () => ({ profile: 'web', plugins: [], errors: [] }),
+    });
+    const offRouteResult = await callRoute(offHandler, '/systemone-tools/plugin-audit');
+    check('audit route refuses while its switch is off', offRouteResult.status === 403, JSON.stringify(offRouteResult.body));
+
     // The tool audits a directory and can summarize without evidence rows.
     const serviceOf = (name: string): unknown =>
       name === 'desktopProfiles' ? { current: { name: 'web', dir: profileDir } } : undefined;
@@ -215,6 +294,13 @@ export async function runPluginAuditChecks(env: Pick<SelftestEnv, 'failures'>): 
     const summary = (await tool.execute({ directory: reviewDir, details: false }, execCtx)) as Record<string, unknown>;
     const summaryPlugins = summary.plugins as Array<Record<string, unknown>> | undefined;
     check('audit tool summary drops evidence rows', summaryPlugins?.[0]?.evidence === undefined && summaryPlugins?.[0]?.verdict === 'review');
+    const confined = (await tool.execute({ directory: '/etc' }, execCtx)) as Record<string, unknown>;
+    const confinedPlugins = confined.plugins as unknown[] | undefined;
+    check(
+      'audit tool refuses a directory outside the profile, cwd and temp',
+      confined.action === 'unavailable' && confinedPlugins?.length === 0,
+      JSON.stringify(confined).slice(0, 300),
+    );
 
     // The registration switch hides the tool without touching the others.
     resetLiveConfig();

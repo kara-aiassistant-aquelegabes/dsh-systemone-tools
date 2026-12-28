@@ -1058,7 +1058,8 @@ var styles2 = {
   activityExcerpt: { marginTop: "4px", minWidth: 0 },
   activityPagination: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" },
   activityPaginationButtons: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" },
-  auditDetail: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px", minWidth: 0 }
+  auditDetail: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px", minWidth: 0 },
+  auditValue: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)", margin: "0", whiteSpace: "pre-line", wordBreak: "break-word" }
 };
 
 // src/client/activity-view.ts
@@ -1377,7 +1378,7 @@ function detailLine(label, value, t) {
     "div",
     { style: styles2.auditDetail },
     React4.createElement("span", { style: styles2.label }, label),
-    React4.createElement("p", { style: styles2.activityMeasures }, value === "" ? t("auditNone") : value)
+    React4.createElement("p", { style: styles2.auditValue }, value === "" ? t("auditNone") : value)
   );
 }
 function pluginDetail(plugin, t) {
@@ -1482,10 +1483,11 @@ function PluginAudit({ t }) {
       (entry) => React4.createElement("p", { key: entry.name, style: styles2.error }, `${t("auditErrors")}: ${entry.name}: ${entry.message}`)
     );
     const cards = payload.plugins.map((plugin) => {
-      const isOpen = expanded === plugin.name;
+      const cardKey = `${plugin.name}@${plugin.spec}`;
+      const isOpen = expanded === cardKey;
       return React4.createElement(
         "div",
-        { key: plugin.name, style: styles2.activityEvent, "data-audit-plugin": plugin.name, "data-audit-verdict": plugin.verdict },
+        { key: cardKey, style: styles2.activityEvent, "data-audit-plugin": plugin.name, "data-audit-verdict": plugin.verdict },
         React4.createElement(
           "div",
           { style: styles2.activityEventHeader },
@@ -1503,7 +1505,7 @@ function PluginAudit({ t }) {
           React4.createElement(import_client4.Button, {
             variant: "ghost",
             "aria-label": isOpen ? t("auditHide") : t("auditDetails"),
-            onClick: () => setExpanded((current) => current === plugin.name ? "" : plugin.name)
+            onClick: () => setExpanded((current) => current === cardKey ? "" : cardKey)
           }, isOpen ? t("auditHide") : t("auditDetails"))
         ),
         isOpen ? pluginDetail(plugin, t) : null

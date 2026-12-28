@@ -74,7 +74,7 @@ function argvProfile(argv: readonly string[]): string | undefined {
   const flag = argv.indexOf('--profile');
   if (flag === -1) return undefined;
   const value = argv[flag + 1];
-  return value !== undefined && !value.startsWith('-') ? value : undefined;
+  return value !== undefined && !value.startsWith('-') && isProfileName(value) ? value : undefined;
 }
 
 /**

@@ -13,6 +13,10 @@ import {
   type CleanFetchLimits,
   type FetchFn,
 } from '../dist/clean-fetch/provider.js';
+import { Config, resetJudgeCache } from '../dist/index.js';
+import { resetLiveConfig } from '../dist/live.js';
+import type { FetchResponseLike } from '../dist/clean-fetch/provider.js';
+import { applyPlugin, createFakeContext } from './harness.ts';
 import type { SelftestEnv } from './selftest-conclusion.ts';
 
 /** Minimal response shape the fake fetch returns. */
@@ -119,6 +123,14 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
   check('clean-html of unbalanced tag', typeof cleanHtml('<div class="publicidade">sem fim') === 'string');
   check('clean-html of null does not throw', (() => { try { cleanHtml(null as unknown as string); return true; } catch { return false; } })());
 
+  // A hostile deeply nested page must stay within the cleaning time budget.
+  const nested = `<html><body><article>${'<div>'.repeat(2000)}<p>DEEPMARKER</p>${'</div>'.repeat(2000)}</article></body></html>`;
+  const nestedStart = Date.now();
+  const nestedOut = cleanHtml(nested);
+  const nestedElapsed = Date.now() - nestedStart;
+  check('clean-html stays within its time budget on deep nesting', nestedElapsed < 5000, `${nestedElapsed}ms`);
+  check('clean-html keeps the deep marker text', /DEEPMARKER/.test(nestedOut));
+
   // Provider identity and availability follow the switch.
   const { fetchFn } = fakeFetchOf(() => fakeResponse(200, ARTICLE_HTML, { 'content-type': 'text/html; charset=utf-8' }));
   const offProvider = new CleanFetchProvider({ limits: DEFAULT_CLEAN_FETCH_LIMITS, isEnabled: () => false, fetchFn });
@@ -196,6 +208,9 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
     ['loopback', 'http://127.0.0.1/'],
     ['localhost', 'http://localhost/'],
     ['private network', 'http://192.168.0.1/'],
+    ['ipv6 link-local', 'http://[fe80::1]/'],
+    ['subdomain localhost', 'http://foo.localhost/'],
+    ['unspecified ipv6', 'http://[::]/'],
     ['file scheme', 'file:///etc/passwd'],
     ['invalid url', 'not-a-url'],
   ] as const) {
@@ -227,4 +242,58 @@ export async function runCleanFetchChecks(env: Pick<SelftestEnv, 'failures'>): P
     timedOut = true;
   }
   check('provider times out a slow fetch', timedOut);
+
+  // The byte cap is enforced while streaming, without buffering the body.
+  let streamCancelled = false;
+  /** Answer with a chunked reader body that refuses buffering. */
+  const streamFetch: FetchFn = async () =>
+    ({
+      status: 200,
+      headers: { get: (name: string) => (name.toLowerCase() === 'content-type' ? 'text/html' : null) },
+      body: {
+        cancel: async () => {
+          streamCancelled = true;
+        },
+        getReader() {
+          let index = 0;
+          const chunks = [new Uint8Array(600), new Uint8Array(600), new Uint8Array(600)];
+          return {
+            async read(): Promise<{ done: boolean; value?: Uint8Array }> {
+              const value = chunks[index];
+              index += 1;
+              return value === undefined ? { done: true } : { done: false, value };
+            },
+            async cancel(): Promise<void> {
+              streamCancelled = true;
+            },
+          };
+        },
+      },
+      async arrayBuffer(): Promise<ArrayBuffer> {
+        throw new Error('streaming path must not buffer the body');
+      },
+    }) as unknown as FetchResponseLike;
+  const streamProvider = new CleanFetchProvider({
+    limits: { ...DEFAULT_CLEAN_FETCH_LIMITS, maxResponseBytes: 1000 },
+    fetchFn: streamFetch,
+  });
+  let streamRefused = false;
+  try {
+    await streamProvider.fetch({ url: 'https://example.test/big' });
+  } catch {
+    streamRefused = true;
+  }
+  check('provider enforces the byte cap while streaming', streamRefused && streamCancelled);
+
+  // The provider registers on the web service and leaves with the plugin.
+  resetLiveConfig();
+  resetJudgeCache();
+  const webCtx = createFakeContext();
+  applyPlugin(webCtx, Config({ cleanFetch: { enabled: true } }));
+  const registeredProvider = webCtx.web.providers.get('systemone-clean-http');
+  check('clean fetch provider registers on the web service', registeredProvider !== undefined);
+  check('registered provider is available when enabled', registeredProvider?.available() === true);
+  webCtx.dispose();
+  check('disposing the plugin unregisters the provider', webCtx.web.providers.has('systemone-clean-http') === false);
+  resetLiveConfig();
 }

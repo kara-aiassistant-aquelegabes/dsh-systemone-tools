@@ -118,7 +118,6 @@ function defaultAuditPayload(serviceOf: ((name: string) => unknown) | undefined)
   const audit = auditProfileDir(active.dir);
   return {
     profile: active.name,
-    dir: active.dir,
     plugins: audit.plugins,
     errors: audit.errors,
     truncated: audit.truncated,
@@ -245,6 +244,10 @@ export function createRouteHandler(deps: {
       }
     }
     if (route === '/plugin-audit') {
+      const auditConfig = deps.configOf();
+      if (auditConfig.tools?.enabled === false || auditConfig.tools?.pluginAudit === false) {
+        return send(res, 403, { error: { code: 'plugin-audit-disabled', message: 'plugin audit is disabled' } });
+      }
       try {
         const payload = deps.auditPayload !== undefined ? deps.auditPayload() : defaultAuditPayload(deps.serviceOf);
         return send(res, 200, payload);

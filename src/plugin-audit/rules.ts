@@ -44,24 +44,34 @@ const SECRET_ENV_NAME = /KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|AUTH/i;
 /** File path shapes that point at credential material. */
 const SECRET_PATH_SHAPE = /(\.ssh|\.aws|\.gnupg|\.kube|\.docker|id_rsa|\.netrc|\.env\b|credentials)/i;
 
-/** One literal URL in source, with scheme and host captured. */
-const URL_LITERAL = /\b(https?):\/\/([A-Za-z0-9.\-[\]:]+)/gi;
+/** One literal URL in source, with scheme and host (or bracketed IPv6) captured. */
+const URL_LITERAL = /\b(https?):\/\/(\[[^\]\s]+\]|[A-Za-z0-9.\-]+(?::\d+)?)/gi;
 
 /** One literal IPv4 address in source. */
 const IPV4_LITERAL = /\b(\d{1,3}(?:\.\d{1,3}){3})\b/g;
+
+/** Words after which a slash opens a regex literal instead of dividing. */
+const REGEX_PREFIX_WORDS: ReadonlySet<string> = new Set([
+  'return', 'typeof', 'case', 'delete', 'void', 'in', 'of', 'instanceof', 'new', 'throw', 'else', 'do', 'yield', 'await',
+]);
 
 /**
  * Strip line and block comments while preserving line numbers and strings.
  *
  * Comment characters become spaces, newlines stay, and quoted text is kept,
- * so a commented-out call never counts as a capability.
+ * so a commented-out call never counts as a capability. Regex literals are
+ * tracked too: a `//` inside `/https?:\/\//` must not swallow the code that
+ * follows it on the line. A quote right after a word character is JSX text,
+ * not a string opener, and is kept as plain text.
  *
  * @param content - the source text.
  * @returns the source with comments blanked out.
  */
 export function stripComments(content: string): string {
   let result = '';
-  let state: 'code' | 'single' | 'double' | 'template' | 'line' | 'block' = 'code';
+  let state: 'code' | 'single' | 'double' | 'template' | 'line' | 'block' | 'regex' | 'regexClass' = 'code';
+  let lastSig = '';
+  let word = '';
   for (let index = 0; index < content.length; index += 1) {
     const char = content[index] ?? '';
     const next = content[index + 1] ?? '';
@@ -92,6 +102,28 @@ export function stripComments(content: string): string {
         index += 1;
       } else if (char === quote) {
         state = 'code';
+        lastSig = quote;
+        word = '';
+      }
+      continue;
+    }
+    if (state === 'regex' || state === 'regexClass') {
+      result += char;
+      if (char === '\\' && index + 1 < content.length) {
+        result += content[index + 1] ?? '';
+        index += 1;
+      } else if (char === '\n') {
+        state = 'code';
+        lastSig = '';
+        word = '';
+      } else if (state === 'regex' && char === '[') {
+        state = 'regexClass';
+      } else if (state === 'regexClass' && char === ']') {
+        state = 'regex';
+      } else if (state === 'regex' && char === '/') {
+        state = 'code';
+        lastSig = '/';
+        word = '';
       }
       continue;
     }
@@ -107,12 +139,50 @@ export function stripComments(content: string): string {
       index += 1;
       continue;
     }
+    const regexAllowed =
+      lastSig === '' || '([{,;:=!&|?+-*%<>^~'.includes(lastSig) || REGEX_PREFIX_WORDS.has(word);
+    if (char === '/' && regexAllowed) {
+      state = 'regex';
+      result += char;
+      lastSig = '/';
+      word = '';
+      continue;
+    }
+    if ((char === "'" || char === '"') && /[\w$]/.test(lastSig)) {
+      result += char;
+      word = '';
+      lastSig = char;
+      continue;
+    }
     if (char === "'") state = 'single';
     else if (char === '"') state = 'double';
     else if (char === '`') state = 'template';
     result += char;
+    if (!/\s/.test(char)) {
+      lastSig = char;
+      if (/[A-Za-z0-9_$]/.test(char)) word += char;
+      else word = '';
+    }
   }
   return result;
+}
+
+/**
+ * Redact credential-shaped literals from one evidence line.
+ *
+ * Snippets travel to the model and to the settings page, so bearer tokens
+ * and key-like assignments are replaced before they leave the scan.
+ *
+ * @param line - the raw source line.
+ * @returns the line with credential-shaped values replaced.
+ */
+function redactSnippet(line: string): string {
+  return line
+    .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+\/-]+/gi, '$1 [redacted]')
+    .replace(
+      /\b(api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|authorization)\b(\s*[:=]\s*['"]?)[^\s'",}]+/gi,
+      '$1$2[redacted]',
+    );
 }
 
 /**
@@ -123,7 +193,7 @@ export function stripComments(content: string): string {
  * @returns the trimmed, clipped snippet.
  */
 function clipSnippet(line: string, maxChars: number): string {
-  const trimmed = line.trim();
+  const trimmed = redactSnippet(line.trim());
   return trimmed.length <= maxChars ? trimmed : `${trimmed.slice(0, Math.max(0, maxChars - 3))}...`;
 }
 
@@ -186,7 +256,10 @@ export function scanPromptRegistrations(file: string, stripped: string): AuditIn
  */
 export function isLocalOrDocumentationHost(host: string): boolean {
   const lower = host.toLowerCase().replace(/^\[|\]$/g, '');
-  if (lower === 'localhost' || lower === '::1' || lower.endsWith('.local')) return true;
+  if (lower === 'localhost' || lower.endsWith('.localhost') || lower.endsWith('.local')) return true;
+  if (lower === '::1' || lower === '::') return true;
+  if (/^fe[89ab][0-9a-f]:/i.test(lower) || /^f[cd][0-9a-f]{2}:/i.test(lower)) return true;
+  if (lower.startsWith('2001:db8:') || lower === '2001:db8::1') return true;
   if (/\.(example|invalid|test)$/.test(lower)) return true;
   return isPrivateOrLoopbackIpv4(lower);
 }
@@ -226,13 +299,17 @@ export function scanDestinations(file: string, stripped: string): Destination[] 
     for (let match = URL_LITERAL.exec(line); match !== null; match = URL_LITERAL.exec(line)) {
       const scheme = match[1] ?? 'https';
       const hostPort = match[2] ?? '';
-      const host = hostPort.split(':')[0] ?? hostPort;
+      const bracketed = hostPort.startsWith('[');
+      const host = (bracketed ? hostPort.slice(1, hostPort.indexOf(']')) : hostPort.split(':')[0] ?? hostPort).toLowerCase();
+      const isIpv6 = bracketed || host.includes(':');
       const kind: Destination['kind'] = isLocalOrDocumentationHost(host)
         ? 'loopback'
-        : scheme === 'http'
-          ? 'http-host'
-          : 'https-host';
-      findings.push({ kind, value: host.toLowerCase(), file, line: index + 1 });
+        : isIpv6
+          ? 'ip'
+          : scheme === 'http'
+            ? 'http-host'
+            : 'https-host';
+      findings.push({ kind, value: host, file, line: index + 1 });
     }
     IPV4_LITERAL.lastIndex = 0;
     for (let match = IPV4_LITERAL.exec(line); match !== null; match = IPV4_LITERAL.exec(line)) {

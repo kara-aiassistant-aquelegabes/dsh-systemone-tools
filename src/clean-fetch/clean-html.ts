@@ -307,6 +307,11 @@ export function cleanHtml(html: string): string {
     const source = stripNonContent(input);
     const pageTextLength = Math.max(1, textOf(source).length);
 
+    // Deep nesting makes the per-tag scans quadratic, and the synchronous
+    // loop would otherwise stall the host past any fetch timeout. Past the
+    // budget the rest of the page simply stays uncleaned.
+    const deadline = Date.now() + 1500;
+    let examined = 0;
     let result = '';
     let flush = 0;
     let scan = 0;
@@ -314,6 +319,8 @@ export function cleanHtml(html: string): string {
       TAG_PATTERN.lastIndex = scan;
       const match = TAG_PATTERN.exec(source);
       if (!match) break;
+      examined += 1;
+      if ((examined & 31) === 0 && Date.now() > deadline) break;
       const tagName = (match[1] ?? '').toLowerCase();
       const startIndex = match.index;
       const innerStart = startIndex + match[0].length;

@@ -48,6 +48,13 @@ export interface FetchResponseLike {
     };
     readonly body?: {
         cancel(): Promise<void> | void;
+        getReader?: () => {
+            read(): Promise<{
+                done: boolean;
+                value?: Uint8Array;
+            }>;
+            cancel?: () => Promise<void> | void;
+        };
     } | null;
     arrayBuffer(): Promise<ArrayBuffer>;
 }
@@ -134,6 +141,18 @@ export declare class CleanFetchProvider {
      * @param url - the parsed URL to check.
      */
     private assertPublicUrl;
+    /**
+     * Read the response body under the byte cap, streaming when possible.
+     *
+     * A reader-backed body is consumed chunk by chunk and cancelled as soon
+     * as the cap is exceeded, so a hostile server cannot force an unbounded
+     * allocation before the refusal. Bodies without a reader fall back to
+     * `arrayBuffer()` and the same cap check right after.
+     *
+     * @param response - the final HTTP response.
+     * @returns the buffered body bytes, at most the configured cap.
+     */
+    private readCappedBody;
     /**
      * Read, cap, and decode the body; clean it when it is HTML.
      *

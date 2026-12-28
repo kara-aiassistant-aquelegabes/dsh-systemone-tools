@@ -90,9 +90,7 @@ export function createFakeContext(): FakeContext {
         ctx.registerCalls += 1;
         const tool = definition as FakeTool;
         if (tool.name !== undefined) registered.set(tool.name, tool);
-        return () => {
-          if (tool.name !== undefined) registered.delete(tool.name);
-        };
+        return () => { if (tool.name !== undefined) registered.delete(tool.name); };
       },
       getAll() {
         return [...registered.values()];
@@ -103,6 +101,10 @@ export function createFakeContext(): FakeContext {
         routes.set(`${route.kind}:${route.path}`, route);
         return () => routes.delete(`${route.kind}:${route.path}`);
       },
+    },
+    web: {
+      providers: new Map(),
+      registerFetchProvider(provider) { ctx.web.providers.set(provider.id, provider); return () => { ctx.web.providers.delete(provider.id); }; },
     },
     systemPrompt: {
       section(section) {
@@ -135,9 +137,7 @@ export function createFakeContext(): FakeContext {
     effect(callback) {
       const dispose = callback();
       /** Run the disposer returned by the effect callback. */
-      const runner = (): void => {
-        if (typeof dispose === 'function') (dispose as () => void)();
-      };
+      const runner = (): void => { if (typeof dispose === 'function') (dispose as () => void)(); };
       ctx.disposers.push(runner);
       return runner;
     },

@@ -225,7 +225,7 @@ function detailLine(label: string, value: string, t: Translate): React.ReactElem
     'div',
     { style: styles.auditDetail },
     React.createElement('span', { style: styles.label }, label),
-    React.createElement('p', { style: styles.activityMeasures }, value === '' ? t('auditNone') : value),
+    React.createElement('p', { style: styles.auditValue }, value === '' ? t('auditNone') : value),
   );
 }
 
@@ -353,10 +353,11 @@ export function PluginAudit({ t }: PluginAuditProps): React.ReactElement {
       React.createElement('p', { key: entry.name, style: styles.error }, `${t('auditErrors')}: ${entry.name}: ${entry.message}`),
     );
     const cards = payload.plugins.map((plugin) => {
-      const isOpen = expanded === plugin.name;
+      const cardKey = `${plugin.name}@${plugin.spec}`;
+      const isOpen = expanded === cardKey;
       return React.createElement(
         'div',
-        { key: plugin.name, style: styles.activityEvent, 'data-audit-plugin': plugin.name, 'data-audit-verdict': plugin.verdict },
+        { key: cardKey, style: styles.activityEvent, 'data-audit-plugin': plugin.name, 'data-audit-verdict': plugin.verdict },
         React.createElement(
           'div',
           { style: styles.activityEventHeader },
@@ -374,7 +375,7 @@ export function PluginAudit({ t }: PluginAuditProps): React.ReactElement {
           React.createElement(Button, {
             variant: 'ghost',
             'aria-label': isOpen ? t('auditHide') : t('auditDetails'),
-            onClick: () => setExpanded((current) => (current === plugin.name ? '' : plugin.name)),
+            onClick: () => setExpanded((current) => (current === cardKey ? '' : cardKey)),
           }, isOpen ? t('auditHide') : t('auditDetails')),
         ),
         isOpen ? pluginDetail(plugin, t) : null,

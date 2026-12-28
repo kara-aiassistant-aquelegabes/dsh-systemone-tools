@@ -112,6 +112,26 @@ export function collectFiles(dir, manifest, limits) {
                     if (!SKIP_DIRS.has(entry.name))
                         stack.push(absolute);
                 }
+                else if (entry.isSymbolicLink()) {
+                    let targetStat;
+                    let realTarget;
+                    try {
+                        targetStat = fs.statSync(absolute);
+                        realTarget = fs.realpathSync(absolute);
+                    }
+                    catch {
+                        continue;
+                    }
+                    if (!targetStat.isFile())
+                        continue;
+                    const targetRelative = path.relative(dir, realTarget);
+                    if (targetRelative.startsWith(`..${path.sep}`) || targetRelative === '..' || path.isAbsolute(targetRelative)) {
+                        const linkRelative = path.relative(dir, absolute).split(path.sep).join('/');
+                        notes.push(`symlink escapes package: ${linkRelative}`);
+                        continue;
+                    }
+                    take(absolute);
+                }
                 else if (entry.isFile()) {
                     take(absolute);
                 }
@@ -131,12 +151,18 @@ export function collectFiles(dir, manifest, limits) {
     }
     for (const root of roots)
         walk(path.join(dir, root));
-    // The declared entry always counts, even outside the walked roots.
+    // The declared entry always counts, even outside the walked roots, but
+    // never when it resolves outside the package.
     const mainEntry = typeof manifest.main === 'string' ? manifest.main : undefined;
     if (mainEntry !== undefined && mainEntry.trim() !== '') {
-        const absolute = path.join(dir, mainEntry);
-        if (fs.existsSync(absolute) && fs.statSync(absolute).isFile())
+        const absolute = path.resolve(dir, mainEntry);
+        const entryRelative = path.relative(dir, absolute);
+        if (entryRelative.startsWith(`..${path.sep}`) || entryRelative === '..' || path.isAbsolute(entryRelative)) {
+            notes.push(`declared entry escapes package: ${mainEntry}`);
+        }
+        else if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) {
             take(absolute);
+        }
     }
     if (skippedOversize > 0)
         notes.push(`skipped ${skippedOversize} file(s) above the ${limits.maxFileBytes} byte scan limit`);
@@ -161,7 +187,8 @@ export function readManifest(dir, notes) {
         return parsed;
     }
     catch (error) {
-        notes.push(`manifest unreadable: ${error instanceof Error ? error.message : String(error)}`);
+        const message = error instanceof Error ? error.message : String(error);
+        notes.push(`manifest unreadable: ${message.split(dir).join('<package>')}`);
         return {};
     }
 }

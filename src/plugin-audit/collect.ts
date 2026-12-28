@@ -125,6 +125,23 @@ export function collectFiles(
         const absolute = path.join(current, entry.name);
         if (entry.isDirectory()) {
           if (!SKIP_DIRS.has(entry.name)) stack.push(absolute);
+        } else if (entry.isSymbolicLink()) {
+          let targetStat: fs.Stats;
+          let realTarget: string;
+          try {
+            targetStat = fs.statSync(absolute);
+            realTarget = fs.realpathSync(absolute);
+          } catch {
+            continue;
+          }
+          if (!targetStat.isFile()) continue;
+          const targetRelative = path.relative(dir, realTarget);
+          if (targetRelative.startsWith(`..${path.sep}`) || targetRelative === '..' || path.isAbsolute(targetRelative)) {
+            const linkRelative = path.relative(dir, absolute).split(path.sep).join('/');
+            notes.push(`symlink escapes package: ${linkRelative}`);
+            continue;
+          }
+          take(absolute);
         } else if (entry.isFile()) {
           take(absolute);
         }
@@ -141,11 +158,17 @@ export function collectFiles(
   }
   for (const root of roots) walk(path.join(dir, root));
 
-  // The declared entry always counts, even outside the walked roots.
+  // The declared entry always counts, even outside the walked roots, but
+  // never when it resolves outside the package.
   const mainEntry = typeof manifest.main === 'string' ? manifest.main : undefined;
   if (mainEntry !== undefined && mainEntry.trim() !== '') {
-    const absolute = path.join(dir, mainEntry);
-    if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) take(absolute);
+    const absolute = path.resolve(dir, mainEntry);
+    const entryRelative = path.relative(dir, absolute);
+    if (entryRelative.startsWith(`..${path.sep}`) || entryRelative === '..' || path.isAbsolute(entryRelative)) {
+      notes.push(`declared entry escapes package: ${mainEntry}`);
+    } else if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) {
+      take(absolute);
+    }
   }
 
   if (skippedOversize > 0) notes.push(`skipped ${skippedOversize} file(s) above the ${limits.maxFileBytes} byte scan limit`);
@@ -169,7 +192,8 @@ export function readManifest(dir: string, notes: string[]): Record<string, unkno
     }
     return parsed as Record<string, unknown>;
   } catch (error) {
-    notes.push(`manifest unreadable: ${error instanceof Error ? error.message : String(error)}`);
+    const message = error instanceof Error ? error.message : String(error);
+    notes.push(`manifest unreadable: ${message.split(dir).join('<package>')}`);
     return {};
   }
 }

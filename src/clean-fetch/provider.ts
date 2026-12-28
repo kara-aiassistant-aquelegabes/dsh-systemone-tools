@@ -67,7 +67,13 @@ export interface WebServiceLike {
 export interface FetchResponseLike {
   readonly status: number;
   readonly headers: { get(name: string): string | null };
-  readonly body?: { cancel(): Promise<void> | void } | null;
+  readonly body?: {
+    cancel(): Promise<void> | void;
+    getReader?: () => {
+      read(): Promise<{ done: boolean; value?: Uint8Array }>;
+      cancel?: () => Promise<void> | void;
+    };
+  } | null;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 
@@ -87,15 +93,18 @@ const defaultFetch: FetchFn = (input, init) => fetch(input, init as RequestInit)
 
 /** Hosts that must never be fetched (loopback, private ranges, link-local). */
 const BLOCKED_HOST_PATTERNS: readonly RegExp[] = [
-  /^localhost$/i,
+  /(^|\.)localhost$/i,
+  /(^|\.)local$/i,
   /^127\./,
   /^10\./,
   /^192\.168\./,
   /^172\.(1[6-9]|2\d|3[01])\./,
   /^169\.254\./,
   /^0\./,
-  /^\[?::1\]?$/,
-  /^\[?f[cd][0-9a-f]{2}:/i,
+  /^::1$/,
+  /^::$/,
+  /^fe[89ab][0-9a-f]:/i,
+  /^f[cd][0-9a-f]{2}:/i,
 ];
 
 /** Which content types are decoded as text. */
@@ -279,11 +288,55 @@ export class CleanFetchProvider {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       throw new Error(`only http and https are supported, got "${url.protocol}"`);
     }
-    const host = url.hostname;
+    const host = url.hostname.replace(/^\[|\]$/g, '');
     if (host === '') throw new Error('URL has no host');
     if (BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(host))) {
       throw new Error(`refusing to fetch a private or loopback address (${host})`);
     }
+  }
+
+  /**
+   * Read the response body under the byte cap, streaming when possible.
+   *
+   * A reader-backed body is consumed chunk by chunk and cancelled as soon
+   * as the cap is exceeded, so a hostile server cannot force an unbounded
+   * allocation before the refusal. Bodies without a reader fall back to
+   * `arrayBuffer()` and the same cap check right after.
+   *
+   * @param response - the final HTTP response.
+   * @returns the buffered body bytes, at most the configured cap.
+   */
+  private async readCappedBody(response: FetchResponseLike): Promise<Uint8Array> {
+    const cap = this.limits.maxResponseBytes;
+    const reader = response.body?.getReader?.();
+    if (reader === undefined) {
+      const buffered = new Uint8Array(await response.arrayBuffer());
+      if (buffered.byteLength > cap) {
+        throw new Error(`response body exceeds ${cap} bytes`);
+      }
+      return buffered;
+    }
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value !== undefined) {
+        total += value.byteLength;
+        if (total > cap) {
+          try { await reader.cancel?.(); } catch { /* The refusal below is the outcome either way. */ }
+          throw new Error(`response body exceeds ${cap} bytes`);
+        }
+        chunks.push(value);
+      }
+    }
+    const joined = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      joined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return joined;
   }
 
   /**
@@ -313,10 +366,7 @@ export class CleanFetchProvider {
       throw new Error(`unsupported charset in "${contentType}"`);
     }
 
-    const buffer = new Uint8Array(await response.arrayBuffer());
-    if (buffer.byteLength > this.limits.maxResponseBytes) {
-      throw new Error(`response body exceeds ${this.limits.maxResponseBytes} bytes`);
-    }
+    const buffer = await this.readCappedBody(response);
 
     const isHtml = /html/i.test(contentType);
     let text = decoder.decode(buffer);

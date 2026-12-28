@@ -150,7 +150,6 @@ export function apply(ctx, applied) {
                             const audit = auditProfileDir(active.dir);
                             return {
                                 profile: active.name,
-                                dir: active.dir,
                                 plugins: audit.plugins,
                                 errors: audit.errors,
                                 truncated: audit.truncated,

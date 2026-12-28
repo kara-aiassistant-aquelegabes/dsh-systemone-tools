@@ -182,7 +182,8 @@ subsection of the `Gates` tab and point `web.fetchProvider` at `systemone-clean-
 profile to use it; the switch is independent of the gates master switch.
 
 The provider mirrors the built-in HTTP provider's transport hygiene (public HTTP(S) only,
-private and loopback destinations refused, same-origin redirects only, byte, character and
+loopback, private-range and link-local literal destinations refused by hostname pattern, with
+no DNS pinning or resolution check, same-origin redirects only, byte, character and
 time caps in the `cleanFetch` section) and adds one step: decoded HTML passes through a
 deterministic filter that removes non-content markup (scripts, styles, comments, SVG,
 iframes) plus advertising containers, newsletter boxes, app bars and short call-to-action
@@ -211,7 +212,9 @@ Five red-line codes mirror the standalone trust scanner: `install-script`,
 or a patch change, `clear` with nothing detected, and `unknown` is reserved for packages
 that could not be read (reported in `errors` instead of being silently passed). `clear`
 always means "nothing detected in this static pass", never a safety claim. The scanner calls
-no model, writes nothing and makes no network request.
+no model, writes nothing and makes no network request. Evidence snippets redact
+credential-shaped literals, every collection is capped, and the tool only accepts a
+`directory` inside the active profile, the working directory or the temporary directory.
 
 `systemone_plugin_audit` exposes the same report on demand: no argument audits the active
 profile (resolved from the host profile services, then `--profile`, then `web`), `plugin`
@@ -542,6 +545,9 @@ tokens, a thousand verdicts cost well under two cents.
   they ignore the known synthetic DSH timeline and goal-reference notices. A third-party plugin that
   injects conversational text under `source.kind: 'user'` with a new wording can still trigger them;
   that residual limitation is the price of DSH not tagging those notices with their own source kind.
+- Cleaning has an internal time budget: a hostile deeply nested page returns partially cleaned
+  instead of stalling the host, and the byte cap is enforced while streaming when the body
+  supports a reader.
 - The clean fetch filter is conservative by design: it never removes structural landmarks, large
   blocks or blocks with prose, so some advertising survives. It does not execute JavaScript,
   bypass paywalls or follow cross-origin redirects, and its limits are read at mount time.

@@ -73,4 +73,5 @@ export const styles = {
   activityPagination: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' },
   activityPaginationButtons: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
   auditDetail: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px', minWidth: 0 },
+  auditValue: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)', margin: '0', whiteSpace: 'pre-line', wordBreak: 'break-word' },
 } satisfies Record<string, React.CSSProperties>;

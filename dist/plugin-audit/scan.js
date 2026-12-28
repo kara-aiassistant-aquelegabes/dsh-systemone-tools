@@ -205,10 +205,10 @@ export function auditPluginDir(dir, spec, options) {
     const dedupedDestinations = destinations
         .filter((row, index) => destinations.findIndex((other) => other.kind === row.kind && other.value === row.value && other.file === row.file && other.line === row.line) === index)
         .sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line)
-        .slice(0, 40);
+        .slice(0, limits.maxEvidencePerPlugin);
     const dedupedTouches = secretTouches
         .filter((row, index) => secretTouches.findIndex((other) => other.kind === row.kind && other.value === row.value && other.file === row.file && other.line === row.line) === index)
-        .slice(0, 40);
+        .slice(0, limits.maxEvidencePerPlugin);
     return {
         name: manifestName ?? path.basename(root),
         version: manifestVersion ?? 'unknown',
@@ -217,7 +217,7 @@ export function auditPluginDir(dir, spec, options) {
         redLines,
         capabilities,
         evidence: capEvidence(evidence, limits.maxEvidencePerPlugin),
-        injections,
+        injections: injections.slice(0, limits.maxEvidencePerPlugin),
         scripts: { install: installScripts, prepare: prepareScripts },
         secretTouches: dedupedTouches,
         destinations: dedupedDestinations,
@@ -262,6 +262,10 @@ export function auditProfileDir(profileDir, options) {
             break;
         }
         const spec = installed[name] ?? '';
+        if (name.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')) {
+            errors.push({ name, spec, message: `invalid installed package name: ${name}` });
+            continue;
+        }
         const dir = path.join(profileDir, 'node_modules', name);
         if (!fs.existsSync(dir)) {
             errors.push({ name, spec, message: `declared plugin directory missing: ${dir}` });
