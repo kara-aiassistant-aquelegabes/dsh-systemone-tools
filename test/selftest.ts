@@ -21,6 +21,7 @@ import { runInjectionChecks } from './selftest-injection.ts';
 import { runInjectionLogChecks } from './selftest-injection-log.ts';
 import { runInjectionModuleChecks } from './selftest-injection-module.ts';
 import { runCleanFetchChecks } from './selftest-clean-fetch.ts';
+import { runCleanFetchSiteChecks } from './selftest-clean-fetch-sites.ts';
 import { runLiveChecks } from './selftest-live.ts';
 import { runPluginAuditChecks } from './selftest-plugin-audit.ts';
 import { runRouteChecks } from './selftest-route.ts';
@@ -141,6 +142,7 @@ await runToolFitChecks(env);
 await runSkillFitChecks(env);
 await runLiveChecks(env);
 await runCleanFetchChecks(env);
+await runCleanFetchSiteChecks(env);
 await runPluginAuditChecks(env);
 
 fake.server.close();

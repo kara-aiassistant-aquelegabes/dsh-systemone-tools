@@ -15,65 +15,7 @@
  *
  * @module @kara/dsh-systemone-tools/clean-fetch/clean-html
  */
-/** Attributes whose value is checked for promotional markers. */
-const MARKER_ATTRIBUTES = ['class', 'id', 'data-component', 'data-testid', 'data-track', 'aria-label', 'role'];
-/**
- * Promotional tokens, matched as whole words inside a class or id.
- *
- * Words that look promotional but appear inside ordinary layout classes are
- * left out on purpose: `promo` matched a headline class on BBC News and
- * `banner` matched a site's own masthead. A missed advertisement costs one
- * paragraph; a false positive deletes the article.
- */
-const PROMOTIONAL_TOKENS = [
-    'ads',
-    'adslot',
-    'adbox',
-    'adunit',
-    'advert',
-    'adverts',
-    'advertisement',
-    'advertisements',
-    'advertising',
-    'publicidade',
-    'publicitario',
-    'patrocinado',
-    'patrocinio',
-    'sponsor',
-    'sponsored',
-    'adsense',
-    'taboola',
-    'outbrain',
-    'paywall',
-    'newsletter',
-];
-/**
- * The bare token `ad` needs a companion word that only appears in ad markup:
- * alone it matched the class of the G1 `main` element, and removing that
- * deletes the whole home page.
- */
-const AD_WITH_COMPANION = /(?:^|[-_ ])ad(?:[-_ ](?:slot|box|unit|container|wrapper|wrap|banner|area|zone|block|placement|label|space|holder|frame)s?(?:$|[-_ ]))/;
-/** Text that marks a whole block as a call to action rather than reporting. */
-const CALLOUT_PATTERNS = [
-    /^\s*(?:✅\s*)?clique aqui\b/iu,
-    /^\s*click here\b/iu,
-    /^\s*baixe o app\b/iu,
-    /^\s*download (?:our |the )?app\b/iu,
-    /^\s*agora no g1\s*$/iu,
-    /^\s*📲/u,
-    /^\s*📱/u,
-    /^\s*🗒️/u,
-    /^\s*siga o canal\b/iu,
-    /^\s*entre no canal\b/iu,
-    /^\s*inscreva-se\b/iu,
-    /^\s*subscribe\b/iu,
-    /^\s*veja (?:o )?v[íi]deo\b/iu,
-    /^\s*leia (?:tamb[ée]m|mais)\s*$/iu,
-    /^\s*conte[úu]do patrocinado\b/iu,
-    /^\s*continue (?:lendo|ap[óo]s)\b/iu,
-    /^\s*follow us\b/iu,
-    /^\s*share (?:this|on)\b/iu,
-];
+import { AD_BOOLEAN_ATTRIBUTES, AD_WITH_COMPANION, CALLOUT_PATTERNS, isBooleanAdAttributeName, MARKER_ATTRIBUTES, PROMOTIONAL_TOKENS, } from './rules.js';
 /**
  * Structural landmarks that wrap the page or its content. Removing one of
  * these deletes everything inside it, so they are never removal candidates.
@@ -85,6 +27,8 @@ const VOID_TAGS = new Set([
 ]);
 /** One opening tag with its raw attribute string. */
 const TAG_PATTERN = /<([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+/** One attribute in a raw attribute string, with or without a value. */
+const ATTRIBUTE_PATTERN = /([a-zA-Z_:][a-zA-Z0-9_:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 /** A block holding more than this share of the page's words is structure. */
 const MAX_REMOVABLE_TEXT_SHARE = 0.1;
 /** A block under this many visible characters may be removed even on a small page. */
@@ -94,15 +38,21 @@ const MAX_PROSE_SENTENCES = 2;
 /**
  * Read one attribute value from a raw attribute string.
  *
+ * The attribute name must match exactly, so `data-class` and `data-id` never
+ * stand in for `class` or `id`.
+ *
  * @param attributes - the element's raw attribute string.
  * @param name - attribute name to read.
  * @returns the value, or undefined when absent.
  */
 function readAttribute(attributes, name) {
-    const match = new RegExp(`(?:^|\\s)${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(attributes);
-    if (!match)
-        return undefined;
-    return match[2] ?? match[3] ?? match[4];
+    const target = name.toLowerCase();
+    for (const match of attributes.matchAll(ATTRIBUTE_PATTERN)) {
+        if ((match[1] ?? '').toLowerCase() !== target)
+            continue;
+        return match[2] ?? match[3] ?? match[4];
+    }
+    return undefined;
 }
 /**
  * Split a class/id value into its word segments, lowercased.
@@ -114,7 +64,31 @@ function segmentsOf(value) {
     return value.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/u).filter((segment) => segment !== '');
 }
 /**
+ * Whether a raw attribute string carries a boolean ad attribute.
+ *
+ * Presence alone names the block promotional, with or without a value;
+ * only an explicit `false` (case-insensitive) opts out.
+ *
+ * @param attributes - the element's raw attribute string.
+ * @returns true when a boolean ad attribute marks the block.
+ */
+function hasBooleanAdAttribute(attributes) {
+    for (const match of attributes.matchAll(ATTRIBUTE_PATTERN)) {
+        const name = (match[1] ?? '').toLowerCase();
+        if (!isBooleanAdAttributeName(name))
+            continue;
+        const value = match[2] ?? match[3] ?? match[4];
+        if (value !== undefined && value.trim().toLowerCase() === 'false')
+            continue;
+        return true;
+    }
+    return false;
+}
+/**
  * Whether one attribute value names a promotional block.
+ *
+ * A landmark role (`main`, `banner`, `navigation`, `contentinfo`) keeps the
+ * block: the landmark wraps the page or its content, whatever its class says.
  *
  * @param attributes - the element's raw attribute string.
  * @returns true when a promotional token or shape matches.
@@ -123,6 +97,8 @@ function isPromotionalValue(attributes) {
     const role = readAttribute(attributes, 'role');
     if (role !== undefined && /^(?:main|banner|navigation|contentinfo)$/i.test(role.trim()))
         return false;
+    if (hasBooleanAdAttribute(attributes))
+        return true;
     const values = MARKER_ATTRIBUTES
         .map((name) => readAttribute(attributes, name))
         .filter((value) => typeof value === 'string');
@@ -140,6 +116,10 @@ function isPromotionalValue(attributes) {
     if (/\b(?:newsletter|sponsor|paywall)[-_ ]?(?:box|banner|slot|form|wrap|widget)\b/.test(joined))
         return true;
     if (/\b(?:ad|ads)(?:slot|box|unit|container|wrapper|banner)\b/.test(joined))
+        return true;
+    if (/\b(?:gpt|dfp)[-_ ]?ad\b/.test(joined))
+        return true;
+    if (/\bnative[-_ ]?ad\b/.test(joined))
         return true;
     return false;
 }
@@ -164,6 +144,9 @@ function textOf(fragment) {
 /**
  * Whether a fragment is a short call to action rather than reporting.
  *
+ * Visible text ending in sentence punctuation (`.`, `!`, `?`) is prose and
+ * never a callout, however it starts.
+ *
  * @param fragment - the element's inner HTML.
  * @returns true when the visible text is one short known callout line.
  */
@@ -171,9 +154,7 @@ function isCallout(fragment) {
     const text = textOf(fragment);
     if (text === '' || text.length > 160)
         return false;
-    if (/[.!?]\s+\S/.test(text))
-        return false;
-    if (/[.!?]\s*$/.test(text))
+    if (/[.!?]\s+\S/.test(text) || /[.!?]$/.test(text))
         return false;
     return CALLOUT_PATTERNS.some((pattern) => pattern.test(text));
 }
@@ -342,4 +323,10 @@ export function cleanHtml(html) {
     }
 }
 /** Exported for tests: the token lists and guards in use. */
-export const internals = { PROMOTIONAL_TOKENS, CALLOUT_PATTERNS, MAX_REMOVABLE_TEXT_SHARE, MAX_PROSE_SENTENCES };
+export const internals = {
+    AD_BOOLEAN_ATTRIBUTES,
+    PROMOTIONAL_TOKENS,
+    CALLOUT_PATTERNS,
+    MAX_REMOVABLE_TEXT_SHARE,
+    MAX_PROSE_SENTENCES,
+};

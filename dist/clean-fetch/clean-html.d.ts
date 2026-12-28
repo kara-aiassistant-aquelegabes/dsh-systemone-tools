@@ -39,6 +39,7 @@ export declare function stripNonContent(html: string): string;
 export declare function cleanHtml(html: string): string;
 /** Exported for tests: the token lists and guards in use. */
 export declare const internals: {
+    AD_BOOLEAN_ATTRIBUTES: readonly ["data-ad", "data-ad-slot", "data-ad-unit", "data-advertisement", "data-advertising", "data-sponsored"];
     PROMOTIONAL_TOKENS: readonly string[];
     CALLOUT_PATTERNS: readonly RegExp[];
     MAX_REMOVABLE_TEXT_SHARE: number;

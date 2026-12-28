@@ -128,6 +128,16 @@
 | --- | --- | --- | --- |
 | `runBashChecks` | 19-173 | `env: SelftestEnv` | Run the shell risk gate and privacy checks. |
 
+### `selftest-clean-fetch-sites.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `fakeResponse` | 26-40 | `status: number, body: string, headers: Record<string, string>` | Build one fake response from a body text and headers. |
+| `fakeFetchOf` | 43-54 | `responder: (url: string, call: number) => FakeResponseLike` | Wrap a responder in a fetch function that counts its calls. |
+| `fakeFetchOf.fetchFn` | 49-52 | `input` | Count one call and answer it through the responder. |
+| `runCleanFetchSiteChecks` | 139-238 | `env: Pick<SelftestEnv, 'failures'>` | Run the wider-sites clean fetch checks. |
+| `runCleanFetchSiteChecks.check` | 142-144 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+
 ### `selftest-clean-fetch.ts`
 
 | Function | Lines | Parameters | Description |

@@ -186,15 +186,21 @@ credentials, a 2048-character ceiling), same-origin redirects, textual content-t
 handling and byte, character and time caps in the `cleanFetch` section, and additionally
 refuses literal loopback, private, CGNAT, link-local, documentation, multicast and
 IPv4-mapped destinations by host pattern, with no DNS resolution check. It adds one
-step: decoded HTML passes through a
-deterministic filter that removes non-content markup (scripts, styles, comments, SVG,
-iframes) plus advertising containers, newsletter boxes, app bars and short call-to-action
-blocks. Cleaning runs before the character cap, so a G1 article whose promotional share
-would have spent the whole budget now fits inside it. Removal is token-based with safety
-guards: structural landmarks are never removed, a block holding a large share of the page
-is kept, and a block with real prose sentences is kept. The filter favors keeping content
-over removing promotion, and any internal failure returns the page unchanged. It does not
-execute JavaScript, bypass paywalls or follow cross-origin redirects.
+step: decoded HTML passes through a deterministic filter that removes non-content markup
+(scripts, styles, comments, SVG, iframes) plus advertising containers, newsletter boxes,
+app bars and short call-to-action blocks. The filter is site-agnostic, not G1-specific:
+its marker lists live in `src/clean-fetch/rules.ts` (ad-network classes and ids such as
+`adsbygoogle` or `div-gpt-ad-...`, any boolean `data-ad` or `data-ad-*` attribute, bare or
+valued, with explicit `false` ignored, sponsored and advertorial tokens, and short
+subscribe / follow / read-more style callouts in Portuguese and English), and its guards
+keep headlines and article prose on every layout it has been tested against (G1, BBC and
+UOL/Folha shaped pages among them). Cleaning runs before the character cap, so an article
+whose promotional share would have spent the whole budget now fits inside it. Removal is
+token-based with safety guards: structural landmarks are never removed, a block holding a
+large share of the page is kept, a block with real prose sentences is kept, and a callout
+line ending in sentence punctuation stays. The filter favors keeping content over removing
+promotion, and any internal failure returns the page unchanged. It does not execute
+JavaScript, bypass paywalls or follow cross-origin redirects.
 
 ### Static plugin audit and `systemone_plugin_audit`
 
