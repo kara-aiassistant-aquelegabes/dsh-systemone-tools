@@ -74,6 +74,18 @@ export interface FakePromptSection {
   retirement?: string;
 }
 
+/** Fetch provider recorded by the fake web service. */
+export interface FakeFetchProvider {
+  readonly id: string;
+  available(): boolean;
+}
+
+/** Fake web service recording registered fetch providers. */
+export interface FakeWeb {
+  providers: Map<string, FakeFetchProvider>;
+  registerFetchProvider(provider: FakeFetchProvider): () => void;
+}
+
 /** Context double implementing the plugin context surface. */
 export interface FakeContext {
   handlers: Map<string, Handler>;
@@ -90,6 +102,7 @@ export interface FakeContext {
   webServer: {
     register(route: { kind: string; path: string; handler: unknown }): () => void;
   };
+  web: FakeWeb;
   systemPrompt: {
     section(section: FakePromptSection): () => void;
     getSectionOrder(name: string): number;

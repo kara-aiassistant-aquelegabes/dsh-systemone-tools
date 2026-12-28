@@ -9,6 +9,7 @@ import './client-tabs.ts';
 import './client-switches.ts';
 import './client-model.ts';
 import './client-activity.ts';
+import './client-plugin-audit.ts';
 import './client-activity-pagination.ts';
 import './client-layout.ts';
 import './client-source.ts';

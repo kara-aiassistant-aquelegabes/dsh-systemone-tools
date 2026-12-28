@@ -12,6 +12,7 @@ export const CATEGORY_TOOLS = 'tools';
 export const CATEGORY_GATES = 'gates';
 export const CATEGORY_THRESHOLDS = 'thresholds';
 export const CATEGORY_FREE = 'free';
+export const CATEGORY_PLUGINS = 'plugins';
 
 /** Tab descriptors in display order. */
 export interface TabDefinition {
@@ -75,6 +76,7 @@ export const TABS: TabDefinition[] = [
     panelId: 'systemone-panel-thresholds',
   },
   { value: CATEGORY_FREE, labelKey: 'tabFree', id: 'systemone-tab-free', panelId: 'systemone-panel-free' },
+  { value: CATEGORY_PLUGINS, labelKey: 'tabPlugins', id: 'systemone-tab-plugins', panelId: 'systemone-panel-plugins' },
 ];
 
 /** Labeled subsections inside the switches tab, in display order. */
@@ -82,6 +84,8 @@ export const SECTIONS: SectionDefinition[] = [
   { key: 'modelTools', labelKey: 'sectionModelTools', category: CATEGORY_TOOLS },
   { key: 'gates', labelKey: 'sectionGates', category: CATEGORY_GATES },
   { key: 'subagents', labelKey: 'sectionSubagents', category: CATEGORY_GATES },
+  { key: 'externalContent', labelKey: 'sectionExternalContent', category: CATEGORY_GATES },
+  { key: 'pluginTools', labelKey: 'sectionPluginTools', category: CATEGORY_PLUGINS },
 ];
 
 /**
@@ -180,6 +184,16 @@ export const FIELDS: FieldDefinition[] = [
   { key: 'injectionSubagents', path: ['injection', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
   { key: 'toolFitSubagents', path: ['toolFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
   { key: 'skillFitSubagents', path: ['skillFit', 'runInSubagents'], kind: 'boolean', unit: null, defaultValue: true, category: CATEGORY_GATES, section: 'subagents', dependsOn: ['gatesEnabled', 'gatesSubagents'] },
+  {
+    key: 'cleanFetchEnabled',
+    path: ['cleanFetch', 'enabled'],
+    kind: 'boolean',
+    unit: null,
+    defaultValue: false,
+    category: CATEGORY_GATES,
+    section: 'externalContent',
+    descriptionKey: 'cleanFetchEnabledDescription',
+  },
   { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_THRESHOLDS },
   { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },
@@ -196,6 +210,18 @@ export const FIELDS: FieldDefinition[] = [
   { key: 'freeOptions', path: ['free', 'maxOptions'], kind: 'count', unit: 'options', min: 2, max: 10, step: 1, category: CATEGORY_FREE },
   { key: 'freePerMinute', path: ['free', 'maxPerMinute'], kind: 'count', unit: 'perMinute', min: 1, max: 200, step: 1, category: CATEGORY_FREE },
   { key: 'freeStateChars', path: ['free', 'maxStateChars'], kind: 'count', unit: 'chars', min: 500, max: 40000, step: 100, category: CATEGORY_FREE },
+  {
+    key: 'toolPluginAudit',
+    path: ['tools', 'pluginAudit'],
+    kind: 'boolean',
+    unit: null,
+    defaultValue: true,
+    category: CATEGORY_PLUGINS,
+    section: 'pluginTools',
+    toolName: 'systemone_plugin_audit',
+    descriptionKey: 'toolPluginAuditDescription',
+    dependsOn: 'toolsEnabled',
+  },
 ];
 
 /** Where the model list comes from; the prefix is the plugin's own route. */

@@ -92,7 +92,7 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
   tree = client.render();
 
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 12);
+  assert.equal(switches.length, 13);
   assert.deepEqual(
     switches.map((node) => node.props.label),
     [
@@ -108,9 +108,15 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
       'Run the injection filter in subagents',
       'Run the tool fit gate in subagents',
       'Run the skill fit gate in subagents',
+      'Clean HTTP fetch provider',
     ],
   );
   for (const toggle of switches) {
+    if (toggle.props.label === 'Clean HTTP fetch provider') {
+      assert.equal(toggle.props.checked, false, 'clean fetch defaults off');
+      assert.equal(toggle.props.disabled, false);
+      continue;
+    }
     assert.equal(toggle.props.checked, true);
     assert.equal(toggle.props.disabled, false);
   }
@@ -122,6 +128,10 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
   const afterOff = findAll(tree, (node) => node.type === client.natives.Switch);
   for (const node of afterOff) {
     if (node.props.label === 'Enable all gates') continue;
+    if (node.props.label === 'Clean HTTP fetch provider') {
+      assert.equal(node.props.disabled, false, 'clean fetch stays independent of the gates master');
+      continue;
+    }
     assert.equal(node.props.disabled, true, `${String(node.props.label)} disabled when all gates are off`);
   }
   const masterAfter = afterOff.find((node) => node.props.label === 'Enable all gates');
@@ -181,8 +191,14 @@ test('boolean switches default to true when the snapshot omits them and restore 
   (tab.props.onChange as (value: string) => void)('gates');
   tree = client.render({ state, mutate });
   const gateSwitches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(gateSwitches.length, 12);
-  for (const toggle of gateSwitches) assert.equal(toggle.props.checked, true);
+  assert.equal(gateSwitches.length, 13);
+  for (const toggle of gateSwitches) {
+    if (toggle.props.label === 'Clean HTTP fetch provider') {
+      assert.equal(toggle.props.checked, false, 'clean fetch defaults off when the snapshot omits it');
+      continue;
+    }
+    assert.equal(toggle.props.checked, true);
+  }
 
   const save = findAll(tree, (node) => node.type === client.natives.Button).find(
     (button) => button.props.children === 'Save',
@@ -221,6 +237,8 @@ test('boolean switches default to true when the snapshot omits them and restore 
     'tools.decide',
     'tools.toolFit',
     'tools.skillFit',
+    'tools.pluginAudit',
+    'cleanFetch.enabled',
   ]) {
     assert.ok(paths.includes(path), `restore unsets ${path}`);
   }

@@ -1,16 +1,19 @@
 /**
  * HTTP surface for the configuration form.
  *
- * The Plugins form needs three things it cannot get from the settings
- * snapshot: the list of models the configured provider actually serves, a way
- * to refresh it after the provider changes, and the recent injection filter
- * decisions for its activity panel. The host is the only side holding the API
- * key and reading the audit files, so the browser asks here.
+ * The Plugins form needs what it cannot get from the settings snapshot: the
+ * list of models the configured provider actually serves and a way to refresh
+ * it after the provider changes, the recent injection filter decisions for
+ * its activity panel, and the static plugin audit behind its Plugins tab. The
+ * host is the only side holding the API key and reading the audit files, so
+ * the browser asks here.
  *
- * The surface has two read-only endpoints: the model list and the injection
- * activity summary. The model route answers for any provider the adapter
- * registry knows, which is what keeps the selector generic: the form renders
- * whatever ids come back and never learns a provider name.
+ * The surface has three read-only endpoints: the model list, the injection
+ * activity summary and the plugin audit. The model route answers for any
+ * provider the adapter registry knows, which is what keeps the selector
+ * generic: the form renders whatever ids come back and never learns a
+ * provider name. The plugin audit stays available while the tool switches are
+ * off, because the settings page reads the scanner directly.
  *
  * Same-origin check copied from the other bundles here: the host's `/api`
  * trust fence does not cover a custom prefix.
@@ -21,6 +24,8 @@ import { adapterFor, listModels } from './ask.js';
 import { tunables } from './config-loader.js';
 import { readInjectionLog } from './injection-log.js';
 import { logDirOf } from './log.js';
+import { resolveActiveProfile } from './plugin-audit/profile.js';
+import { auditProfileDir } from './plugin-audit/scan.js';
 /** Route prefix registered on the host web server. */
 export const PREFIX = '/systemone-tools';
 let cache = { at: 0, key: '', value: undefined };
@@ -61,6 +66,24 @@ function pageOf(value) {
         return 1;
     const parsed = Number.parseInt(value, 10);
     return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+/**
+ * Build the plugin audit payload for the active profile.
+ *
+ * @param serviceOf - host service accessor, when the entry provides one.
+ * @returns the profile audit with its generation timestamp.
+ */
+function defaultAuditPayload(serviceOf) {
+    const get = serviceOf ?? (() => undefined);
+    const active = resolveActiveProfile(get);
+    const audit = auditProfileDir(active.dir);
+    return {
+        profile: active.name,
+        plugins: audit.plugins,
+        errors: audit.errors,
+        truncated: audit.truncated,
+        generatedAt: new Date().toISOString(),
+    };
 }
 /** Cache key for one provider configuration. */
 function endpointKey(config) {
@@ -162,6 +185,20 @@ export function createRouteHandler(deps) {
                 return send(res, 500, {
                     error: {
                         code: 'log-unreadable',
+                        message: String(error instanceof Error ? error.message : error).slice(0, 200),
+                    },
+                });
+            }
+        }
+        if (route === '/plugin-audit') {
+            try {
+                const payload = deps.auditPayload !== undefined ? deps.auditPayload() : defaultAuditPayload(deps.serviceOf);
+                return send(res, 200, payload);
+            }
+            catch (error) {
+                return send(res, 500, {
+                    error: {
+                        code: 'audit-unavailable',
                         message: String(error instanceof Error ? error.message : error).slice(0, 200),
                     },
                 });

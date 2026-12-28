@@ -8,7 +8,7 @@ model's head and into a separate decision call, where the answer is a probabilit
 policy: return the turn, deny the command, drop the paragraph, suggest the tools that fit the request,
 suggest the skills that fit the request.
 
-It also exposes six tools the model can call on demand. `systemone_decide` is the general case: the
+It also exposes seven tools the model can call on demand. `systemone_decide` is the general case: the
 model brings its own situation and question, reads the probabilities back, and is told to ask the human
 when the answer is not confident enough to act on. `systemone_tool_fit` ranks the tools available in the
 agent context against a user request, and `systemone_skill_fit` ranks the model-invocable skills available
@@ -44,7 +44,7 @@ Each gate also has a switch for subagent sessions in the `Subagents` subsection 
 off, every gate skips subagents regardless of the per-gate switches. A gate turned off for subagents
 skips an agent whose session header marks it as a subagent (`origin: "subagent"`, a delegation depth above
 zero, or the runtime `subagentDepth`). Root sessions, side conversations and rewind children keep every
-gate, a call without an agent keeps its gate, and the six on-demand tools stay available to subagents.
+gate, a call without an agent keeps its gate, and the seven on-demand tools stay available to subagents.
 
 ### Git and installs are carved out of the shell gate
 
@@ -173,17 +173,73 @@ its bounded excerpts on demand in a resizable log viewer, never the raw page.
 applies the deterministic rules, judges the same candidates and returns the existing `verdict`,
 `candidates`, `judged` and `blocks[]`, plus top-level `rules` and `rules` per block.
 
+### Clean HTTP fetch provider
+
+The plugin registers an optional fetch provider, `systemone-clean-http`, on the web service.
+While `cleanFetch.enabled` is off (the default) the provider reports unavailable, so it never
+makes the stock provider choice ambiguous. Turn the switch on in the `External content`
+subsection of the `Gates` tab and point `web.fetchProvider` at `systemone-clean-http` in the
+profile to use it; the switch is independent of the gates master switch.
+
+The provider keeps the built-in HTTP provider's URL validation (HTTP(S) only, no embedded
+credentials, a 2048-character ceiling), same-origin redirects, textual content-type
+handling and byte, character and time caps in the `cleanFetch` section, and additionally
+refuses literal loopback, private, CGNAT, link-local, documentation, multicast and
+IPv4-mapped destinations by host pattern, with no DNS resolution check. It adds one
+step: decoded HTML passes through a
+deterministic filter that removes non-content markup (scripts, styles, comments, SVG,
+iframes) plus advertising containers, newsletter boxes, app bars and short call-to-action
+blocks. Cleaning runs before the character cap, so a G1 article whose promotional share
+would have spent the whole budget now fits inside it. Removal is token-based with safety
+guards: structural landmarks are never removed, a block holding a large share of the page
+is kept, and a block with real prose sentences is kept. The filter favors keeping content
+over removing promotion, and any internal failure returns the page unchanged. It does not
+execute JavaScript, bypass paywalls or follow cross-origin redirects.
+
+### Static plugin audit and `systemone_plugin_audit`
+
+The plugin also carries a deterministic static scanner for installed DSH plugins. It reads
+each plugin's compiled output (`dist/` or `lib/`), `bin/`, `scripts/` and shipped skill
+text under strict size and count ceilings (`pluginAudit` in `config.json`), strips comments
+while preserving line numbers, and reports literal facts with file and line evidence:
+capabilities (`shell`, `fs-read`, `fs-write`, `network`, `credentials`, `env`, `subagent`,
+`host-runtime`, `llm`, `dynamic-code`), prompt and skill injections, install scripts,
+provenance (declared repository and whether the install spec pins an exact version or
+commit), literal destinations and secret touches.
+
+Five red-line codes mirror the standalone trust scanner: `install-script`,
+`core-tamper` (a `cordis.patch.yml` override or disable of a `@deepseek-ai/*` bundle),
+`creds-network` (credential values read while network-capable), `plaintext-http` and
+`literal-ip`. The verdict is `red` with any red line, `review` with privileged capabilities
+or a patch change, `clear` with nothing detected, and `unknown` is reserved for packages
+that could not be read (reported in `errors` instead of being silently passed). `clear`
+always means "nothing detected in this static pass", never a safety claim. The scanner calls
+no model, writes nothing and makes no network request. Evidence snippets redact
+credential-shaped literals, every collection is capped, and the tool only accepts a
+`directory` inside the active profile, the working directory or the temporary directory.
+
+`systemone_plugin_audit` exposes the same report on demand: no argument audits the active
+profile (resolved from the host profile services, then `--profile`, then `web`), `plugin`
+audits one installed plugin, and `directory` (an absolute path) audits an unpacked package
+before installation. `details: false` returns the summary without evidence rows. The
+read-only route `GET /systemone-tools/plugin-audit` feeds the `Plugins` tab of the settings
+page, which shows verdict counts and one expandable card per plugin. Both surfaces follow
+the same-origin check as the other routes; the tool follows `tools.enabled` and
+`tools.pluginAudit` and stays available while the automatic gates are off. Unlike the
+standalone scanner it replaces, there is no acknowledgement store, no feedback dialog and
+no LLM explanation: confirm a plugin by reading its evidence.
+
 ### Embedded `systemone-tools` skill
 
 While the plugin is mounted and the host exposes `ctx.skills`, the plugin registers a runtime skill named
 `systemone-tools` with the provider label `systemone-tools`. Its description triggers on System One
-tools and on the plugin's notices; its body, shipped in `assets/systemone-tools.md`, covers the six
+tools and on the plugin's notices; its body, shipped in `assets/systemone-tools.md`, covers the seven
 tools, their arguments, returns and when to call each, the automatic gates, the advisory nature of the
 fit notices, the `confirm` rule of `systemone_decide`, privacy and limits. A project skill with the same
 name takes precedence under the DSH registry rules. If the skill service is absent or the asset cannot
 be read, the plugin still mounts its gates and tools and logs a warning.
 
-Six tools the model can call on demand:
+Seven tools the model can call on demand:
 
 | Tool | Arguments | Returns |
 |---|---|---|
@@ -193,9 +249,11 @@ Six tools the model can call on demand:
 | `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold` |
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` |
 | `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` |
+| `systemone_plugin_audit` | `plugin?`, `directory?`, `details?` | `profile`, `plugins[]`, `errors[]`, `truncated` |
 
-And a tabbed settings form on the Plugins page, with `Tools`, `Gates`, `Thresholds` and `Free
-consultation` tabs; the `Gates` tab also carries the Injection activity panel.
+And a tabbed settings form on the Plugins page, with `Tools`, `Gates`, `Thresholds`, `Free
+consultation` and `Plugins` tabs; the `Gates` tab also carries the Injection activity panel,
+and the `Plugins` tab carries the static plugin audit.
 
 ## The free consultation
 
@@ -299,8 +357,9 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `injection.runInSubagents` | `true` | runs the injection filter in subagent sessions |
 | `toolFit.runInSubagents` | `true` | runs the tool fit gate in subagent sessions |
 | `skillFit.runInSubagents` | `true` | runs the skill fit gate in subagent sessions |
-| `tools.enabled` | `true` | master switch for the six model-callable tools |
-| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide`, `toolFit` and `skillFit`; takes effect on the next step |
+| `tools.enabled` | `true` | master switch for the seven model-callable tools |
+| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide`, `toolFit`, `skillFit` and `pluginAudit`; takes effect on the next step |
+| `cleanFetch.enabled` | `false` | makes the clean HTTP fetch provider usable; independent of the gates master switch |
 
 ### Thresholds
 
@@ -325,27 +384,29 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `skillFit.maxCatalogChars` | `8000` | character budget for the skill catalog sent in each decision call |
 | `skillFit.maxPerMinute` | `20` | ceiling of on-demand skill fit calls per minute, per session |
 
-The form exposes the nineteen switches (the two gate masters, the ten gate and subagent switches, the
-tools master and the six per-tool visibility switches), the fourteen numbers and the two model
-selectors. Everything else stays in YAML: `log`, `free.enabled`, the provider, the pattern lists, the
+The form exposes the twenty-one switches (the two gate masters, the ten gate and subagent switches,
+the clean fetch switch, the tools master, the six per-tool visibility switches in `Tools` and the
+plugin audit switch in `Plugins`), the fourteen numbers and the two model
+selectors. Everything else stays in YAML: `log`, `free.enabled`, the `cleanFetch` limits, the provider, the pattern lists, the
 git, install and GitHub lists, `toolFit.maxCatalogChars`, `toolFit.excludeTools`,
 `toolFit.maxPerMinute`, `skillFit.maxCatalogChars`, `skillFit.excludeSkills` and
 `skillFit.maxPerMinute`.
 
 The page opens on the `Tools` tab, which holds the tools master switch (`Enable all tools`) and the six
 per-tool switches under `Model-callable tools`, with a description for each tool; with the tools master
-off, the six per-tool switches are disabled. The `Gates` tab holds two subsections: `Automatic gates`
-contains the `Enable all gates` master and the five gate switches, and `Subagents` contains the
-`Run all gates in subagents` master and the five gate subagent switches. With the gate master off, every
+off, the six per-tool switches and the plugin audit switch are disabled. The `Gates` tab holds three subsections: `Automatic gates`
+contains the `Enable all gates` master and the five gate switches, `Subagents` contains the
+`Run all gates in subagents` master and the five gate subagent switches, and `External content`
+contains the clean fetch provider switch, which stays independent of the gates master. With the gate master off, every
 other gate control is disabled; with the subagent master off, the per-gate subagent switches are
-disabled. The `Thresholds` tab holds `model`, the ten gate numbers (including the shell risk score,
+disabled. The `Plugins` tab holds the plugin audit tool switch and the audit panel itself. The `Thresholds` tab holds `model`, the ten gate numbers (including the shell risk score,
 `toolFit.fitAbove`, `toolFit.maxTools`, `skillFit.fitAbove` and `skillFit.maxSkills`). The
 `Free consultation` tab carries `freeModel` and the four consultation numbers. Native `SegmentedTabs`
 switch the panels, and draft, status and model loading state stay in the page parent, so unsaved edits
 survive a tab switch. Below the switches in the `Gates` tab, the Injection activity panel shows
 recent filter decisions, risk, rules, measures, paginated pages and an on-demand resizable excerpt
 viewer, with an icon-only refresh action. The page root is a named inline-size container: at narrow
-panel widths the four tabs wrap into two columns with 44px targets, the sliding indicator is
+panel widths the five tabs wrap into three columns with 44px targets, the sliding indicator is
 replaced by a visible selected state, and the content keeps 12px horizontal padding. Labels, tool
 descriptions, model search strings, rule names, activity states, pagination, excerpt controls, errors
 and plugin metadata ship
@@ -486,6 +547,16 @@ tokens, a thousand verdicts cost well under two cents.
   they ignore the known synthetic DSH timeline and goal-reference notices. A third-party plugin that
   injects conversational text under `source.kind: 'user'` with a new wording can still trigger them;
   that residual limitation is the price of DSH not tagging those notices with their own source kind.
+- Cleaning has an internal time budget: a hostile deeply nested page returns partially cleaned
+  instead of stalling the host, and the byte cap is enforced while streaming when the body
+  supports a reader.
+- The clean fetch filter is conservative by design: it never removes structural landmarks, large
+  blocks or blocks with prose, so some advertising survives. It does not execute JavaScript,
+  bypass paywalls or follow cross-origin redirects, and its limits are read at mount time.
+- The plugin audit is static: dynamically built URLs, computed imports, obfuscated code and bare
+  package imports (`import 'lodash'`) are invisible to it, and skill prose is sized, never judged
+  for intent. Running it inside the host audits plugins that already loaded; for a pre-install
+  check, extract the package and pass its directory to `systemone_plugin_audit` instead.
 - The hooks and `agent.steer` are DSH internals, not a stable public API. Run `npm test` after upgrading.
 
 ## License

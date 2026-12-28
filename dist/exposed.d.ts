@@ -8,6 +8,7 @@ export interface RegisterToolsDependencies {
     record: (entry: Record<string, unknown>) => void;
     listTools: (agent?: AgentLike) => unknown[];
     skillsOf: () => SkillRegistryService | undefined;
+    serviceOf?: (name: string) => unknown;
 }
 /**
  * Register the tools on `ctx.tools` and return the sync and dispose handles.

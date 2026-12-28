@@ -17,6 +17,7 @@
  * @module @kara/dsh-systemone-tools
  */
 import fs from 'node:fs';
+import { CleanFetchProvider, resolveCleanFetchLimits } from './clean-fetch/provider.js';
 import { Config } from './config.js';
 import { mountBashRiskGate } from './gates/bash-risk.js';
 import { mountConclusionGate } from './gates/conclusion.js';
@@ -28,6 +29,8 @@ import { registerInjectionGuidance } from './injection-prompt.js';
 import { liveConfig, resetLiveConfig } from './live.js';
 import { logDirOf, makeRecorder } from './log.js';
 import { plain } from './plain.js';
+import { resolveActiveProfile } from './plugin-audit/profile.js';
+import { auditProfileDir } from './plugin-audit/scan.js';
 import { PREFIX, createRouteHandler } from './route.js';
 import { registerTools } from './exposed.js';
 import { registerSystemoneSkill } from './skill.js';
@@ -85,6 +88,8 @@ export function apply(ctx, applied) {
             skillFitInSubagents: config.skillFit?.runInSubagents !== false,
             free: config.free?.enabled === true,
             tools: config.tools?.enabled === true,
+            cleanFetch: config.cleanFetch?.enabled === true,
+            pluginAudit: config.tools?.pluginAudit !== false,
         });
     }
     catch (error) {
@@ -125,6 +130,32 @@ export function apply(ctx, applied) {
                         configOf,
                         apiKey: () => resolveKey(ctx, configOf().apiKeyEnv),
                         version: VERSION,
+                        serviceOf: (serviceName) => {
+                            try {
+                                return ctx.get?.(serviceName);
+                            }
+                            catch {
+                                return undefined;
+                            }
+                        },
+                        auditPayload: () => {
+                            const active = resolveActiveProfile((serviceName) => {
+                                try {
+                                    return ctx.get?.(serviceName);
+                                }
+                                catch {
+                                    return undefined;
+                                }
+                            });
+                            const audit = auditProfileDir(active.dir);
+                            return {
+                                profile: active.name,
+                                plugins: audit.plugins,
+                                errors: audit.errors,
+                                truncated: audit.truncated,
+                                generatedAt: new Date().toISOString(),
+                            };
+                        },
                     });
                     return scope.webServer?.register({ kind: 'prefix', path: PREFIX, handler });
                 };
@@ -188,6 +219,14 @@ export function apply(ctx, applied) {
             record: recordDecision,
             listTools,
             skillsOf: () => skillsService,
+            serviceOf: (serviceName) => {
+                try {
+                    return ctx.get?.(serviceName);
+                }
+                catch {
+                    return undefined;
+                }
+            },
         });
         syncTools = handle.sync;
         syncTools();
@@ -220,5 +259,36 @@ export function apply(ctx, applied) {
     }
     catch (error) {
         logger?.warn?.(`skill registration failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    // The clean fetch provider is optional in the same way as the tools and
+    // the skill: without a web service the gates and tools still mount. The
+    // provider reports unavailable while its switch is off, so registering it
+    // never makes the stock choice ambiguous; the enabled switch is read
+    // live on every availability check.
+    /** Mount the clean fetch provider on an injected web scope. */
+    const mountWeb = (webCtx) => {
+        if (webCtx.web === undefined)
+            return;
+        const provider = new CleanFetchProvider({
+            limits: resolveCleanFetchLimits(configOf().cleanFetch),
+            isEnabled: () => configOf().cleanFetch?.enabled === true,
+        });
+        try {
+            const dispose = webCtx.web.registerFetchProvider(provider);
+            return typeof dispose === 'function' ? dispose : undefined;
+        }
+        catch (error) {
+            logger?.warn?.(`clean fetch provider failed: ${error instanceof Error ? error.message : String(error)}`);
+            return undefined;
+        }
+    };
+    try {
+        if (typeof ctx.inject === 'function')
+            ctx.inject(['web'], mountWeb);
+        else if (ctx.web !== undefined)
+            mountWeb(ctx);
+    }
+    catch (error) {
+        logger?.warn?.(`clean fetch provider failed: ${error instanceof Error ? error.message : String(error)}`);
     }
 }

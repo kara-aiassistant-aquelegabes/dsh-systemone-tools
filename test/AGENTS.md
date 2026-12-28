@@ -17,20 +17,30 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `baseState` | 10-23 | none | Base config snapshot used by the page tests. |
-| `setup` | 31-67 | `options: { fetchImpl?: FetchStub; bindT?: (key: string) => string; t?: (key: string) => string; mutate?: (ops: unknown[], revision: number \| undefined) => unknown; } = {}` | Wire the loaded client with appliers and a render helper. |
-| `setup.render` | 48-65 | `props: RenderOptions = {}` | Render the page with the given form options. |
-| `walk` | 75-87 | `node: unknown, visit: (node: TestNode) => void` | Visit every rendered node depth-first. |
-| `findAll` | 96-102 | `root: unknown, predicate: (node: TestNode) => boolean` | Find every rendered node matching a predicate. |
-| `settle` | 105-107 | none | Wait one turn of the event loop so fetch promises settle. |
-| `fieldKeys` | 115-119 | `root: unknown` | Read the `data-field` keys of the rendered tree in order. |
-| `nativeInput` | 129-131 | `root: unknown, natives: NativeStubs, id: string` | Find one native Input stub by id. |
+| `baseState` | 10-24 | none | Base config snapshot used by the page tests. |
+| `setup` | 32-68 | `options: { fetchImpl?: FetchStub; bindT?: (key: string) => string; t?: (key: string) => string; mutate?: (ops: unknown[], revision: number \| undefined) => unknown; } = {}` | Wire the loaded client with appliers and a render helper. |
+| `setup.render` | 49-66 | `props: RenderOptions = {}` | Render the page with the given form options. |
+| `walk` | 76-88 | `node: unknown, visit: (node: TestNode) => void` | Visit every rendered node depth-first. |
+| `findAll` | 97-103 | `root: unknown, predicate: (node: TestNode) => boolean` | Find every rendered node matching a predicate. |
+| `settle` | 106-108 | none | Wait one turn of the event loop so fetch promises settle. |
+| `fieldKeys` | 116-120 | `root: unknown` | Read the `data-field` keys of the rendered tree in order. |
+| `nativeInput` | 130-132 | `root: unknown, natives: NativeStubs, id: string` | Find one native Input stub by id. |
 
 ### `client-model.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `t` | 223-223 | `key: string` | Translate a key by echoing it with a test prefix-free form. |
+
+### `client-plugin-audit.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `auditPayload` | 9-43 | none | Audit route payload with one red and one review plugin. |
+| `routedFetch` | 46-51 | `input: unknown` | Fetch stub answering the models route and the audit route by URL. |
+| `textOf` | 54-60 | `root: unknown` | Read the joined text of every descendant of one node. |
+| `panelComponent` | 68-71 | `client: ReturnType<typeof setup>` | Render the audit panel component directly, as the activity tests do. |
+| `renderPanel` | 74-81 | `client: ReturnType<typeof setup>` | Render the audit panel twice so its fetch effect settles into state. |
 
 ### `client-registration.ts`
 
@@ -75,8 +85,8 @@
 | --- | --- | --- | --- |
 | `mutate` | 11-14 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
 | `byLabel` | 43-43 | `label: string` | Find one switch by its accessible label. |
-| `mutate` | 153-156 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
-| `mutate` | 232-232 | none | Reject the form mutation to exercise the failure path. |
+| `mutate` | 163-166 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
+| `mutate` | 250-250 | none | Reject the form mutation to exercise the failure path. |
 
 ### `fake-skills.ts`
 
@@ -90,7 +100,7 @@
 | --- | --- | --- | --- |
 | `startFake` | 29-62 | none | A fake decision endpoint answering the probability set a case declared. |
 | `createFakeContext` | 69-158 | none | Create a fresh plugin context double. |
-| `createFakeContext.runner` | 138-140 | none | Run the disposer returned by the effect callback. |
+| `createFakeContext.runner` | 140-140 | none | Run the disposer returned by the effect callback. |
 | `chainHandlers` | 166-183 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
 | `chainHandlers.dispatch` | 170-180 | `position: number` | Run one listener and hand the continuation to the next listener. |
 | `applyPlugin` | 191-193 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
@@ -117,6 +127,18 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `runBashChecks` | 19-173 | `env: SelftestEnv` | Run the shell risk gate and privacy checks. |
+
+### `selftest-clean-fetch.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `fakeResponse` | 31-45 | `status: number, body: string \| Uint8Array, headers: Record<string, string>` | Build one fake response from a body text and headers. |
+| `fakeFetchOf` | 48-56 | `responder: (url: string, call: number) => FakeResponseLike` | Wrap a responder in a fetch function that counts its calls. |
+| `fakeFetchOf.fetchFn` | 51-54 | `input` | Count one call and answer it through the responder. |
+| `runCleanFetchChecks` | 86-342 | `env: Pick<SelftestEnv, 'failures'>` | Run the clean fetch checks. |
+| `runCleanFetchChecks.check` | 89-91 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runCleanFetchChecks.slowFetch` | 272-276 | `_input, init` | The timeout aborts a slow fetch. |
+| `runCleanFetchChecks.streamFetch` | 292-318 | none | Answer with a chunked reader body that refuses buffering. |
 
 ### `selftest-conclusion.ts`
 
@@ -166,6 +188,17 @@
 | --- | --- | --- | --- |
 | `runLiveChecks` | 16-97 | `env: SelftestEnv` | Run the live switch, circuit breaker and log checks. |
 | `runLiveChecks.syncSwitch` | 39-42 | none | Apply a live settings value and fire the volatile update hook. |
+
+### `selftest-plugin-audit.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `writeFixture` | 25-29 | `root: string, relative: string, content: string` | Write one fixture file, creating parent folders as needed. |
+| `pluginDir` | 32-37 | `root: string, name: string, files: Record<string, string>` | Create one synthetic plugin directory with the given files. |
+| `runPluginAuditChecks` | 44-387 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
+| `runPluginAuditChecks.check` | 47-49 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runPluginAuditChecks.serviceOf` | 341-342 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
+| `runPluginAuditChecks.leakService` | 360-361 | `name: string` | Tool and route payload errors hide the absolute profile directory. |
 
 ### `selftest-route.ts`
 

@@ -20,7 +20,9 @@ import { runGateMasterChecks } from './selftest-gates.ts';
 import { runInjectionChecks } from './selftest-injection.ts';
 import { runInjectionLogChecks } from './selftest-injection-log.ts';
 import { runInjectionModuleChecks } from './selftest-injection-module.ts';
+import { runCleanFetchChecks } from './selftest-clean-fetch.ts';
 import { runLiveChecks } from './selftest-live.ts';
+import { runPluginAuditChecks } from './selftest-plugin-audit.ts';
 import { runRouteChecks } from './selftest-route.ts';
 import { runSettingsChecks } from './selftest-settings.ts';
 import { runSkillFitChecks } from './selftest-skill-fit.ts';
@@ -105,6 +107,7 @@ const expectedTools = [
   'systemone_decide',
   'systemone_tool_fit',
   'systemone_skill_fit',
+  'systemone_plugin_audit',
 ];
 const missingTools = expectedTools.filter((name) => !ctx.registered.has(name));
 if (missingTools.length > 0) {
@@ -137,6 +140,8 @@ await runInjectionLogChecks(env);
 await runToolFitChecks(env);
 await runSkillFitChecks(env);
 await runLiveChecks(env);
+await runCleanFetchChecks(env);
+await runPluginAuditChecks(env);
 
 fake.server.close();
 fs.rmSync(logDir, { recursive: true, force: true });

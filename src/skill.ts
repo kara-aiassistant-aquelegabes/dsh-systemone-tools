@@ -1,9 +1,10 @@
 /**
  * Embedded `systemone-tools` skill.
  *
- * The plugin registers one runtime skill explaining the six System One tools
- * and the automatic gates. The body ships as a packaged asset and is read on
- * mount, so the skill catalog shows the current text without a rebuild.
+ * The plugin registers one runtime skill explaining the seven System One
+ * tools and the automatic gates. The body ships as a packaged asset and is
+ * read on mount, so the skill catalog shows the current text without a
+ * rebuild.
  */
 import fs from 'node:fs';
 import type { Logger, PluginContext } from './types.js';
@@ -13,7 +14,7 @@ export const SKILL_NAME = 'systemone-tools';
 
 /** Trigger description shown in the session catalog. */
 export const SKILL_DESCRIPTION =
-  'Use when deciding whether to call a System One tool (systemone_command_risk, systemone_conclusion_check, systemone_injection_scan, systemone_decide, systemone_tool_fit, systemone_skill_fit) or when a System One tool-fit, skill-fit or conclusion notice appears. Explains each tool, when it can be used, what it returns and when a probability is not worth a call.';
+  'Use when deciding whether to call one of the seven System One tools (systemone_command_risk, systemone_conclusion_check, systemone_injection_scan, systemone_decide, systemone_tool_fit, systemone_skill_fit, systemone_plugin_audit), when you installed or are about to install a plugin and need a static audit, or when a System One tool-fit, skill-fit or conclusion notice appears. Explains each tool, when to use it, what it returns and when a probability is not worth a call.';
 
 /** Packaged skill body path. */
 const SKILL_BODY_URL = new URL('../assets/systemone-tools.md', import.meta.url);
