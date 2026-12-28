@@ -8,7 +8,9 @@
  *
  * @module @kara/dsh-systemone-tools/plugin-audit/rules
  */
-import type { AuditEvidence, AuditInjection, Capability, Destination, SecretTouch } from './types.js';
+import type { AuditEvidence, AuditInjection, Capability, SecretTouch } from './types.js';
+
+export { isLocalOrDocumentationHost, isPrivateOrLoopbackIpv4, scanDestinations } from './destinations.js';
 
 /** One capability rule: a call-site pattern and its stable rule id. */
 export interface CapabilityRule {
@@ -20,13 +22,16 @@ export interface CapabilityRule {
 /** Capability rules, matched against comment-stripped source lines. */
 export const CAPABILITY_RULES: readonly CapabilityRule[] = [
   { capability: 'shell', rule: 'shell-child-process', pattern: /\b(child_process|execSync|execFileSync|spawnSync|spawn|execFile)\s*\(/ },
+  { capability: 'shell', rule: 'shell-exec-call', pattern: /(?<![.\w$])(exec|fork)\s*\(/ },
+  { capability: 'shell', rule: 'shell-child-process-method', pattern: /\bchild_process\s*\.\s*(exec|execSync|execFile|execFileSync|spawn|spawnSync|fork)\s*\(/ },
   { capability: 'shell', rule: 'shell-bun-spawn', pattern: /\bBun\s*\.\s*spawn\b/ },
   { capability: 'fs-read', rule: 'fs-read-call', pattern: /\b(readFile|readFileSync|createReadStream|readdir|readdirSync|statSync|existsSync|realpathSync|lstatSync)\s*\(/ },
   { capability: 'fs-write', rule: 'fs-write-call', pattern: /\b(writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|mkdir|mkdirSync|rename|renameSync|unlink|unlinkSync|rmSync|cpSync|copyFileSync)\s*\(/ },
   { capability: 'network', rule: 'network-fetch-call', pattern: /\b(fetch|axios|got|ofetch)\s*\(/ },
+  { capability: 'network', rule: 'network-client-method', pattern: /\b(axios|got|ofetch)\s*(?:\.|\?\.)\s*(get|post|put|patch|delete|head|request)\s*\(/ },
   { capability: 'network', rule: 'network-http-module', pattern: /\b(http|https)\s*\.\s*(request|get)\s*\(/ },
   { capability: 'network', rule: 'network-websocket', pattern: /\b(WebSocket|XMLHttpRequest)\b/ },
-  { capability: 'credentials', rule: 'credentials-value-read', pattern: /\bcredentials\s*\.\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/ },
+  { capability: 'credentials', rule: 'credentials-value-read', pattern: /\bcredentials\s*(?:\.|\?\.)\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/ },
   { capability: 'credentials', rule: 'credentials-keytar', pattern: /\b(getPassword|findCredentials)\s*\(/ },
   { capability: 'env', rule: 'env-read', pattern: /\bprocess\s*\.\s*env\b/ },
   { capability: 'subagent', rule: 'subagent-spawn', pattern: /\b(subagent|spawnAgent|delegateAgent)\s*\(/ },
@@ -43,12 +48,6 @@ const SECRET_ENV_NAME = /KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|AUTH/i;
 
 /** File path shapes that point at credential material. */
 const SECRET_PATH_SHAPE = /(\.ssh|\.aws|\.gnupg|\.kube|\.docker|id_rsa|\.netrc|\.env\b|credentials)/i;
-
-/** One literal URL in source, with scheme and host (or bracketed IPv6) captured. */
-const URL_LITERAL = /\b(https?):\/\/(\[[^\]\s]+\]|[A-Za-z0-9.\-]+(?::\d+)?)/gi;
-
-/** One literal IPv4 address in source. */
-const IPV4_LITERAL = /\b(\d{1,3}(?:\.\d{1,3}){3})\b/g;
 
 /** Words after which a slash opens a regex literal instead of dividing. */
 const REGEX_PREFIX_WORDS: ReadonlySet<string> = new Set([
@@ -239,85 +238,12 @@ export function scanPromptRegistrations(file: string, stripped: string): AuditIn
     const line = lines[index] ?? '';
     const where = `${file}:${index + 1}`;
     const bytes = Buffer.byteLength(line, 'utf8');
-    if (/\bctx\s*\.\s*skills\s*\.\s*register\s*\(/.test(line)) {
+    if (/(?:\bctx\s*\.\s*skills|\bskillsService)\s*(?:\.|\?\.)\s*register\s*\(/.test(line)) {
       findings.push({ kind: 'skill', detail: `registers a runtime skill (${where})`, bytes });
     } else if (/system-prompt\/assemble/.test(line)) {
       findings.push({ kind: 'system-prompt', detail: `hooks the system-prompt assembly (${where})`, bytes });
-    } else if (/\bsystemPrompt\b|\bsystem_prompt\b/.test(line)) {
+    } else if (/\b(?:systemPrompt|system_prompt)\s*(?:\.|\?\.)\s*[\w$]+\s*\(/.test(line)) {
       findings.push({ kind: 'system-prompt', detail: `registers a system prompt (${where})`, bytes });
-    }
-  }
-  return findings;
-}
-
-/**
- * Whether a host name only ever names this machine or documentation space.
- *
- * @param host - the literal host from a URL.
- * @returns true for loopback, private, local and documentation hosts.
- */
-export function isLocalOrDocumentationHost(host: string): boolean {
-  const lower = host.toLowerCase().replace(/^\[|\]$/g, '');
-  if (lower === 'localhost' || lower.endsWith('.localhost') || lower.endsWith('.local')) return true;
-  if (lower === '::1' || lower === '::') return true;
-  if (/^fe[89ab][0-9a-f]:/i.test(lower) || /^f[cd][0-9a-f]{2}:/i.test(lower)) return true;
-  if (lower.startsWith('2001:db8:') || lower === '2001:db8::1') return true;
-  if (/\.(example|invalid|test)$/.test(lower)) return true;
-  return isPrivateOrLoopbackIpv4(lower);
-}
-
-/**
- * Whether an IPv4 literal is loopback, private or otherwise not a public peer.
- *
- * @param ip - the dotted quad.
- * @returns true when the address is not a public unicast destination.
- */
-export function isPrivateOrLoopbackIpv4(ip: string): boolean {
-  const parts = ip.split('.');
-  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255)) return false;
-  const first = Number(parts[0]);
-  const second = Number(parts[1]);
-  if (first === 0 || first === 127 || first === 10) return true;
-  if (first === 192 && second === 168) return true;
-  if (first === 172 && second >= 16 && second <= 31) return true;
-  if (first === 169 && second === 254) return true;
-  if (ip === '192.0.2.1' || ip.startsWith('198.51.100.') || ip.startsWith('203.0.113.')) return true;
-  return false;
-}
-
-/**
- * Find literal destinations in one stripped source file.
- *
- * @param file - path relative to the package root.
- * @param stripped - comment-stripped source text.
- * @returns one destination finding per literal occurrence.
- */
-export function scanDestinations(file: string, stripped: string): Destination[] {
-  const findings: Destination[] = [];
-  const lines = stripped.split('\n');
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
-    URL_LITERAL.lastIndex = 0;
-    for (let match = URL_LITERAL.exec(line); match !== null; match = URL_LITERAL.exec(line)) {
-      const scheme = match[1] ?? 'https';
-      const hostPort = match[2] ?? '';
-      const bracketed = hostPort.startsWith('[');
-      const host = (bracketed ? hostPort.slice(1, hostPort.indexOf(']')) : hostPort.split(':')[0] ?? hostPort).toLowerCase();
-      const isIpv6 = bracketed || host.includes(':');
-      const kind: Destination['kind'] = isLocalOrDocumentationHost(host)
-        ? 'loopback'
-        : isIpv6
-          ? 'ip'
-          : scheme === 'http'
-            ? 'http-host'
-            : 'https-host';
-      findings.push({ kind, value: host, file, line: index + 1 });
-    }
-    IPV4_LITERAL.lastIndex = 0;
-    for (let match = IPV4_LITERAL.exec(line); match !== null; match = IPV4_LITERAL.exec(line)) {
-      const ip = match[1] ?? '';
-      if (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) continue;
-      findings.push({ kind: isPrivateOrLoopbackIpv4(ip) ? 'private-ip' : 'ip', value: ip, file, line: index + 1 });
     }
   }
   return findings;
@@ -343,7 +269,7 @@ export function scanSecretTouches(file: string, stripped: string): SecretTouch[]
       if (SECRET_ENV_NAME.test(name)) touches.push({ kind: 'env-key', value: name, file, line: lineNumber });
     }
 
-    if (/\bcredentials\s*\.\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/.test(line) || /\b(getPassword|findCredentials)\s*\(/.test(line)) {
+    if (/\bcredentials\s*(?:\.|\?\.)\s*(resolve|read|readRecord|get[A-Z]\w*)\s*\(/.test(line) || /\b(getPassword|findCredentials)\s*\(/.test(line)) {
       touches.push({ kind: 'api', value: 'credentials-value', file, line: lineNumber });
     }
 

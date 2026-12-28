@@ -116,7 +116,7 @@ export function buildAuditToolDefinition(deps: AuditToolDependencies): Record<st
             });
           }
           try {
-            const report = auditPluginDir(directory, 'directory');
+            const report = auditPluginDir(resolvedDirectory, 'directory');
             return jsonSafe({
               profile: '',
               plugins: [details ? report : summarize(report)],

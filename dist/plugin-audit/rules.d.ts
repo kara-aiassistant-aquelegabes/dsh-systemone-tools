@@ -8,7 +8,8 @@
  *
  * @module @kara/dsh-systemone-tools/plugin-audit/rules
  */
-import type { AuditEvidence, AuditInjection, Capability, Destination, SecretTouch } from './types.js';
+import type { AuditEvidence, AuditInjection, Capability, SecretTouch } from './types.js';
+export { isLocalOrDocumentationHost, isPrivateOrLoopbackIpv4, scanDestinations } from './destinations.js';
 /** One capability rule: a call-site pattern and its stable rule id. */
 export interface CapabilityRule {
     readonly capability: Capability;
@@ -47,28 +48,6 @@ export declare function scanCapabilities(file: string, stripped: string, maxSnip
  * @returns one injection finding per registering line, with its kind.
  */
 export declare function scanPromptRegistrations(file: string, stripped: string): AuditInjection[];
-/**
- * Whether a host name only ever names this machine or documentation space.
- *
- * @param host - the literal host from a URL.
- * @returns true for loopback, private, local and documentation hosts.
- */
-export declare function isLocalOrDocumentationHost(host: string): boolean;
-/**
- * Whether an IPv4 literal is loopback, private or otherwise not a public peer.
- *
- * @param ip - the dotted quad.
- * @returns true when the address is not a public unicast destination.
- */
-export declare function isPrivateOrLoopbackIpv4(ip: string): boolean;
-/**
- * Find literal destinations in one stripped source file.
- *
- * @param file - path relative to the package root.
- * @param stripped - comment-stripped source text.
- * @returns one destination finding per literal occurrence.
- */
-export declare function scanDestinations(file: string, stripped: string): Destination[];
 /**
  * Find secret touches in one stripped source file.
  *

@@ -104,7 +104,7 @@ export function buildAuditToolDefinition(deps) {
                         });
                     }
                     try {
-                        const report = auditPluginDir(directory, 'directory');
+                        const report = auditPluginDir(resolvedDirectory, 'directory');
                         return jsonSafe({
                             profile: '',
                             plugins: [details ? report : summarize(report)],

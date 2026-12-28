@@ -1,9 +1,9 @@
 /**
  * File collection for the static plugin scanner.
  *
- * Reads the compiled output when present (dist/ or lib/), plus bin/,
- * scripts/ and shipped skill directories, under strict size and count
- * ceilings. Pure reads: nothing here executes or writes.
+ * Reads the compiled output when present (dist/ and lib/), plus bin/,
+ * scripts/, assets/ and shipped skill directories, under strict size and
+ * count ceilings. Pure reads: nothing here executes or writes.
  *
  * @module @kara/dsh-systemone-tools/plugin-audit/collect
  */
@@ -17,6 +17,8 @@ const CODE_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '
 const SKIP_DIRS = new Set([
     'node_modules', '.git', '.pnpm', '.history', 'test', 'tests', '__tests__', 'spec', 'coverage', 'docs', 'examples', '.github',
 ]);
+/** Largest package.json the scanner parses. */
+const MANIFEST_MAX_BYTES = 512 * 1024;
 /**
  * Resolve effective scan limits from options or the immutable constants.
  *
@@ -36,7 +38,17 @@ function isSkillPath(relative) {
     return /(^|\/)(skills?|prompts?)(\/|$)/i.test(relative)
         || /SKILL\.md$/i.test(relative)
         || /\.prompt$/i.test(relative)
-        || /(^|\/)instructions\.md$/i.test(relative);
+        || /(^|\/)instructions\.md$/i.test(relative)
+        || (/\.md$/i.test(relative) && /(^|\/)assets(\/|$)/i.test(relative));
+}
+/**
+ * Whether a package-relative path resolves outside the package root.
+ *
+ * @param relative - path relative to the canonical package root.
+ * @returns true when the path climbs out or is absolute.
+ */
+function escapesPackage(relative) {
+    return relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
 }
 /**
  * Collect scannable files from one package directory.
@@ -50,13 +62,23 @@ export function collectFiles(dir, manifest, limits) {
     const sources = new Map();
     const skills = new Map();
     const notes = [];
+    const base = (() => {
+        try {
+            return fs.realpathSync(dir);
+        }
+        catch {
+            return path.resolve(dir);
+        }
+    })();
     let budgetFiles = 0;
     let skippedOversize = 0;
     let truncated = false;
     /** Read one file into the code or skill bucket when it fits the budget. */
     const take = (absolute) => {
-        const relative = path.relative(dir, absolute).split(path.sep).join('/');
+        const relative = path.relative(base, absolute).split(path.sep).join('/');
         if (sources.has(relative) || skills.has(relative))
+            return;
+        if (/\.d\.[cm]?ts$/i.test(absolute))
             return;
         const extension = path.extname(absolute).toLowerCase();
         const skill = isSkillPath(relative);
@@ -124,9 +146,9 @@ export function collectFiles(dir, manifest, limits) {
                     }
                     if (!targetStat.isFile())
                         continue;
-                    const targetRelative = path.relative(dir, realTarget);
-                    if (targetRelative.startsWith(`..${path.sep}`) || targetRelative === '..' || path.isAbsolute(targetRelative)) {
-                        const linkRelative = path.relative(dir, absolute).split(path.sep).join('/');
+                    const targetRelative = path.relative(base, realTarget);
+                    if (escapesPackage(targetRelative)) {
+                        const linkRelative = path.relative(base, absolute).split(path.sep).join('/');
                         notes.push(`symlink escapes package: ${linkRelative}`);
                         continue;
                     }
@@ -139,25 +161,39 @@ export function collectFiles(dir, manifest, limits) {
         }
     };
     const roots = [];
-    if (fs.existsSync(path.join(dir, 'dist')))
-        roots.push('dist');
-    else if (fs.existsSync(path.join(dir, 'lib')))
-        roots.push('lib');
-    else
+    for (const candidate of ['dist', 'lib']) {
+        if (fs.existsSync(path.join(base, candidate)))
+            roots.push(candidate);
+    }
+    if (roots.length === 0)
         roots.push('.');
-    for (const extra of ['bin', 'scripts', 'skills', 'prompts']) {
-        if (fs.existsSync(path.join(dir, extra)) && !roots.includes(extra))
+    for (const extra of ['bin', 'scripts', 'skills', 'prompts', 'assets']) {
+        if (fs.existsSync(path.join(base, extra)) && !roots.includes(extra))
             roots.push(extra);
     }
-    for (const root of roots)
-        walk(path.join(dir, root));
+    for (const rootName of roots) {
+        const rootAbs = path.join(base, rootName);
+        let realRoot;
+        try {
+            realRoot = fs.realpathSync(rootAbs);
+        }
+        catch {
+            continue;
+        }
+        if (escapesPackage(path.relative(base, realRoot))) {
+            const label = path.relative(base, rootAbs).split(path.sep).join('/') || '.';
+            notes.push(`symlink escapes package: ${label}`);
+            continue;
+        }
+        walk(rootAbs);
+    }
     // The declared entry always counts, even outside the walked roots, but
     // never when it resolves outside the package.
     const mainEntry = typeof manifest.main === 'string' ? manifest.main : undefined;
     if (mainEntry !== undefined && mainEntry.trim() !== '') {
-        const absolute = path.resolve(dir, mainEntry);
-        const entryRelative = path.relative(dir, absolute);
-        if (entryRelative.startsWith(`..${path.sep}`) || entryRelative === '..' || path.isAbsolute(entryRelative)) {
+        const absolute = path.resolve(base, mainEntry);
+        const entryRelative = path.relative(base, absolute);
+        if (escapesPackage(entryRelative)) {
             notes.push(`declared entry escapes package: ${mainEntry}`);
         }
         else if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) {
@@ -178,8 +214,13 @@ export function collectFiles(dir, manifest, limits) {
  * @returns the manifest record, empty when unreadable.
  */
 export function readManifest(dir, notes) {
+    const manifestPath = path.join(dir, 'package.json');
     try {
-        const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+        if (fs.statSync(manifestPath).size > MANIFEST_MAX_BYTES) {
+            notes.push('manifest unreadable: package.json above the 512 KiB scan limit');
+            return {};
+        }
+        const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
         if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
             notes.push('manifest unreadable: package.json is not an object');
             return {};

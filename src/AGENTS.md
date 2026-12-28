@@ -152,16 +152,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `send` | 72-79 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
-| `trusted` | 82-95 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
-| `pageOf` | 103-107 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
-| `defaultAuditPayload` | 115-126 | `serviceOf: ((name: string) => unknown) \| undefined` | Build the plugin audit payload for the active profile. |
-| `endpointKey` | 129-131 | `config: ConfigShape` | Cache key for one provider configuration. |
-| `knownIds` | 134-137 | `config: ConfigShape` | Adapter ids known without asking the provider. |
-| `modelsPayload` | 140-194 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
-| `createRouteHandler` | 202-284 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; serviceOf?: (name: string) => unknown; auditPayload?: () => unknown; }` | Build the route handler for the model list endpoint. |
-| `createRouteHandler.handler` | 210-282 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
-| `resetRouteCache` | 287-289 | none | Clear the route cache (tests only). |
+| `send` | 75-82 | `res: HttpResponseLike, status: number, payload: unknown` | Send one JSON response without caching. |
+| `trusted` | 85-98 | `req: HttpRequestLike` | Whether the request comes from the same origin as the host page. |
+| `pageOf` | 106-110 | `value: string \| null` | Parse a 1-based page query value, defaulting to 1. |
+| `defaultAuditPayload` | 118-129 | `serviceOf: ((name: string) => unknown) \| undefined` | Build the plugin audit payload for the active profile. |
+| `endpointKey` | 132-134 | `config: ConfigShape` | Cache key for one provider configuration. |
+| `knownIds` | 137-140 | `config: ConfigShape` | Adapter ids known without asking the provider. |
+| `modelsPayload` | 143-197 | `options: { config: ConfigShape; secret: string \| undefined; version: string; }` | Query the provider and assemble the model list payload. |
+| `createRouteHandler` | 205-283 | `deps: { configOf: () => ConfigShape; apiKey: () => Promise<string \| undefined>; version: string; serviceOf?: (name: string) => unknown; auditPayload?: () => unknown; }` | Build the route handler for the model list endpoint. |
+| `createRouteHandler.handler` | 213-281 | `rawReq: unknown, rawRes: unknown` | Handle one HTTP request for the /systemone-tools prefix. |
+| `resetRouteCache` | 286-288 | none | Clear the route cache (tests only). |
 
 ### `session.ts`
 

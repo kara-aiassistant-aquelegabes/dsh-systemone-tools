@@ -193,12 +193,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `writeFixture` | 23-27 | `root: string, relative: string, content: string` | Write one fixture file, creating parent folders as needed. |
-| `pluginDir` | 30-35 | `root: string, name: string, files: Record<string, string>` | Create one synthetic plugin directory with the given files. |
-| `runPluginAuditChecks` | 42-386 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
-| `runPluginAuditChecks.check` | 45-47 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
-| `runPluginAuditChecks.serviceOf` | 323-324 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
-| `runPluginAuditChecks.leakService` | 346-347 | `name: string` | Tool and route payload errors hide the absolute profile directory. |
+| `writeFixture` | 25-29 | `root: string, relative: string, content: string` | Write one fixture file, creating parent folders as needed. |
+| `pluginDir` | 32-37 | `root: string, name: string, files: Record<string, string>` | Create one synthetic plugin directory with the given files. |
+| `runPluginAuditChecks` | 44-387 | `env: Pick<SelftestEnv, 'failures'>` | Run the plugin audit checks. |
+| `runPluginAuditChecks.check` | 47-49 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runPluginAuditChecks.serviceOf` | 341-342 | `name: string` | The tool audits a directory and can summarize without evidence rows. |
+| `runPluginAuditChecks.leakService` | 360-361 | `name: string` | Tool and route payload errors hide the absolute profile directory. |
 
 ### `selftest-route.ts`
 

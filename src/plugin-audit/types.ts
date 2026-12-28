@@ -50,7 +50,7 @@ export interface RedLine {
 
 /** What a plugin injects into the host or the model's context. */
 export interface AuditInjection {
-  readonly kind: 'override' | 'disable' | 'system-prompt' | 'skill';
+  readonly kind: 'override' | 'disable' | 'insert' | 'system-prompt' | 'skill';
   readonly detail: string;
   readonly path?: string;
   readonly bytes: number;

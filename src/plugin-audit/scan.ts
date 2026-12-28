@@ -1,24 +1,25 @@
 /**
  * Static audit of one plugin package and of a whole profile.
  *
- * Collection reads the compiled output when present (`dist/` or `lib/`),
- * plus `bin/`, `scripts/` and shipped skill directories, under strict size
- * and count ceilings. The verdict follows the red lines only: a plugin with
- * privileges but no red line asks for review, and `clear` is reported as
- * "nothing detected in this static pass", never as a safety claim.
+ * Collection reads the compiled output when present (`dist/` and `lib/`),
+ * plus `bin/`, `scripts/`, `assets/` and shipped skill directories, under
+ * strict size and count ceilings. The verdict is `red` with any red line,
+ * `review` with capabilities or injections, and `clear` only when nothing
+ * was detected; `clear` is reported as "nothing detected in this static
+ * pass", never as a safety claim.
  *
  * @module @kara/dsh-systemone-tools/plugin-audit/scan
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { load as loadYaml } from 'js-yaml';
+import { CORE_SCHEMA, Type, load as loadYaml } from 'js-yaml';
 import { collectFiles, limitsOf, readManifest, type AuditOptions } from './collect.js';
+import { scanDestinations } from './destinations.js';
 import { readInstalled } from './profile.js';
 import {
   isPinnedSpec,
   repositoryHref,
   scanCapabilities,
-  scanDestinations,
   scanPromptRegistrations,
   scanSecretTouches,
   stripComments,
@@ -38,6 +39,15 @@ import {
 
 /** Scripts npm runs at install time on the consumer's machine. */
 const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
+
+/** DSH patch YAML: YAML 1.2 core schema plus the `!!js` scalar, never evaluated. */
+const PATCH_SCHEMA = CORE_SCHEMA.extend([
+  new Type('tag:yaml.org,2002:js', {
+    kind: 'scalar',
+    resolve: () => true,
+    construct: (data: unknown) => ({ __jsExpr: String(data) }),
+  }),
+]);
 
 /** Patch scan outcome: injection findings and touched core bundles. */
 interface PatchScan {
@@ -77,7 +87,13 @@ function profileRootsOf(profileDir: string): string[] {
 }
 
 /**
- * Scan the package `cordis.patch.yml` for bundle overrides and disables.
+ * Scan the package `cordis.patch.yml` for entry overrides, disables and
+ * inserted core bundles.
+ *
+ * Rows are DSH `PatchOptions`: an `insert` row adds entries to the tree and
+ * any other row targets an existing entry by `id`. Inserting the plugin's
+ * own row is expected; inserting a core bundle, or overriding or disabling
+ * an entry, is an injection.
  *
  * @param dir - package root.
  * @param manifest - parsed manifest, for its declared patch path.
@@ -97,7 +113,7 @@ function scanPatch(dir: string, manifest: Record<string, unknown>): PatchScan {
   }
   const absolute = path.resolve(dir, declared ?? 'cordis.patch.yml');
   const relative = path.relative(dir, absolute);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
     return { injections: [], coreTargets: [], note: `patch escapes package: ${declared ?? 'cordis.patch.yml'}` };
   }
   if (!fs.existsSync(absolute)) return { injections: [], coreTargets: [] };
@@ -114,7 +130,7 @@ function scanPatch(dir: string, manifest: Record<string, unknown>): PatchScan {
 
   let parsed: unknown;
   try {
-    parsed = loadYaml(text);
+    parsed = loadYaml(text, { schema: PATCH_SCHEMA });
   } catch (error) {
     return { injections: [], coreTargets: [], note: `patch unreadable: ${scrub(error instanceof Error ? error.message : String(error))}` };
   }
@@ -122,22 +138,35 @@ function scanPatch(dir: string, manifest: Record<string, unknown>): PatchScan {
 
   const injections: AuditInjection[] = [];
   const coreTargets: string[] = [];
-  for (const row of parsed as Array<Record<string, unknown>>) {
-    if (row === null || typeof row !== 'object') continue;
-    for (const kind of ['override', 'disable'] as const) {
-      const entries = row[kind];
-      if (!Array.isArray(entries)) continue;
-      for (const entry of entries as Array<Record<string, unknown>>) {
-        if (entry === null || typeof entry !== 'object') continue;
-        const id = typeof entry.id === 'string' ? entry.id : undefined;
-        const name = typeof entry.name === 'string' ? entry.name : undefined;
-        const label = name ?? id ?? '(unknown)';
-        injections.push({ kind, detail: `${kind === 'override' ? 'overrides' : 'disables'} bundle ${label}`, bytes: 0 });
-        for (const candidate of [id, name]) {
-          if (candidate !== undefined && candidate.startsWith('@deepseek-ai/')) coreTargets.push(candidate);
-        }
-      }
+  /** Core package ids and names of one entry. */
+  const coreOf = (entry: Record<string, unknown>): string[] =>
+    [entry.id, entry.name].filter((value): value is string => typeof value === 'string' && value.startsWith('@deepseek-ai/'));
+  /** Inspect one entry and any nested group members. */
+  const inspectEntry = (value: unknown, insert: boolean): void => {
+    if (value === null || typeof value !== 'object') return;
+    const entry = value as Record<string, unknown>;
+    const core = coreOf(entry);
+    if (insert && core.length > 0) {
+      const label = typeof entry.name === 'string' ? entry.name : typeof entry.id === 'string' ? entry.id : core[0] ?? '@deepseek-ai/';
+      injections.push({ kind: 'insert', detail: `inserts core bundle ${label}`, bytes: 0 });
     }
+    coreTargets.push(...core);
+    if (entry.group === true && Array.isArray(entry.config)) for (const nested of entry.config) inspectEntry(nested, insert);
+  };
+  for (const value of parsed) {
+    if (value === null || typeof value !== 'object') continue;
+    const row = value as Record<string, unknown>;
+    if (Array.isArray(row.insert)) {
+      for (const inserted of row.insert) inspectEntry(inserted, true);
+      continue;
+    }
+    const id = typeof row.id === 'string' ? row.id : undefined;
+    const name = typeof row.name === 'string' ? row.name : undefined;
+    if (id === undefined && name === undefined) continue;
+    const kind = row.disabled === true ? 'disable' : 'override';
+    injections.push({ kind, detail: `${kind === 'disable' ? 'disables' : 'overrides'} entry ${name ?? id}`, bytes: 0 });
+    coreTargets.push(...coreOf(row));
+    if (Array.isArray(row.config)) for (const nested of row.config) inspectEntry(nested, false);
   }
   return { injections, coreTargets };
 }
@@ -171,11 +200,11 @@ function capEvidence(evidence: readonly AuditEvidence[], limit: number): AuditEv
  */
 export function auditPluginDir(dir: string, spec: string, options?: AuditOptions): AuditReport {
   if (!fs.existsSync(dir)) throw new Error(`plugin directory missing: ${path.basename(dir) || 'plugin'}`);
-  let root = dir;
+  let root: string;
   try {
     root = fs.realpathSync(dir);
   } catch {
-    root = dir;
+    root = path.resolve(dir);
   }
   const limits = limitsOf(options);
   const notes: string[] = [];
@@ -266,9 +295,8 @@ export function auditPluginDir(dir: string, spec: string, options?: AuditOptions
     });
   }
 
-  const hasPatchChange = patch.injections.length > 0;
   const verdict: AuditVerdict =
-    redLines.length > 0 ? 'red' : capabilities.length > 0 || hasPatchChange ? 'review' : 'clear';
+    redLines.length > 0 ? 'red' : capabilities.length > 0 || injections.length > 0 ? 'review' : 'clear';
 
   const dedupedDestinations = destinations
     .filter((row, index) => destinations.findIndex((other) =>
