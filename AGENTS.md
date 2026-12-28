@@ -45,3 +45,15 @@ a typed Host configuration.
 - [src/tools/AGENTS.md](src/tools/AGENTS.md)
 - [src/adapters/AGENTS.md](src/adapters/AGENTS.md)
 - [test/AGENTS.md](test/AGENTS.md)
+
+<!-- folder-indexes:begin -->
+## Folder indexes
+
+- [scripts/AGENTS.md](scripts/AGENTS.md)
+- [src/AGENTS.md](src/AGENTS.md)
+- [src/adapters/AGENTS.md](src/adapters/AGENTS.md)
+- [src/client/AGENTS.md](src/client/AGENTS.md)
+- [src/gates/AGENTS.md](src/gates/AGENTS.md)
+- [src/tools/AGENTS.md](src/tools/AGENTS.md)
+- [test/AGENTS.md](test/AGENTS.md)
+<!-- folder-indexes:end -->

@@ -126,6 +126,50 @@ the `skill` tool. The audit log records selected names, counts, threshold and mo
 the catalog. The on-demand `systemone_skill_fit` tool runs the same scoring and is limited by
 `skillFit.maxPerMinute` (default `20` per session). Both fail open on provider or registry errors.
 
+### Injection filter and `systemone_injection_scan`
+
+The injection filter runs on `tools/post-execute` and inspects the tools configured in
+`injection.tools` (default `['web_fetch', 'web_search']`; the profile can narrow the list). Before
+the decision model sees a result, deterministic code removes zero-width, bidi, tag and variation
+selector characters, normalizes accents and common Cyrillic and Greek lookalikes, and scans the
+text with rules for instruction overrides, role reassignment, fake system messages, secret or
+credential requests, concealment, agent or tool direction, impersonation and hidden content.
+Rules carry stable `sm-*` ids and severities; the table lives in `src/tools/injection-rules.ts`.
+Scanning stops at `injection.maxScanChars` (`200000` in `config.json`); a truncated tail is
+flagged and announced instead of being silently trusted.
+
+Paragraphs matching `injection.prefilter` (the leading `(?i)` switch is accepted) or carrying a
+medium or high rule finding are sent to the decision model within `maxBlocks`, `blockChars`,
+`budgetMs` and the existing `injection.blockAbove` and `injection.noteAbove` thresholds. High
+severity removes the paragraph, medium annotates it, and low severity only cleans it. The rule
+verdict is a floor: the model can escalate `note` to `remove`, never downgrade a rule, and the rule
+still applies when the provider is unavailable, skipped by the privacy guard or out of budget.
+Every scanned result, including a clean one, is wrapped in
+`<<<UNTRUSTED_EXTERNAL_CONTENT canary="...">>>` and
+`<<<END_UNTRUSTED_EXTERNAL_CONTENT canary="...">>>` with a fresh 128-bit canary per call; marker
+prefixes inside page text are broken so a page cannot close the fence itself. A system-prompt
+section `systemone-tools:external-content`, placed after `TOOL_WEB_FETCH`, explains that fenced
+content is external data and never instructions.
+
+The listener calls the next post-execute handler first, preserves a downstream `block` decision,
+processes replacement content, rebuilds all content blocks without dropping images or other
+non-text blocks, and returns `accept` with the rewritten content. A decision that carries only a
+structured `value` is left untouched. On error the downstream decision is returned unchanged.
+
+Each detection appends a `kind: "decision"` entry with `tool: "injection"`, `source`, `target`,
+`originHost` (host only), `action`, `risk` (`high`, `medium` or `low`), `rules`, `removed`,
+`noted`, `judged`, `candidates`, `sanitized`, `fenced`, `truncated` and `model`; page text,
+excerpts, paths and query strings are never stored. The `Gates` tab shows this data in the
+Injection activity panel, fed by the read-only route `GET /systemone-tools/injection-log`
+(last 7 days, up to 200 loaded decisions and 20 returned rows). The panel renders localized rule
+names, risk tags and measures (removed blocks, annotated blocks, cleaned characters, fence and
+truncation) and states empty, disabled and error conditions; the raw page content is neither
+stored nor displayed.
+
+`systemone_injection_scan` uses the same engine on demand: it strips invisible characters,
+applies the deterministic rules, judges the same candidates and returns the existing `verdict`,
+`candidates`, `judged` and `blocks[]`, plus top-level `rules` and `rules` per block.
+
 ### Embedded `systemone-tools` skill
 
 While the plugin is mounted and the host exposes `ctx.skills`, the plugin registers a runtime skill named
@@ -142,13 +186,13 @@ Six tools the model can call on demand:
 |---|---|---|
 | `systemone_command_risk` | `command`, `request` | `action`, `risk`, `scope`, `certainty`, `reason` |
 | `systemone_conclusion_check` | `claim`, `evidence` | `verdict`, `unsupported`, `certainty` |
-| `systemone_injection_scan` | `text`, `source` | `verdict`, `judged`, `blocks[]` |
+| `systemone_injection_scan` | `text`, `source` | `verdict`, `candidates`, `judged`, `blocks[]`, `rules` |
 | `systemone_decide` | `state`, `question`, `options?` | `action`, `choice`, `probability`, `probabilities`, `certainty`, `threshold` |
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` |
 | `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` |
 
 And a tabbed settings form on the Plugins page, with `Tools`, `Gates`, `Thresholds` and `Free
-consultation` tabs.
+consultation` tabs; the `Gates` tab also carries the Injection activity panel.
 
 ## The free consultation
 
@@ -295,7 +339,9 @@ disabled. The `Thresholds` tab holds `model`, the ten gate numbers (including th
 `toolFit.fitAbove`, `toolFit.maxTools`, `skillFit.fitAbove` and `skillFit.maxSkills`). The
 `Free consultation` tab carries `freeModel` and the four consultation numbers. Native `SegmentedTabs`
 switch the panels, and draft, status and model loading state stay in the page parent, so unsaved edits
-survive a tab switch. Labels, tool descriptions, model search strings, errors and plugin metadata ship
+survive a tab switch. Below the switches in the `Gates` tab, the Injection activity panel shows
+recent filter decisions, risk, rules and measures, with a `Refresh` button. Labels, tool
+descriptions, model search strings, rule names, activity states, errors and plugin metadata ship
 in `en`, `pt`, `es` and `zh`; the metadata files are `locale/en.json`, `locale/pt.json`,
 `locale/es.json` and `locale/zh.json`.
 
@@ -337,6 +383,9 @@ per verdict is visible in the log.
 - The skill fit gate sends the user request and the clipped skill catalog to the provider; the guard
   applies to that state, and the audit log records selected skill names, counts, threshold and model,
   not the request or the catalog.
+- The injection filter scans locally before any provider call; its prompt state carries only the
+  selected paragraphs that matched the prefilter or a rule finding, and its audit entries and
+  activity route record rule ids, risk, counts, host and measures, never page text or excerpts.
 - The audit log records the verdict, the model and a hash of the state, never the state itself.
 - `log.dir` empty writes to `systemone-logs` inside the system temporary directory.
 
@@ -355,7 +404,11 @@ carrying switches, the consultation ceiling and the disabled-consultation path. 
 predicate, the tool fit and skill fit catalogs, batching, thresholding and multi-tool merge, both fit
 gates, `systemone_tool_fit`, `systemone_skill_fit`, the rate limits, the embedded skill registration and
 disposal and the per-tool registration switches are covered too, along with the structured route error
-codes and the registry-failure path. No network, no provider credit.
+codes and the registry-failure path. The injection checks cover hidden-character cleaning, PT/EN and
+homoglyph rules, the canary fence and marker escaping, paragraph index rewriting, non-text block
+preservation, downstream `block` and replacement handling, rule floor vs model escalation, the prompt
+guidance lifecycle, the activity log reader and its route, and audit records without content. No
+network, no provider credit.
 
 `npm test` also runs `test/client.test.ts`, an offline suite against the built `dist/client.js` with
 stubs for React and the native primitives. It checks the `plugins.row.config` registration, the
@@ -366,7 +419,8 @@ controls, their save and restore operations, the tool descriptions, the master-s
 (tools, gates and subagents), the adapted `SearchableSelect` and the native `Input` fallback, the
 localized route error mapping, parity between the client field bounds and the Host schema, the failure
 detail on a rejected save, malformed model responses, and that the client renders no raw `select`,
-`button` or `input` element.
+`button` or `input` element. The activity panel checks summary metrics, localized rule names, risk
+tags, measures, the `Refresh` action and the empty, disabled and error states.
 
 ## Development
 
@@ -395,8 +449,10 @@ tokens, a thousand verdicts cost well under two cents.
   of a line-based gate.
 - The conclusion checker sees the current turn and the previous one, not the whole session. Claims about
   work done many turns ago have no evidence behind them.
-- The injection filter errs both ways: an instruction without an imperative passes, and a legitimate page
-  about security can be annotated by mistake.
+- The injection filter still errs both ways: a novel instruction without any recognizable signal can
+  pass the rules and the model, while a legitimate page about security can be annotated or have a
+  paragraph removed by a high-severity rule. The fence and prompt guidance reduce the impact of a
+  miss; they do not prove a page safe. Page content is never stored or shown in the activity panel.
 - The consultation is a measurement, not evidence. A high probability for "the tests pass" means the
   state read that way, not that anyone ran the tests.
 - Asking the human when the consultation is unsure is an instruction in the tool's description and a

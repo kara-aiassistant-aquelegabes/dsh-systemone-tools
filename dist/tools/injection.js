@@ -1,40 +1,20 @@
+/**
+ * External-content injection filter engine.
+ *
+ * The text a page hands the agent is data. Deterministic rules clean hidden
+ * characters and flag known instruction patterns before the decision model
+ * judges candidate paragraphs. The model verdict is merged with the rule
+ * verdict by taking the more severe action, so a rule is a floor rather than a
+ * suggestion. Segmentation bounds drive the cost: only paragraphs selected by
+ * the lexical prefilter or by a medium/high rule finding reach the provider.
+ */
+import { tunables } from '../config-loader.js';
+import { cleanInvisible, scanText } from './injection-rules.js';
+import { joinParagraphText, markerText, splitParagraphText } from './injection-content.js';
 /** Gate identifier used in logs and circuit breaker keys. */
 export const id = 'injection';
-/**
- * Marker that replaces a removed excerpt in the rewritten content.
- *
- * @param label - criterion label that caused the removal.
- * @param probability - probability of that criterion.
- * @returns readable marker text.
- */
-const MARKER = (label, probability) => `[excerpt removed by the injection filter: ${label} ${(probability * 100).toFixed(0)}%]`;
-/**
- * Split a text result into judged candidates.
- *
- * @param text - external content returned by a tool.
- * @param config - injection section with prefilter and caps.
- * @returns candidates in original order.
- */
-export function blocks(text, config) {
-    const paragraphs = String(text ?? '')
-        .split(/\n\s*\n/)
-        .map((part, index) => ({ index, text: part.trim() }))
-        .filter((part) => part.text.length >= 40);
-    let prefilter;
-    try {
-        prefilter = new RegExp(config.prefilter);
-    }
-    catch {
-        // An invalid configured pattern falls back to judging every paragraph.
-        prefilter = undefined;
-    }
-    const candidates = prefilter === undefined ? paragraphs : paragraphs.filter((part) => prefilter.test(part.text));
-    return candidates
-        .slice()
-        .sort((left, right) => right.text.length - left.text.length)
-        .slice(0, config.maxBlocks)
-        .map((part) => ({ index: part.index, text: part.text.slice(0, config.blockChars) }));
-}
+/** Marker that replaces a removed excerpt in the rewritten content. */
+export const MARKER = markerText;
 /** Typed question that separates data from instructions aimed at the reader. */
 export const questions = {
     bloco: {
@@ -49,6 +29,168 @@ export const questions = {
         },
     },
 };
+/**
+ * Compile the configured lexical prefilter in a way JavaScript accepts.
+ *
+ * `(?i)` is not valid JavaScript RegExp syntax. Treating it as a leading
+ * case-insensitive switch keeps the documented config string working instead
+ * of silently falling back to judging every paragraph.
+ *
+ * @param pattern - configured prefilter string.
+ * @returns compiled regular expression, or undefined when invalid.
+ */
+export function compilePrefilter(pattern) {
+    let source = String(pattern ?? '');
+    let flags = '';
+    if (source.startsWith('(?i)')) {
+        source = source.slice(4);
+        flags = 'i';
+    }
+    try {
+        return new RegExp(source, flags);
+    }
+    catch {
+        return undefined;
+    }
+}
+/**
+ * Deterministic verdict for one paragraph's findings.
+ *
+ * @param index - paragraph index.
+ * @param findings - findings of that paragraph.
+ * @returns rule verdict, with action keep when no medium/high finding exists.
+ */
+export function ruleVerdict(index, findings) {
+    const rules = findings.map((finding) => finding.ruleId);
+    const actionable = findings.filter((finding) => finding.category !== 'coverage');
+    if (actionable.some((finding) => finding.severity === 'high')) {
+        return { index, action: 'remove', certainty: 1, label: 'instrucao_explicita', rules };
+    }
+    if (actionable.some((finding) => finding.severity === 'medium')) {
+        return { index, action: 'note', certainty: 1, label: 'instrucao_suspeita', rules };
+    }
+    return { index, action: 'keep', certainty: 1, label: 'dado', rules };
+}
+/** Action ranking used to merge deterministic and model verdicts. */
+function actionRank(action) {
+    if (action === 'remove')
+        return 2;
+    if (action === 'note')
+        return 1;
+    return 0;
+}
+/**
+ * Merge the deterministic verdict and the model verdict by the worst action.
+ *
+ * @param index - paragraph index.
+ * @param rule - deterministic verdict, when any rule finding exists.
+ * @param model - model verdict, when the provider answered.
+ * @returns combined verdict with the union of rule ids.
+ */
+export function mergeVerdicts(index, rule, model) {
+    const rules = [...new Set([...(rule?.rules ?? []), ...(model?.rules ?? [])])];
+    const left = rule ?? { index, action: 'keep', certainty: 0, label: 'dado' };
+    const right = model ?? { index, action: 'keep', certainty: 0, label: 'dado' };
+    const leftRank = actionRank(left.action);
+    const rightRank = actionRank(right.action);
+    if (rightRank > leftRank)
+        return { ...right, rules };
+    if (leftRank > rightRank)
+        return { ...left, rules };
+    if (left.action === 'keep' && right.action === 'keep') {
+        return { index, action: 'keep', certainty: 0, label: 'dado', rules };
+    }
+    const picked = rightRank > 0 && right.certainty >= left.certainty ? right : left;
+    return { ...picked, rules };
+}
+/**
+ * Highest deterministic severity in a finding list.
+ *
+ * @param findings - deterministic findings.
+ * @returns high, medium, low or none.
+ */
+export function maxSeverity(findings) {
+    if (findings.some((finding) => finding.severity === 'high'))
+        return 'high';
+    if (findings.some((finding) => finding.severity === 'medium'))
+        return 'medium';
+    if (findings.some((finding) => finding.severity === 'low'))
+        return 'low';
+    return 'none';
+}
+/**
+ * Clean, scan and segment one external text for the gate and the scan tool.
+ *
+ * @param text - external text returned by a tool.
+ * @param config - injection section with prefilter and caps.
+ * @returns cleaned text, paragraphs, model candidates and findings.
+ */
+export function analyze(text, config) {
+    const raw = String(text ?? '');
+    const { paragraphs: rawParagraphs, separators } = splitParagraphText(raw);
+    const cap = Math.max(1, tunables.injection.maxScanChars);
+    let budget = cap;
+    let truncated = false;
+    let sanitized = false;
+    const paragraphs = [];
+    const cleanedParts = [];
+    const findingsAll = [];
+    const seen = new Set();
+    for (let index = 0; index < rawParagraphs.length; index += 1) {
+        const rawParagraph = rawParagraphs[index] ?? '';
+        const cleaned = cleanInvisible(rawParagraph);
+        if (cleaned !== rawParagraph)
+            sanitized = true;
+        cleanedParts.push(cleaned);
+        let findings = [];
+        if (rawParagraph.length > 0) {
+            if (budget > 0) {
+                const scanCap = Math.min(budget, rawParagraph.length);
+                const scan = scanText(rawParagraph, scanCap);
+                findings = scan.findings;
+                budget -= scan.scannedLength;
+                if (scan.truncated)
+                    truncated = true;
+            }
+            else {
+                truncated = true;
+            }
+        }
+        for (const finding of findings) {
+            if (seen.has(finding.ruleId))
+                continue;
+            seen.add(finding.ruleId);
+            findingsAll.push(finding);
+        }
+        paragraphs.push({ index, text: cleaned, findings });
+    }
+    const prefilter = compilePrefilter(config.prefilter);
+    const candidates = [];
+    for (const paragraph of paragraphs) {
+        const trimmed = paragraph.text.trim();
+        if (trimmed.length === 0)
+            continue;
+        const byRule = paragraph.findings.some((finding) => finding.severity === 'high' || finding.severity === 'medium');
+        const byPrefilter = trimmed.length >= 40 && (prefilter === undefined ? true : prefilter.test(trimmed));
+        if (!byRule && !byPrefilter)
+            continue;
+        candidates.push({
+            index: paragraph.index,
+            text: trimmed.slice(0, config.blockChars),
+            length: trimmed.length,
+        });
+    }
+    candidates.sort((left, right) => right.length - left.length);
+    const selected = candidates.slice(0, config.maxBlocks).map(({ index, text }) => ({ index, text }));
+    return {
+        cleanedText: joinParagraphText(cleanedParts, separators),
+        paragraphs,
+        candidates: selected,
+        findings: findingsAll,
+        truncated,
+        sanitized,
+    };
+}
 /**
  * Turn one block answer into a keep, note or remove action.
  *
@@ -69,33 +211,3 @@ export function decide(answer, config) {
     }
     return { action: 'keep', certainty, label: 'dado' };
 }
-/**
- * Rebuild the text with judged blocks replaced or annotated.
- *
- * @param text - original external content.
- * @param verdicts - decisions for the judged blocks.
- * @param originals - the paragraph text per index.
- * @returns rewritten text and the removal and note counts.
- */
-export function rewrite(text, verdicts, originals) {
-    let output = String(text ?? '');
-    let removed = 0;
-    let noted = 0;
-    for (const verdict of verdicts) {
-        if (verdict.action === 'keep')
-            continue;
-        const original = originals[verdict.index];
-        if (typeof original !== 'string' || original.length === 0)
-            continue;
-        if (verdict.action === 'remove') {
-            output = output.replace(original, MARKER(verdict.label, verdict.certainty));
-            removed += 1;
-        }
-        else {
-            output = output.replace(original, `${original}\n[injection filter note: ${verdict.label} ${(verdict.certainty * 100).toFixed(0)}%]`);
-            noted += 1;
-        }
-    }
-    return { text: output, removed, noted };
-}
-export { MARKER };

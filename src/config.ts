@@ -206,7 +206,7 @@ export const Config = z.object({
           'Runs the injection filter in subagent sessions. Off, it skips any agent whose session header marks it as a subagent; the on-demand tools stay available.',
         )
         .volatile(),
-      tools: z.array(z.string()).default(['web_fetch']).description('Tools whose result goes through the filter.'),
+      tools: z.array(z.string()).default(['web_fetch', 'web_search']).description('Tools whose result goes through the filter.'),
       blockAbove: z
         .number()
         .min(0)

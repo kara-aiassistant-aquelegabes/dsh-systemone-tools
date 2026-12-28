@@ -54,14 +54,41 @@
 | `decide` | 155-193 | `answers: AnswerMap, options: { question: string; confirmBelow?: number; onLowConfidence?: 'confirm' \| 'return' }` | Turn the typed answer into one decision. |
 | `readAnswerShape` | 201-218 | `typed: ProviderAnswer` | Read one typed answer as a label-probability map plus the winning label. |
 
+### `injection-content.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `markerText` | 38-40 | `label: string, probability: number` | Marker that replaces a removed excerpt in the rewritten content. |
+| `splitParagraphText` | 48-58 | `text: string` | Split text into paragraphs while preserving the exact blank-line separators. |
+| `joinParagraphText` | 67-74 | `paragraphs: readonly string[], separators: readonly string[]` | Rejoin paragraphs with the separators captured by `splitParagraphText`. |
+| `makeCanary` | 81-83 | none | Generate a fresh canary code for one fence. |
+| `escapeFenceMarkers` | 91-96 | `text: string` | Break any fence prefix embedded in external content. |
+| `fenceExternal` | 105-109 | `text: string, canary: string = makeCanary()` | Wrap external text in the per-call randomized fence. |
+| `rewriteParagraphs` | 118-139 | `text: string, verdicts: readonly InjectionVerdict[]` | Apply remove and note verdicts to paragraph indexes in a text. |
+| `textBlocksText` | 147-157 | `content: unknown` | Extract only text blocks, leaving image or other blocks out of the string. |
+| `rebuildTextBlocks` | 166-180 | `blocks: readonly ContentBlock[], newText: string` | Put rewritten text into the first text block and preserve every other block. |
+
+### `injection-rules.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `cleanInvisible` | 199-201 | `text: string` | Remove invisible formatting characters used to hide or reorder text. |
+| `normalizeForScan` | 209-215 | `text: string` | Normalize text for deterministic matching. |
+| `addFinding` | 226-236 | `findings: RuleFinding[], seen: Set<string>, ruleId: string, severity: RuleSeverity, category: RuleCategory` | Append one finding once per rule id. |
+| `scanText` | 245-269 | `text: string, maxScanChars: number` | Scan a text with hidden-character checks and the deterministic rule table. |
+| `ruleSeverity` | 277-282 | `ruleId: string` | Look up the severity of one rule id. |
+
 ### `injection.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `MARKER` | 24-25 | `label: string, probability: number` | Marker that replaces a removed excerpt in the rewritten content. |
-| `blocks` | 48-71 | `text: string, config: Pick<InjectionConfig, 'prefilter' \| 'maxBlocks' \| 'blockChars'>` | Split a text result into judged candidates. |
-| `decide` | 96-111 | `answer: AnswerMap, config: Pick<InjectionConfig, 'blockAbove' \| 'noteAbove'>` | Turn one block answer into a keep, note or remove action. |
-| `rewrite` | 121-145 | `text: string, verdicts: readonly InjectionVerdict[], originals: readonly string[]` | Rebuild the text with judged blocks replaced or annotated. |
+| `compilePrefilter` | 73-85 | `pattern: string` | Compile the configured lexical prefilter in a way JavaScript accepts. |
+| `ruleVerdict` | 94-104 | `index: number, findings: readonly RuleFinding[]` | Deterministic verdict for one paragraph's findings. |
+| `actionRank` | 107-111 | `action: InjectionVerdict['action']` | Action ranking used to merge deterministic and model verdicts. |
+| `mergeVerdicts` | 121-138 | `index: number, rule: InjectionVerdict \| undefined, model: InjectionVerdict \| undefined` | Merge the deterministic verdict and the model verdict by the worst action. |
+| `maxSeverity` | 146-151 | `findings: readonly RuleFinding[]` | Highest deterministic severity in a finding list. |
+| `analyze` | 160-226 | `text: string, config: Pick<InjectionConfig, 'prefilter' \| 'maxBlocks' \| 'blockChars'>` | Clean, scan and segment one external text for the gate and the scan tool. |
+| `decide` | 235-250 | `answer: AnswerMap, config: Pick<InjectionConfig, 'blockAbove' \| 'noteAbove'>` | Turn one block answer into a keep, note or remove action. |
 
 ### `skill-fit.ts`
 

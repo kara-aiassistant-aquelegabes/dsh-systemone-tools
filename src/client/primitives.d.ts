@@ -81,4 +81,11 @@ declare module '@deepseek-ai/dsh-client-ui-primitives/client' {
   export const Button: React.ComponentType<ButtonProps>;
   export const Input: React.ComponentType<InputProps>;
   export const Switch: React.ComponentType<SwitchProps>;
+
+  export interface TagProps {
+    tone?: 'outline' | 'solid' | 'neutral' | 'quiet' | 'success' | 'info' | 'warning' | 'danger';
+    children?: React.ReactNode;
+  }
+
+  export const Tag: React.ComponentType<TagProps>;
 }

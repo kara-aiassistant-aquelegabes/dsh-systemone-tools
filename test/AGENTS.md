@@ -3,6 +3,12 @@
 <!-- agents-index:begin -->
 ## Index
 
+### `client-activity.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `activityPayload` | 10-74 | none | Build one route payload with three events. |
+
 ### `client-harness.ts`
 
 | Function | Lines | Parameters | Description |
@@ -32,20 +38,21 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `sameDeps` | 149-153 | `a: unknown, b: unknown` | Compare two dependency lists for hook caching. |
-| `createHarness` | 160-229 | none | Build a React stub with hook state and a render entry. |
-| `createHarness.set` | 176-179 | `next: T \| ((prev: T) => T)` | Store the next state value or apply a functional update. |
-| `createHarness.render` | 217-220 | `component: (props: P) => unknown, props: P` | Render a component with a fresh hook cursor. |
-| `createHarness.reset` | 223-226 | none | Clear hook storage between renders of a component. |
-| `createNativeStubs` | 236-259 | none | Build the native primitive stubs. |
-| `createNativeStubs.SegmentedTabs` | 239-241 | none | Stub for the native SegmentedTabs atom. |
-| `createNativeStubs.Menu` | 243-245 | none | Stub for the native Menu atom. |
-| `createNativeStubs.Input` | 247-249 | none | Stub for the native Input atom. |
-| `createNativeStubs.Button` | 251-253 | none | Stub for the native Button atom. |
-| `createNativeStubs.Switch` | 255-257 | none | Stub for the native Switch atom. |
-| `loadClient` | 267-299 | `options: { fetchImpl?: FetchStub } = {}` | Execute dist/client.js and return its registration and exports. |
-| `loadClient.restore` | 295-297 | none | Restore the global fetch after one test. |
-| `applyClient` | 308-350 | `module: ClientModule, boundT: (key: string) => string = (key) => key` | Apply the client module to a context double and record registrations. |
+| `sameDeps` | 151-155 | `a: unknown, b: unknown` | Compare two dependency lists for hook caching. |
+| `createHarness` | 162-231 | none | Build a React stub with hook state and a render entry. |
+| `createHarness.set` | 178-181 | `next: T \| ((prev: T) => T)` | Store the next state value or apply a functional update. |
+| `createHarness.render` | 219-222 | `component: (props: P) => unknown, props: P` | Render a component with a fresh hook cursor. |
+| `createHarness.reset` | 225-228 | none | Clear hook storage between renders of a component. |
+| `createNativeStubs` | 238-265 | none | Build the native primitive stubs. |
+| `createNativeStubs.SegmentedTabs` | 241-243 | none | Stub for the native SegmentedTabs atom. |
+| `createNativeStubs.Menu` | 245-247 | none | Stub for the native Menu atom. |
+| `createNativeStubs.Input` | 249-251 | none | Stub for the native Input atom. |
+| `createNativeStubs.Button` | 253-255 | none | Stub for the native Button atom. |
+| `createNativeStubs.Switch` | 257-259 | none | Stub for the native Switch atom. |
+| `createNativeStubs.Tag` | 261-263 | none | Stub for the native Tag atom. |
+| `loadClient` | 273-305 | `options: { fetchImpl?: FetchStub } = {}` | Execute dist/client.js and return its registration and exports. |
+| `loadClient.restore` | 301-303 | none | Restore the global fetch after one test. |
+| `applyClient` | 314-356 | `module: ClientModule, boundT: (key: string) => string = (key) => key` | Apply the client module to a context double and record registrations. |
 
 ### `client-source.ts`
 
@@ -76,27 +83,28 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `startFake` | 29-62 | none | A fake decision endpoint answering the probability set a case declared. |
-| `createFakeContext` | 69-135 | none | Create a fresh plugin context double. |
-| `chainHandlers` | 143-160 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
-| `chainHandlers.dispatch` | 147-157 | `position: number` | Run one listener and hand the continuation to the next listener. |
-| `applyPlugin` | 168-170 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
-| `fakeAgent` | 179-189 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
-| `allow` | 192-192 | none | Continuation callback that lets the action through. |
-| `preHook` | 202-213 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
-| `postHook` | 223-234 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
-| `turnHook` | 244-249 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
-| `preStepHook` | 261-283 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
-| `preStepHook.next` | 271-271 | none | Continue the pre-step chain with the claimed messages. |
-| `conclusionEvents` | 291-303 | `turn: number` | Build one tool call, its result and a closing assistant message. |
-| `runCase` | 311-356 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
-| `check` | 365-374 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
+| `createFakeContext` | 69-158 | none | Create a fresh plugin context double. |
+| `createFakeContext.runner` | 138-140 | none | Run the disposer returned by the effect callback. |
+| `chainHandlers` | 166-183 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
+| `chainHandlers.dispatch` | 170-180 | `position: number` | Run one listener and hand the continuation to the next listener. |
+| `applyPlugin` | 191-193 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
+| `fakeAgent` | 202-212 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
+| `allow` | 215-215 | none | Continuation callback that lets the action through. |
+| `preHook` | 225-236 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
+| `postHook` | 246-257 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
+| `turnHook` | 267-272 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
+| `preStepHook` | 284-306 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
+| `preStepHook.next` | 294-294 | none | Continue the pre-step chain with the claimed messages. |
+| `conclusionEvents` | 314-326 | `turn: number` | Build one tool call, its result and a closing assistant message. |
+| `runCase` | 334-379 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
+| `check` | 388-397 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
 
 ### `route-tools.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `callRoute` | 13-35 | `handler: (req: unknown, res: unknown) => Promise<void>, pathname: string` | Drive the route handler with request and response doubles. |
-| `extractFake` | 43-71 | `text: string` | Pull the JSON object that follows `#fake:` out of a state, brace-balanced. |
+| `callRoute` | 13-36 | `handler: (req: unknown, res: unknown) => Promise<void>, pathname: string, method = 'GET'` | Drive the route handler with request and response doubles. |
+| `extractFake` | 44-72 | `text: string` | Pull the JSON object that follows `#fake:` out of a state, brace-balanced. |
 
 ### `selftest-bash.ts`
 
@@ -116,6 +124,35 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `runGateMasterChecks` | 25-179 | `env: SelftestEnv` | Run the master gate switch checks. |
+
+### `selftest-injection-log.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `writeLog` | 22-24 | `dir: string, stem: string, lines: string[]` | Write one JSONL file in a temporary log directory. |
+| `runInjectionLogChecks` | 31-195 | `env: Pick<SelftestEnv, 'failures'>` | Run the activity log reader and route checks. |
+| `runInjectionLogChecks.check` | 35-37 | `name: string, condition: boolean, detail: string` | Record one failed assertion. |
+
+### `selftest-injection-module.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `runInjectionModuleChecks` | 34-186 | `env: Pick<SelftestEnv, 'failures'>` | Run deterministic injection module checks. |
+| `runInjectionModuleChecks.check` | 37-39 | `name: string, condition: boolean, detail: string` | Record one failed module assertion. |
+| `runInjectionModuleChecks.ids` | 41-41 | `findings: readonly { ruleId: string }[]` | Rule ids of a finding list. |
+
+### `selftest-injection.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `runPost` | 29-38 | `ctx: FakeContext, exec: Record<string, unknown>, result: Record<string, unknown>, next: () => Promise<unknown> = async () => ({ kind: 'accept' })` | Run one post-execute call through the fake handler chain. |
+| `webExec` | 46-53 | `id: string` | Build a web_fetch tool call payload. |
+| `textResult` | 62-64 | `text: string, extra: unknown[] = []` | Build a text tool result. |
+| `contentText` | 72-81 | `decision: PostDecision` | Read the concatenated text of a post-execute content array. |
+| `runInjectionChecks` | 88-319 | `env: SelftestEnv` | Run injection gate, tool, prompt and audit checks. |
+| `runInjectionChecks.check` | 92-94 | `name: string, condition: boolean, detail: string` | Record one failed gate assertion. |
+| `runInjectionChecks.fresh` | 96-111 | `extra: Record<string, unknown> = {}` | Fresh plugin context bound to the fake provider and log directory. |
+| `runInjectionChecks.errorNext` | 222-222 | none | Continuation that allows the hook unchanged. |
 
 ### `selftest-live.ts`
 

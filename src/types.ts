@@ -6,6 +6,9 @@
  * fields the plugin reads, so boundary inputs stay unknown until a guard
  * narrows them.
  */
+import type { SystemPromptService } from './prompt-types.js';
+
+export type { SystemPromptService } from './prompt-types.js';
 
 /** Logger surface the host context exposes. */
 export interface Logger {
@@ -190,17 +193,24 @@ export interface PluginContext {
   on(
     event: 'tools/pre-execute',
     handler: (exec: ToolHookPayload, next: NextFn) => Promise<unknown>,
+    options?: { prepend?: boolean },
   ): void;
   on(
     event: 'tools/post-execute',
     handler: (exec: ToolHookPayload, result: ToolHookResult, next: NextFn) => Promise<unknown>,
+    options?: { prepend?: boolean },
   ): void;
-  on(event: 'agent/turn-stopping', handler: (payload: TurnStoppingPayload) => Promise<void>): void;
+  on(
+    event: 'agent/turn-stopping',
+    handler: (payload: TurnStoppingPayload) => Promise<void>,
+    options?: { prepend?: boolean },
+  ): void;
   on(
     event: 'agent/pre-step',
     handler: (payload: PreStepPayload, next: () => Promise<PreStepDecision>) => Promise<PreStepDecision>,
+    options?: { prepend?: boolean },
   ): void;
-  on(event: 'loader/volatile-update', handler: () => void): void;
+  on(event: 'loader/volatile-update', handler: () => void, options?: { prepend?: boolean }): void;
   inject?(deps: readonly string[], callback: (scope: PluginContext) => unknown): unknown;
   effect?(callback: () => (() => void) | void, label?: string): unknown;
   get?(name: string): unknown;
@@ -208,6 +218,7 @@ export interface PluginContext {
   tools?: ToolRegistryService;
   skills?: SkillRegistryService;
   webServer?: WebServerService;
+  systemPrompt?: SystemPromptService;
   [key: string]: unknown;
 }
 

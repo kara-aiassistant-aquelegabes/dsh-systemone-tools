@@ -6,6 +6,7 @@
  * DSH locale ids.
  */
 import type { LocaleDictionaries } from './types';
+import { activityEn, activityEs, activityPt, activityZh } from './locales-activity';
 
 const en: Record<string, string> = {
   summary: 'Tools, gates, switches and thresholds for the System One plugin',
@@ -370,4 +371,9 @@ const zh: Record<string, string> = {
 };
 
 /** All four locale dictionaries registered under the plugin namespace. */
-export const dictionaries: LocaleDictionaries = { en, pt, es, zh };
+export const dictionaries: LocaleDictionaries = {
+  en: { ...en, ...activityEn },
+  pt: { ...pt, ...activityPt },
+  es: { ...es, ...activityEs },
+  zh: { ...zh, ...activityZh },
+};
