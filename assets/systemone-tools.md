@@ -24,6 +24,7 @@ The gates run without a tool call:
 - the shell risk gate may deny or ask about a command before it runs;
 - the injection filter strips invisible characters, applies deterministic rules, may annotate or remove a block from external content, and fences the result with per-call `UNTRUSTED_EXTERNAL_CONTENT` markers;
 - the optional clean HTTP fetch provider (when enabled and selected as `web.fetchProvider`) removes advertising, newsletter and app-promotion blocks from HTML before the page is read;
+- the optional Exa web search provider (when enabled and selected as `web.searchProvider`) searches the public web through the Exa index and returns citeable sources for `web_search`;
 - the tool fit gate appends `[systemone tool fit]` with tools whose fit probability crossed the threshold;
 - the skill fit gate appends `[systemone skill fit]` with skills whose fit probability crossed the threshold.
 

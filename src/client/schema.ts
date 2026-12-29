@@ -194,6 +194,7 @@ export const FIELDS: FieldDefinition[] = [
     section: 'externalContent',
     descriptionKey: 'cleanFetchEnabledDescription',
   },
+  { key: 'webSearchExaEnabled', path: ['webSearchExa', 'enabled'], kind: 'boolean', unit: null, defaultValue: false, category: CATEGORY_GATES, section: 'externalContent', descriptionKey: 'webSearchExaEnabledDescription' },
   { key: 'model', path: ['model'], kind: 'model', unit: null, category: CATEGORY_THRESHOLDS },
   { key: 'conclusionBlock', path: ['conclusion', 'blockBelow'], kind: 'percent', unit: 'percent', min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: 'riskScore', path: ['bashRisk', 'blockAtRisk'], kind: 'score', unit: 'score', min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },

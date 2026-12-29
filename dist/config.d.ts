@@ -167,6 +167,25 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         maxRedirects: z<number, number, "defined">;
         userAgent: z<string, string, "defined">;
     }>>, "plain">;
+    webSearchExa: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        apiKeyEnv: z<string, string, "defined">;
+        baseURL: z<string, string, "defined">;
+        searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+        includeText: z<boolean, boolean, "defined">;
+        includeTextMaxChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxResponseBytes: z<number, number, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        apiKeyEnv: z<string, string, "defined">;
+        baseURL: z<string, string, "defined">;
+        searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+        includeText: z<boolean, boolean, "defined">;
+        includeTextMaxChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxResponseBytes: z<number, number, "defined">;
+    }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         model: z<string, string, "volatile-defined">;
@@ -387,6 +406,25 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         timeoutMs: z<number, number, "defined">;
         maxRedirects: z<number, number, "defined">;
         userAgent: z<string, string, "defined">;
+    }>>, "plain">;
+    webSearchExa: z<Schemastery.ObjectS<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        apiKeyEnv: z<string, string, "defined">;
+        baseURL: z<string, string, "defined">;
+        searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+        includeText: z<boolean, boolean, "defined">;
+        includeTextMaxChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxResponseBytes: z<number, number, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        enabled: z<boolean, boolean, "volatile-defined">;
+        apiKeyEnv: z<string, string, "defined">;
+        baseURL: z<string, string, "defined">;
+        searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+        includeText: z<boolean, boolean, "defined">;
+        includeTextMaxChars: z<number, number, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxResponseBytes: z<number, number, "defined">;
     }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;

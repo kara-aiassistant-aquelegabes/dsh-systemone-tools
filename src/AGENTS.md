@@ -38,6 +38,7 @@
 | `buildGatesSection` | 14-29 | none | Build the master gate switches section. |
 | `buildSkillFitSection` | 37-90 | `defaults: { fitAbove: number; maxSkills: number; maxCatalogChars: number; }` | Build the skill fit gate section. |
 | `buildCleanFetchSection` | 97-112 | none | Build the clean fetch provider section. |
+| `buildWebSearchExaSection` | 119-148 | none | Build the Exa web search provider section. |
 
 ### `exposed.ts`
 
@@ -57,16 +58,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 69-289 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
-| `apply.configOf` | 72-72 | none | Read the effective configuration, resolving live overrides each time. |
-| `apply.syncTools` | 76-76 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
-| `apply.recordDecision` | 112-115 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 143-174 | none | Register the read-only models route and return its disposer. |
-| `apply.mount` | 199-199 | none | Register the guidance section and return its disposer. |
-| `apply.listTools` | 218-218 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 220-239 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
-| `apply.mountSkills` | 251-255 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
-| `apply.mountWeb` | 269-282 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
+| `apply` | 70-313 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply.configOf` | 73-73 | none | Read the effective configuration, resolving live overrides each time. |
+| `apply.syncTools` | 77-77 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
+| `apply.recordDecision` | 114-117 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
+| `apply.mount` | 145-176 | none | Register the read-only models route and return its disposer. |
+| `apply.mount` | 201-201 | none | Register the guidance section and return its disposer. |
+| `apply.listTools` | 220-220 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 222-241 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 253-257 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply.mountWeb` | 271-306 | `webCtx: PluginContext` | The web providers are optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
 
 ### `injection-log.ts`
 
@@ -245,4 +246,5 @@
 - [src/gates/AGENTS.md](gates/AGENTS.md)
 - [src/plugin-audit/AGENTS.md](plugin-audit/AGENTS.md)
 - [src/tools/AGENTS.md](tools/AGENTS.md)
+- [src/web-search/AGENTS.md](web-search/AGENTS.md)
 <!-- folder-indexes:end -->

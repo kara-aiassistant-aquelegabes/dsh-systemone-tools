@@ -58,5 +58,6 @@ configuration.
 - [src/gates/AGENTS.md](src/gates/AGENTS.md)
 - [src/plugin-audit/AGENTS.md](src/plugin-audit/AGENTS.md)
 - [src/tools/AGENTS.md](src/tools/AGENTS.md)
+- [src/web-search/AGENTS.md](src/web-search/AGENTS.md)
 - [test/AGENTS.md](test/AGENTS.md)
 <!-- folder-indexes:end -->

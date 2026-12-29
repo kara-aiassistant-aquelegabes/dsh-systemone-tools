@@ -202,6 +202,36 @@ line ending in sentence punctuation stays. The filter favors keeping content ove
 promotion, and any internal failure returns the page unchanged. It does not execute
 JavaScript, bypass paywalls or follow cross-origin redirects.
 
+### Exa web search provider
+
+The plugin also registers an optional search provider, `systemone-exa`, on the web service.
+While `webSearchExa.enabled` is off (the default) the provider reports unavailable, so it never
+makes the stock search choice ambiguous. Turn the switch on in the `External content`
+subsection of the `Gates` tab, configure the Exa API key reference, and point
+`web.searchProvider` at `systemone-exa` in the profile to use it; the switch is independent
+of the gates master switch. Choose it by name in DSH's Web search settings instead of
+editing the profile by hand.
+
+```yaml
+systemone-tools:
+  webSearchExa:
+    enabled: true
+    apiKeyEnv: EXA_API_KEY
+    searchType: lite
+    includeText: false
+```
+
+The key is resolved on every search through the host credential store first and the named
+environment variable second, as with the decision provider key. No literal key belongs in
+configuration. Each search posts one query to `/search` on the configured Exa root with the
+`x-api-key` header, caps the result count at the web seam bound (20 here), and never retries
+automatically, so one search never spends twice. Results map to citeable sources: URL and
+title as returned, joined highlights as the snippet, optional page text as the summary when
+`includeText` is on, and the publication date normalized to ISO 8601. Queries go to Exa, so
+keep secrets and private code out of them. The Exa starter plan includes monthly credits
+with no payment method required; beyond that, searches bill the Exa account that owns the
+key. See the [Exa pricing page](https://exa.ai/pricing) for current rates.
+
 ### Static plugin audit and `systemone_plugin_audit`
 
 The plugin also carries a deterministic static scanner for installed DSH plugins. It reads

@@ -13,6 +13,9 @@ export const auditEn: Record<string, string> = {
   cleanFetchEnabled: 'Clean HTTP fetch provider',
   cleanFetchEnabledDescription:
     'Removes advertising, newsletter and app-promotion blocks before the page reaches the model, and caps the body after cleaning. Independent from the gates master switch; point web.fetchProvider at systemone-clean-http to use it.',
+  webSearchExaEnabled: 'Exa web search provider',
+  webSearchExaEnabledDescription:
+    'Registers the Exa search provider as systemone-exa. Can incur Exa charges and needs the configured EXA_API_KEY. Independent from the gates master switch; point web.searchProvider at systemone-exa to use it.',
   toolPluginAudit: 'Plugin audit',
   toolPluginAuditDescription:
     'Statically audits installed plugins: capabilities, red lines, injections, provenance and evidence. Runs no model and writes nothing.',
@@ -50,6 +53,9 @@ export const auditPt: Record<string, string> = {
   cleanFetchEnabled: 'Provedor de obtenção HTTP limpa',
   cleanFetchEnabledDescription:
     'Remove blocos de publicidade, newsletter e divulgação de aplicativo antes de a página chegar ao modelo, e limita o corpo depois da limpeza. Independente do interruptor mestre dos portões; aponte web.fetchProvider para systemone-clean-http para usar.',
+  webSearchExaEnabled: 'Provedor de busca web Exa',
+  webSearchExaEnabledDescription:
+    'Registra o provedor de busca Exa como systemone-exa. Pode gerar cobranças da Exa e precisa da chave EXA_API_KEY configurada. Independente do interruptor mestre dos portões; aponte web.searchProvider para systemone-exa para usar.',
   toolPluginAudit: 'Auditoria de plugins',
   toolPluginAuditDescription:
     'Audita plugins instalados de forma estática: capacidades, linhas vermelhas, injeções, origem e evidências. Não chama modelo nem escreve nada.',
@@ -87,6 +93,9 @@ export const auditEs: Record<string, string> = {
   cleanFetchEnabled: 'Proveedor de obtención HTTP limpia',
   cleanFetchEnabledDescription:
     'Elimina bloques de publicidad, boletines y promoción de aplicaciones antes de que la página llegue al modelo, y limita el cuerpo después de limpiar. Independiente del interruptor maestro de las compuertas; apunta web.fetchProvider a systemone-clean-http para usarlo.',
+  webSearchExaEnabled: 'Proveedor de búsqueda web Exa',
+  webSearchExaEnabledDescription:
+    'Registra el proveedor de búsqueda Exa como systemone-exa. Puede generar cargos de Exa y necesita la clave EXA_API_KEY configurada. Independiente del interruptor maestro de las compuertas; apunta web.searchProvider a systemone-exa para usarlo.',
   toolPluginAudit: 'Auditoría de plugins',
   toolPluginAuditDescription:
     'Audita plugins instalados de forma estática: capacidades, líneas rojas, inyecciones, procedencia y evidencia. No llama al modelo ni escribe nada.',
@@ -124,6 +133,9 @@ export const auditZh: Record<string, string> = {
   cleanFetchEnabled: 'Clean HTTP 获取提供程序',
   cleanFetchEnabledDescription:
     '在页面到达模型之前删除广告、订阅和应用推广区块，并在清理后限制正文长度。它与门禁总开关相互独立；请将 web.fetchProvider 指向 systemone-clean-http 以启用。',
+  webSearchExaEnabled: 'Exa 网络搜索提供程序',
+  webSearchExaEnabledDescription:
+    '将 Exa 搜索提供程序注册为 systemone-exa。可能会产生 Exa 费用，并需要已配置的 EXA_API_KEY。它与门禁总开关相互独立；请将 web.searchProvider 指向 systemone-exa 以启用。',
   toolPluginAudit: '插件审计',
   toolPluginAuditDescription:
     '静态审计已安装插件：能力、红线、注入、来源和证据。不调用模型，也不写入任何内容。',

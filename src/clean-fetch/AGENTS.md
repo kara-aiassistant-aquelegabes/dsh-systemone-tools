@@ -24,15 +24,15 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `defaultFetch` | 94-94 | `input, init` | Default fetch backed by the global `fetch`, narrowed to the used shape. |
-| `resolveCleanFetchLimits` | 115-131 | `input: CleanFetchLimitsInput \| undefined` | Merge a partial configuration section over the default limits. |
-| `CleanFetchProvider.constructor` | 158-162 | `options: CleanFetchProviderOptions` | Create one provider with resolved limits and an optional switch reader. |
-| `CleanFetchProvider.available` | 165-167 | none | Usable only while the clean fetch switch is on. |
-| `CleanFetchProvider.fetch` | 176-191 | `request: { readonly url: string }, signal?: AbortSignal` | Retrieve one URL, cleaning an HTML body. |
-| `CleanFetchProvider.fetch.forwardAbort` | 179-179 | none | Abort the combined controller when the caller signal fires. |
-| `CleanFetchProvider.followAndRead` | 200-239 | `initialUrl: string, signal: AbortSignal` | Follow same-origin redirects, then read the final response. |
-| `CleanFetchProvider.readCappedBody` | 252-283 | `response: FetchResponseLike` | Read the response body under the byte cap, streaming when possible. |
-| `CleanFetchProvider.readBody` | 296-330 | `response: FetchResponseLike, finalUrl: URL` | Read, cap, and decode the body; clean it when it is HTML. |
+| `defaultFetch` | 95-95 | `input, init` | Default fetch backed by the global `fetch`, narrowed to the used shape. |
+| `resolveCleanFetchLimits` | 116-132 | `input: CleanFetchLimitsInput \| undefined` | Merge a partial configuration section over the default limits. |
+| `CleanFetchProvider.constructor` | 159-163 | `options: CleanFetchProviderOptions` | Create one provider with resolved limits and an optional switch reader. |
+| `CleanFetchProvider.available` | 166-168 | none | Usable only while the clean fetch switch is on. |
+| `CleanFetchProvider.fetch` | 177-192 | `request: { readonly url: string }, signal?: AbortSignal` | Retrieve one URL, cleaning an HTML body. |
+| `CleanFetchProvider.fetch.forwardAbort` | 180-180 | none | Abort the combined controller when the caller signal fires. |
+| `CleanFetchProvider.followAndRead` | 201-240 | `initialUrl: string, signal: AbortSignal` | Follow same-origin redirects, then read the final response. |
+| `CleanFetchProvider.readCappedBody` | 253-284 | `response: FetchResponseLike` | Read the response body under the byte cap, streaming when possible. |
+| `CleanFetchProvider.readBody` | 297-331 | `response: FetchResponseLike, finalUrl: URL` | Read, cap, and decode the body; clean it when it is HTML. |
 
 ### `public-url.ts`
 

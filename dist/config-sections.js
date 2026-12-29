@@ -101,3 +101,38 @@ export function buildCleanFetchSection() {
     })
         .description('Clean HTTP fetch provider.');
 }
+/**
+ * Build the Exa web search provider section.
+ *
+ * @returns schema section for `webSearchExa`.
+ */
+export function buildWebSearchExaSection() {
+    return z
+        .object({
+        enabled: z
+            .boolean()
+            .default(false)
+            .description('Registers the Exa web search provider as usable. It searches the public web through the Exa index and can incur Exa charges. Off by default so deployments that did not ask for it keep the stock provider choice. To use it, point web.searchProvider at systemone-exa.')
+            .volatile(),
+        apiKeyEnv: z
+            .string()
+            .default('EXA_API_KEY')
+            .description('Name of the environment variable (or of the credential in the host store) holding the Exa API key.'),
+        baseURL: z
+            .string()
+            .default('https://api.exa.ai')
+            .description('Exa API root. HTTPS only; the provider appends /search.'),
+        searchType: z
+            .union([z.const('lite'), z.const('auto'), z.const('deep-lite'), z.const('deep')])
+            .default('lite')
+            .description('Exa search type sent with each request. Lite is the low-cost type that serves the free starter credits.'),
+        includeText: z
+            .boolean()
+            .default(false)
+            .description('Also request each result page text and return it as the source summary, bounded by includeTextMaxChars.'),
+        includeTextMaxChars: z.number().min(500).max(20_000).default(4000).description('Maximum characters of page text requested per result when includeText is on.'),
+        timeoutMs: z.number().min(1000).max(120_000).default(15_000).description('Wall-clock limit for one search request.'),
+        maxResponseBytes: z.number().min(1000).max(20_000_000).default(2_000_000).description('Maximum response body size in bytes before the search is refused.'),
+    })
+        .description('Exa web search provider.');
+}

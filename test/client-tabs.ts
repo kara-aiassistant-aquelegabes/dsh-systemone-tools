@@ -215,7 +215,7 @@ test('the summary still runs hooks and the form handles missing and read-only st
   (readTabs.props.onChange as (value: string) => void)('gates');
   const gateTree = client.render({ writable: false });
   const gateSwitches = findAll(gateTree, (node) => node.type === client.natives.Switch);
-  assert.equal(gateSwitches.length, 13);
+  assert.equal(gateSwitches.length, 14);
   for (const toggle of gateSwitches) assert.equal(toggle.props.disabled, true);
 });
 
