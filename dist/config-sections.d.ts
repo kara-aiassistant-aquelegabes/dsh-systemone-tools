@@ -64,3 +64,27 @@ export declare function buildCleanFetchSection(): z<Schemastery.ObjectS<NoInfer<
     maxRedirects: z<number, number, "defined">;
     userAgent: z<string, string, "defined">;
 }>>, "plain">;
+/**
+ * Build the Exa web search provider section.
+ *
+ * @returns schema section for `webSearchExa`.
+ */
+export declare function buildWebSearchExaSection(): z<Schemastery.ObjectS<NoInfer<{
+    enabled: z<boolean, boolean, "volatile-defined">;
+    apiKeyEnv: z<string, string, "defined">;
+    baseURL: z<string, string, "defined">;
+    searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+    includeText: z<boolean, boolean, "defined">;
+    includeTextMaxChars: z<number, number, "defined">;
+    timeoutMs: z<number, number, "defined">;
+    maxResponseBytes: z<number, number, "defined">;
+}>>, Schemastery.ObjectT<NoInfer<{
+    enabled: z<boolean, boolean, "volatile-defined">;
+    apiKeyEnv: z<string, string, "defined">;
+    baseURL: z<string, string, "defined">;
+    searchType: z<"lite" | "auto" | "deep-lite" | "deep", "lite" | "auto" | "deep-lite" | "deep", "defined">;
+    includeText: z<boolean, boolean, "defined">;
+    includeTextMaxChars: z<number, number, "defined">;
+    timeoutMs: z<number, number, "defined">;
+    maxResponseBytes: z<number, number, "defined">;
+}>>, "plain">;

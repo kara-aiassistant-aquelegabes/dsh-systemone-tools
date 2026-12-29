@@ -8,6 +8,7 @@
  */
 import type { SystemPromptService } from './prompt-types.js';
 export type { SystemPromptService } from './prompt-types.js';
+export type { AnswerMap, AskOptions, JudgeOutcome, ListModelsOptions, ProviderAdapter, ProviderAnswer, ProviderResponse, Question, Questions, } from './judge-types.js';
 /** Logger surface the host context exposes. */
 export interface Logger {
     warn?(message: string): void;
@@ -220,72 +221,9 @@ export interface PluginContext {
     tools?: ToolRegistryService;
     skills?: SkillRegistryService;
     webServer?: WebServerService;
-    web?: import('./clean-fetch/provider.js').WebServiceLike;
+    web?: import('./clean-fetch/provider.js').WebServiceLike & import('./web-search/provider.js').WebSearchServiceLike;
     systemPrompt?: SystemPromptService;
     [key: string]: unknown;
-}
-/** One typed answer returned by the decision model. */
-export interface ProviderAnswer {
-    type?: string;
-    noul?: number;
-    score?: number;
-    confidence?: number;
-    probabilities?: Record<string, number>;
-    choice?: string;
-    [key: string]: unknown;
-}
-/** Answers keyed by question name. */
-export type AnswerMap = Record<string, ProviderAnswer | undefined>;
-/** Typed question sent to the decision endpoint. */
-export interface Question {
-    type: 'score' | 'noul' | 'choice';
-    instructions: string;
-    criteria?: string[] | Record<string, string>;
-}
-/** Question set keyed by question name. */
-export type Questions = Record<string, Question>;
-/** Provider response normalized across both adapters. */
-export interface ProviderResponse {
-    model?: string;
-    answers: AnswerMap;
-    usage?: unknown;
-}
-/** Outcome of one judge call: answers, or the reason it produced none. */
-export interface JudgeOutcome {
-    answers?: AnswerMap;
-    model?: string;
-    failed?: string;
-    skipped?: string;
-    marker?: string;
-}
-/** One adapter module under adapters/. */
-export interface ProviderAdapter {
-    id: string;
-    defaultBaseURL: string;
-    defaultModel: string;
-    knownModels?: string[];
-    ask(options: AskOptions): Promise<ProviderResponse>;
-    listModels(options: ListModelsOptions): Promise<{
-        id: string;
-        raw: unknown;
-    }[]>;
-}
-/** Options shared by both provider adapters. */
-export interface AskOptions {
-    baseURL?: string;
-    apiKey: string;
-    model: string;
-    timeoutMs: number;
-    state: string;
-    questions: Questions;
-    jsonMode?: boolean;
-    signal?: AbortSignal;
-}
-/** Options for listing the provider models. */
-export interface ListModelsOptions {
-    baseURL?: string;
-    apiKey: string;
-    timeoutMs?: number;
 }
 /** Settings sections consumed by the gates and tools. */
 export interface GatesConfig {
@@ -398,6 +336,7 @@ export interface ConfigShape {
     toolFit: ToolFitConfig;
     skillFit: SkillFitConfig;
     cleanFetch: import('./clean-fetch/provider.js').CleanFetchConfig;
+    webSearchExa: import('./web-search/provider.js').WebSearchExaConfig;
     tools: ToolsConfig;
     cache: {
         ttlMs: number;

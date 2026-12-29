@@ -157,6 +157,7 @@ export const GATE_FIELDS = [
   'toolFitSubagents',
   'skillFitSubagents',
   'cleanFetchEnabled',
+  'webSearchExaEnabled',
 ];
 
 /** Field keys of the Thresholds tab. */

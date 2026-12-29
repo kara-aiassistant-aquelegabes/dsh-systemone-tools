@@ -91,12 +91,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `readPath` | 248-255 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
-| `readDraft` | 263-282 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
-| `toConfigValue` | 291-302 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
-| `collectChanges` | 311-323 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
-| `buildModelOptions` | 339-363 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
-| `modelErrorText` | 376-396 | `error: unknown, t: Translate` | Localized text for a model-list error. |
+| `readPath` | 249-256 | `value: unknown, path: readonly string[]` | Read a nested value without trusting intermediate objects. |
+| `readDraft` | 264-283 | `state: FormState \| undefined` | Convert a snapshot into draft input values. |
+| `toConfigValue` | 292-303 | `field: FieldDefinition, raw: unknown` | Convert one draft input back to a config value, clamped to the bounds. |
+| `collectChanges` | 312-324 | `draft: Draft, state: FormState \| undefined` | Build the set operations for every field whose draft differs from the snapshot. |
+| `buildModelOptions` | 340-364 | `field: ModelFieldDefinition, value: unknown, ids: readonly string[], t: Translate` | Model options for one selector. |
+| `modelErrorText` | 377-397 | `error: unknown, t: Translate` | Localized text for a model-list error. |
 
 ### `ui.ts`
 

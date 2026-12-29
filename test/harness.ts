@@ -104,7 +104,9 @@ export function createFakeContext(): FakeContext {
     },
     web: {
       providers: new Map(),
+      searchProviders: new Map(),
       registerFetchProvider(provider) { ctx.web.providers.set(provider.id, provider); return () => { ctx.web.providers.delete(provider.id); }; },
+      registerSearchProvider(provider) { ctx.web.searchProviders.set(provider.id, provider); return () => { ctx.web.searchProviders.delete(provider.id); }; },
     },
     systemPrompt: {
       section(section) {

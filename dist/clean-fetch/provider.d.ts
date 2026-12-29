@@ -63,6 +63,7 @@ export type FetchFn = (input: string, init?: {
     method?: string;
     redirect?: string;
     headers?: Record<string, string>;
+    body?: string;
     signal?: AbortSignal;
 }) => Promise<FetchResponseLike>;
 /** Normalized fetch outcome handed back to the web seam. */

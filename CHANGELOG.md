@@ -4,6 +4,19 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## Unreleased
+
+### Added
+
+- **Optional Exa web search provider.** The plugin now registers `systemone-exa` on the
+  web service beside `systemone-clean-http`. It is off by default (`webSearchExa.enabled`),
+  resolves its key per search through the `EXA_API_KEY` reference, sends one Exa Search API
+  request per query with no automatic retry, and maps results to citeable sources with
+  highlights as snippets and optional page text as summaries. Select it by pointing
+  `web.searchProvider` at `systemone-exa` or choosing it in DSH's Web search settings.
+  Offline provider and settings checks cover availability, readiness, request shaping,
+  result mapping, deduplication, caps, timeouts and error handling.
+
 ## 1.13.0 - 2026-12-28
 
 ### Wider clean fetch coverage

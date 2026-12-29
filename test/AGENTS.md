@@ -85,8 +85,8 @@
 | --- | --- | --- | --- |
 | `mutate` | 11-14 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
 | `byLabel` | 43-43 | `label: string` | Find one switch by its accessible label. |
-| `mutate` | 163-166 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
-| `mutate` | 250-250 | none | Reject the form mutation to exercise the failure path. |
+| `mutate` | 164-167 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
+| `mutate` | 252-252 | none | Reject the form mutation to exercise the failure path. |
 
 ### `fake-skills.ts`
 
@@ -99,21 +99,21 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `startFake` | 29-62 | none | A fake decision endpoint answering the probability set a case declared. |
-| `createFakeContext` | 69-158 | none | Create a fresh plugin context double. |
-| `createFakeContext.runner` | 140-140 | none | Run the disposer returned by the effect callback. |
-| `chainHandlers` | 166-183 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
-| `chainHandlers.dispatch` | 170-180 | `position: number` | Run one listener and hand the continuation to the next listener. |
-| `applyPlugin` | 191-193 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
-| `fakeAgent` | 202-212 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
-| `allow` | 215-215 | none | Continuation callback that lets the action through. |
-| `preHook` | 225-236 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
-| `postHook` | 246-257 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
-| `turnHook` | 267-272 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
-| `preStepHook` | 284-306 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
-| `preStepHook.next` | 294-294 | none | Continue the pre-step chain with the claimed messages. |
-| `conclusionEvents` | 314-326 | `turn: number` | Build one tool call, its result and a closing assistant message. |
-| `runCase` | 334-379 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
-| `check` | 388-397 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
+| `createFakeContext` | 69-160 | none | Create a fresh plugin context double. |
+| `createFakeContext.runner` | 142-142 | none | Run the disposer returned by the effect callback. |
+| `chainHandlers` | 168-185 | `list: Handler[]` | Chain waterfall hook listeners in registration order for the fake context. |
+| `chainHandlers.dispatch` | 172-182 | `position: number` | Run one listener and hand the continuation to the next listener. |
+| `applyPlugin` | 193-195 | `ctx: FakeContext, config: unknown` | Apply the plugin to a fake context. |
+| `fakeAgent` | 204-214 | `events: unknown[], header: Record<string, unknown> = {}` | Build an agent double around a fixed event list. |
+| `allow` | 217-217 | none | Continuation callback that lets the action through. |
+| `preHook` | 227-238 | `hookCtx: FakeContext, agent: FakeAgent \| undefined, command: string` | Run the pre-execute hook for one bash command. |
+| `postHook` | 248-259 | `hookCtx: FakeContext, agent: FakeAgent, id: string` | Run the post-execute hook for one web_fetch result. |
+| `turnHook` | 269-274 | `hookCtx: FakeContext, agent: FakeAgent, turn: number` | Run the turn-stopping hook and return the number of steered messages. |
+| `preStepHook` | 286-308 | `hookCtx: FakeContext, agent: FakeAgent, messages: unknown[], turn = 1, step = 1` | Run the pre-step hook with the given messages. |
+| `preStepHook.next` | 296-296 | none | Continue the pre-step chain with the claimed messages. |
+| `conclusionEvents` | 316-328 | `turn: number` | Build one tool call, its result and a closing assistant message. |
+| `runCase` | 336-381 | `ctx: FakeContext, testCase: TestCase` | Execute one JSONL case against the mounted context. |
+| `check` | 390-399 | `observed: Record<string, unknown>, expected: Record<string, unknown> \| undefined` | Compare observed values with expected values by JSON equality. |
 
 ### `route-tools.ts`
 
@@ -250,4 +250,20 @@
 | `fitHuman` | 26-33 | `text: string` | Build one claimed human message for the pre-step hook. |
 | `messageText` | 41-45 | `message: PreStepMessage \| undefined` | Extract the text of the first content block of a message. |
 | `runToolFitChecks` | 52-336 | `env: SelftestEnv` | Run the tool fit module, gate and tool checks. |
+
+### `selftest-web-search-exa.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `fakeResponse` | 38-50 | `status: number, body: string` | Build one fake response from a body text and status. |
+| `fakeFetchOf` | 53-65 | `responder: (call: CapturedCall, callNumber: number) => FakeResponseLike` | Wrap a responder in a fetch function that records every call. |
+| `fakeFetchOf.fetchFn` | 59-63 | `input, init` | Record one call and answer it through the responder. |
+| `testKeyResolver` | 68-70 | `envName: string` | Resolve the test key only for the default credential reference. |
+| `emptyKeyResolver` | 73-75 | none | Resolve no key at all, for the missing-key checks. |
+| `makeProvider` | 78-88 | `overrides: Partial<WebSearchExaConfig>, fetchFn: FetchFn, resolveKey: (envName: string) => Promise<string \| undefined> = testKeyResolver` | Build a provider with the test key unless a resolver override is given. |
+| `searchError` | 91-98 | `provider: ExaSearchProvider, query: string, signal?: AbortSignal` | Run one search expecting rejection and return the error message. |
+| `sentBody` | 101-103 | `call: CapturedCall` | Parse the JSON body captured from one outgoing call. |
+| `runWebSearchExaChecks` | 106-249 | `env: Pick<SelftestEnv, 'failures'>` | Run the Exa web search checks. |
+| `runWebSearchExaChecks.check` | 109-111 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runWebSearchExaChecks.slowFetch` | 230-234 | `_input, init` | A slow upstream is cut by the configured timeout. |
 <!-- agents-index:end -->

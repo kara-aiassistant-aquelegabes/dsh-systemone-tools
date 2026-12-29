@@ -80,10 +80,18 @@ export interface FakeFetchProvider {
   available(): boolean;
 }
 
-/** Fake web service recording registered fetch providers. */
+/** Fake search provider recorded by the fake web service. */
+export interface FakeSearchProvider {
+  readonly id: string;
+  available(): boolean;
+}
+
+/** Fake web service recording registered fetch and search providers. */
 export interface FakeWeb {
   providers: Map<string, FakeFetchProvider>;
+  searchProviders: Map<string, FakeSearchProvider>;
   registerFetchProvider(provider: FakeFetchProvider): () => void;
+  registerSearchProvider(provider: FakeSearchProvider): () => void;
 }
 
 /** Context double implementing the plugin context surface. */

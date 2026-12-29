@@ -34,6 +34,7 @@ import { auditProfileDir } from './plugin-audit/scan.js';
 import { PREFIX, createRouteHandler } from './route.js';
 import { registerTools } from './exposed.js';
 import { registerSystemoneSkill } from './skill.js';
+import { ExaSearchProvider, resolveWebSearchExaConfig } from './web-search/provider.js';
 import type {
   AgentLike,
   ConfigShape,
@@ -101,6 +102,7 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       free: config.free?.enabled === true,
       tools: config.tools?.enabled === true,
       cleanFetch: config.cleanFetch?.enabled === true,
+      webSearchExa: config.webSearchExa?.enabled === true,
       pluginAudit: config.tools?.pluginAudit !== false,
     });
   } catch (error) {
@@ -260,30 +262,52 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
     logger?.warn?.(`skill registration failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  // The clean fetch provider is optional in the same way as the tools and
-  // the skill: without a web service the gates and tools still mount. The
-  // provider reports unavailable while its switch is off, so registering it
-  // never makes the stock choice ambiguous; the enabled switch is read
-  // live on every availability check.
-  /** Mount the clean fetch provider on an injected web scope. */
+  // The web providers are optional in the same way as the tools and the
+  // skill: without a web service the gates and tools still mount. Each
+  // provider reports unavailable while its switch is off, so registering
+  // them never makes the stock choice ambiguous; the enabled switches are
+  // read live on every availability check.
+  /** Mount the clean fetch and Exa search providers on an injected web scope. */
   const mountWeb = (webCtx: PluginContext): (() => void) | void => {
     if (webCtx.web === undefined) return;
-    const provider = new CleanFetchProvider({
+    const disposers: Array<() => void> = [];
+    const fetchProvider = new CleanFetchProvider({
       limits: resolveCleanFetchLimits(configOf().cleanFetch),
       isEnabled: () => configOf().cleanFetch?.enabled === true,
     });
     try {
-      const dispose = webCtx.web.registerFetchProvider(provider);
-      return typeof dispose === 'function' ? dispose : undefined;
+      const dispose = webCtx.web.registerFetchProvider(fetchProvider);
+      if (typeof dispose === 'function') disposers.push(dispose);
     } catch (error) {
       logger?.warn?.(`clean fetch provider failed: ${error instanceof Error ? error.message : String(error)}`);
-      return undefined;
     }
+    try {
+      if (typeof webCtx.web.registerSearchProvider === 'function') {
+        const searchProvider = new ExaSearchProvider({
+          config: () => resolveWebSearchExaConfig(configOf().webSearchExa),
+          resolveKey: (envName) => resolveKey(ctx, envName),
+        });
+        const dispose = webCtx.web.registerSearchProvider(searchProvider);
+        if (typeof dispose === 'function') disposers.push(dispose);
+      }
+    } catch (error) {
+      logger?.warn?.(`Exa web search provider failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (disposers.length === 0) return undefined;
+    return () => {
+      for (const dispose of [...disposers].reverse()) {
+        try {
+          dispose();
+        } catch {
+          // One provider leaving must not keep the other registered.
+        }
+      }
+    };
   };
   try {
     if (typeof ctx.inject === 'function') ctx.inject(['web'], mountWeb);
     else if (ctx.web !== undefined) mountWeb(ctx);
   } catch (error) {
-    logger?.warn?.(`clean fetch provider failed: ${error instanceof Error ? error.message : String(error)}`);
+    logger?.warn?.(`web provider registration failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

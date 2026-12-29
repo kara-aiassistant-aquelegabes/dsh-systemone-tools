@@ -9,7 +9,7 @@
  */
 import z from '@deepseek-ai/schemastery';
 import { defaultBaseURL, defaultModel } from './ask.js';
-import { buildCleanFetchSection, buildGatesSection, buildSkillFitSection } from './config-sections.js';
+import { buildCleanFetchSection, buildGatesSection, buildSkillFitSection, buildWebSearchExaSection } from './config-sections.js';
 import * as bashRisk from './tools/bash-risk.js';
 /** Tools that never count as evidence or as fit targets by default. */
 export const DEFAULT_EXCLUDED_TOOLS = ['todo_write', 'ask_user_question'];
@@ -209,6 +209,7 @@ export const Config = z.object({
     })
         .description('Injection filter.'),
     cleanFetch: buildCleanFetchSection(),
+    webSearchExa: buildWebSearchExaSection(),
     free: z
         .object({
         enabled: z
