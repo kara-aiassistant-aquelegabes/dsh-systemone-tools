@@ -2,12 +2,18 @@
  * Shared helpers and dependency contract of the model-callable tools.
  */
 import type { JudgeFn } from './judge.js';
+import type { WebSearchStatus } from './web-search/types.js';
 import type { AgentLike, ConfigShape, SkillRegistryService } from './types.js';
 /** JSON value accepted by the tool output schema. */
 export type JsonValue = null | boolean | number | string | JsonValue[] | {
     [key: string]: JsonValue;
 };
-/** Dependencies shared by the seven tool definitions. */
+/** Live handle of the web search registry passed to the configuration tool. */
+export interface WebSearchToolHandle {
+    status(): WebSearchStatus;
+    refresh(): void;
+}
+/** Dependencies shared by the eight tool definitions. */
 export interface ToolDependencies {
     configOf: () => ConfigShape;
     judge: JudgeFn;
@@ -15,6 +21,8 @@ export interface ToolDependencies {
     listTools: (agent?: AgentLike) => unknown[];
     skillsOf: () => SkillRegistryService | undefined;
     serviceOf?: (name: string) => unknown;
+    webSearch?: WebSearchToolHandle;
+    keyReady?: (envName: string) => Promise<boolean>;
 }
 /**
  * Recursively drop undefined fields so the result satisfies the JSON schema.

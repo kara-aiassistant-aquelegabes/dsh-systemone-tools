@@ -34,6 +34,10 @@ import { auditProfileDir } from './plugin-audit/scan.js';
 import { PREFIX, createRouteHandler } from './route.js';
 import { registerTools } from './exposed.js';
 import { registerSystemoneSkill } from './skill.js';
+import type { WebSearchToolHandle } from './tool-support.js';
+import { webSearchFilePath } from './web-search/overlay.js';
+import { WebSearchRegistry } from './web-search/registry.js';
+import type { WebSearchServiceLike } from './web-search/types.js';
 import type {
   AgentLike,
   ConfigShape,
@@ -75,6 +79,18 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
   /** Reconcile registered tools with the visibility switches; replaced on mount. */
   let syncTools: () => void = () => {};
   const logger = ctx.logger;
+  let searchRegistry: WebSearchRegistry | undefined;
+  const webSearch: WebSearchToolHandle = {
+    status: () => searchRegistry?.status() ?? { registered: [], enabled: [], errors: [] },
+    refresh: () => {
+      resetLiveConfig();
+      try {
+        searchRegistry?.sync();
+      } catch (error) {
+        logger?.warn?.(`web search provider sync failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    },
+  };
 
   // One record per mount: proves which process loaded the gates and with which
   // flags, and is the only observable signal of a live patch reload.
@@ -102,6 +118,12 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       tools: config.tools?.enabled === true,
       cleanFetch: config.cleanFetch?.enabled === true,
       pluginAudit: config.tools?.pluginAudit !== false,
+      webSearch: {
+        configured: Object.keys(config.webSearch?.providers ?? {}).length,
+        enabled: Object.entries(config.webSearch?.providers ?? {})
+          .filter(([, entry]) => entry?.enabled === true)
+          .map(([id]) => id),
+      },
     });
   } catch (error) {
     // A diagnostic must never prevent the gates from mounting.
@@ -128,6 +150,11 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
       syncTools();
     } catch (error) {
       logger?.warn?.(`tool registration sync failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      searchRegistry?.sync();
+    } catch (error) {
+      logger?.warn?.(`web search provider sync failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   });
 
@@ -232,6 +259,11 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
           return undefined;
         }
       },
+      webSearch,
+      keyReady: async (envName: string) => {
+        const value = await resolveKey(ctx, envName);
+        return typeof value === 'string' && value.length > 0;
+      },
     });
     syncTools = handle.sync;
     syncTools();
@@ -268,17 +300,47 @@ export function apply(ctx: PluginContext, applied?: unknown): void {
   /** Mount the clean fetch provider on an injected web scope. */
   const mountWeb = (webCtx: PluginContext): (() => void) | void => {
     if (webCtx.web === undefined) return;
+    const disposers: Array<() => void> = [];
     const provider = new CleanFetchProvider({
       limits: resolveCleanFetchLimits(configOf().cleanFetch),
       isEnabled: () => configOf().cleanFetch?.enabled === true,
     });
     try {
       const dispose = webCtx.web.registerFetchProvider(provider);
-      return typeof dispose === 'function' ? dispose : undefined;
+      if (typeof dispose === 'function') disposers.push(dispose);
     } catch (error) {
       logger?.warn?.(`clean fetch provider failed: ${error instanceof Error ? error.message : String(error)}`);
-      return undefined;
     }
+    try {
+      const registry = new WebSearchRegistry({
+        web: webCtx.web as unknown as WebSearchServiceLike,
+        getConfig: () => configOf(),
+        getOverlayPath: () => webSearchFilePath(configOf()),
+        resolveKey: (envName: string) => resolveKey(ctx, envName),
+        logger,
+      });
+      searchRegistry = registry;
+      registry.sync();
+      disposers.push(() => {
+        try {
+          registry.dispose();
+        } finally {
+          if (searchRegistry === registry) searchRegistry = undefined;
+        }
+      });
+    } catch (error) {
+      logger?.warn?.(`web search provider failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (disposers.length === 0) return undefined;
+    return () => {
+      for (const dispose of [...disposers].reverse()) {
+        try {
+          dispose();
+        } catch (error) {
+          logger?.warn?.(`web provider disposal failed: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+    };
   };
   try {
     if (typeof ctx.inject === 'function') ctx.inject(['web'], mountWeb);

@@ -167,6 +167,137 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         maxRedirects: z<number, number, "defined">;
         userAgent: z<string, string, "defined">;
     }>>, "plain">;
+    webSearch: z<Schemastery.ObjectS<NoInfer<{
+        file: z<string, string, "defined">;
+        providers: z<Schemastery.ObjectS<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, Schemastery.ObjectT<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        file: z<string, string, "defined">;
+        providers: z<Schemastery.ObjectS<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, Schemastery.ObjectT<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, "defined">;
+    }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         model: z<string, string, "volatile-defined">;
@@ -227,6 +358,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
         pluginAudit: z<boolean, boolean, "volatile-defined">;
+        webSearchConfig: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -236,6 +368,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
         pluginAudit: z<boolean, boolean, "volatile-defined">;
+        webSearchConfig: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;
@@ -388,6 +521,137 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         maxRedirects: z<number, number, "defined">;
         userAgent: z<string, string, "defined">;
     }>>, "plain">;
+    webSearch: z<Schemastery.ObjectS<NoInfer<{
+        file: z<string, string, "defined">;
+        providers: z<Schemastery.ObjectS<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, Schemastery.ObjectT<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, "defined">;
+    }>>, Schemastery.ObjectT<NoInfer<{
+        file: z<string, string, "defined">;
+        providers: z<Schemastery.ObjectS<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, Schemastery.ObjectT<NoInfer<{
+            'systemone-tavily': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+            'systemone-exa': z<Schemastery.ObjectS<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, Schemastery.ObjectT<NoInfer<{
+                adapter: z<string, string, "defined">;
+                enabled: z<boolean, boolean, "volatile-defined">;
+                title: z<string, string, "defined">;
+                apiKeyEnv: z<string, string, "defined">;
+                baseURL: z<string, string, "defined">;
+                options: z<import("@deepseek-ai/cosmokit").Dict<any, string>, import("@deepseek-ai/cosmokit").Dict<any, string>, "defined">;
+            }>>, "plain">;
+        }>>, "defined">;
+    }>>, "plain">;
     free: z<Schemastery.ObjectS<NoInfer<{
         enabled: z<boolean, boolean, "defined">;
         model: z<string, string, "volatile-defined">;
@@ -448,6 +712,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
         pluginAudit: z<boolean, boolean, "volatile-defined">;
+        webSearchConfig: z<boolean, boolean, "volatile-defined">;
     }>>, Schemastery.ObjectT<NoInfer<{
         enabled: z<boolean, boolean, "volatile-defined">;
         commandRisk: z<boolean, boolean, "volatile-defined">;
@@ -457,6 +722,7 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
         toolFit: z<boolean, boolean, "volatile-defined">;
         skillFit: z<boolean, boolean, "volatile-defined">;
         pluginAudit: z<boolean, boolean, "volatile-defined">;
+        webSearchConfig: z<boolean, boolean, "volatile-defined">;
     }>>, "plain">;
     cache: z<Schemastery.ObjectS<NoInfer<{
         ttlMs: z<number, number, "defined">;

@@ -17,7 +17,8 @@ export function baseState(): Record<string, unknown> {
     toolFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxTools: 3 },
     skillFit: { enabled: true, runInSubagents: true, fitAbove: 0.65, maxSkills: 3 },
     cleanFetch: { enabled: false },
-    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true, skillFit: true, pluginAudit: true },
+    webSearch: { providers: { 'systemone-tavily': { enabled: false }, 'systemone-exa': { enabled: false } } },
+    tools: { enabled: true, commandRisk: true, conclusionCheck: true, injectionScan: true, decide: true, toolFit: true, skillFit: true, pluginAudit: true, webSearchConfig: true },
     askBelow: 0.65,
     free: { model: '', confirmBelow: 0.65, maxOptions: 6, maxPerMinute: 20, maxStateChars: 8000 },
   };
@@ -140,6 +141,7 @@ export const TOOLS_FIELDS = [
   'toolDecide',
   'toolToolFit',
   'toolSkillFit',
+  'toolWebSearchConfig',
 ];
 
 /** Field keys of the Gates tab. */
@@ -157,6 +159,8 @@ export const GATE_FIELDS = [
   'toolFitSubagents',
   'skillFitSubagents',
   'cleanFetchEnabled',
+  'webSearchTavilyEnabled',
+  'webSearchExaEnabled',
 ];
 
 /** Field keys of the Thresholds tab. */

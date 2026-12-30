@@ -76,6 +76,7 @@ test('the page uses SegmentedTabs with five tabs and preserves the draft across 
       'Asks the decision model a free question and returns probabilities.',
       'Ranks the tools available in this context against a user request.',
       'Ranks the skills available in this context against a user request.',
+      'Lists and changes the System One web search providers and selects the active one. Built-in switches and selection persist through DSH settings; custom providers are stored in the plugin\'s web search JSON file. Never handles API keys.',
     ],
   );
   assert.deepEqual(
@@ -87,6 +88,7 @@ test('the page uses SegmentedTabs with five tabs and preserves the draft across 
       'systemone_decide',
       'systemone_tool_fit',
       'systemone_skill_fit',
+      'systemone_web_search_config',
     ],
   );
 
@@ -208,14 +210,14 @@ test('the summary still runs hooks and the form handles missing and read-only st
   assert.ok(buttons.length > 0);
   for (const button of buttons) assert.equal(button.props.disabled, true);
   const toolSwitches = findAll(readOnly, (node) => node.type === client.natives.Switch);
-  assert.equal(toolSwitches.length, 7);
+  assert.equal(toolSwitches.length, 8);
   for (const toggle of toolSwitches) assert.equal(toggle.props.disabled, true);
   const readTabs = findAll(readOnly, (node) => node.type === client.natives.SegmentedTabs)[0];
   assert.ok(readTabs);
   (readTabs.props.onChange as (value: string) => void)('gates');
   const gateTree = client.render({ writable: false });
   const gateSwitches = findAll(gateTree, (node) => node.type === client.natives.Switch);
-  assert.equal(gateSwitches.length, 13);
+  assert.equal(gateSwitches.length, 15);
   for (const toggle of gateSwitches) assert.equal(toggle.props.disabled, true);
 });
 
@@ -232,7 +234,7 @@ test('model-callable tool switches follow the tools master switch', async (t) =>
   await settle();
   tree = client.render({ state });
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  const toolLabels = ['Command risk', 'Conclusion check', 'Injection scan', 'Free consultation', 'Tool fit', 'Skill fit'];
+  const toolLabels = ['Command risk', 'Conclusion check', 'Injection scan', 'Free consultation', 'Tool fit', 'Skill fit', 'Web search configuration'];
   for (const label of toolLabels) {
     const toggle = switches.find((node) => node.props.label === label);
     assert.ok(toggle, `missing switch ${label}`);

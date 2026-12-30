@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baseState, findAll, settle, setup } from './client-harness.ts';
 
-test('the Tools tab has a master switch and six native tool switches', async (t) => {
+test('the Tools tab has a master switch and seven native tool switches', async (t) => {
   const calls: Array<{ ops: unknown[]; revision: number | undefined }> = [];
   /** Record one form mutation for later assertions. */
   const mutate = (ops: unknown[], revision: number | undefined): Promise<boolean> => {
@@ -23,7 +23,7 @@ test('the Tools tab has a master switch and six native tool switches', async (t)
   tree = client.render({ mutate });
 
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 7);
+  assert.equal(switches.length, 8);
   const labels = switches.map((node) => node.props.label);
   assert.deepEqual(labels, [
     'Enable all tools',
@@ -33,6 +33,7 @@ test('the Tools tab has a master switch and six native tool switches', async (t)
     'Free consultation',
     'Tool fit',
     'Skill fit',
+    'Web search configuration',
   ]);
   for (const toggle of switches) {
     assert.equal(toggle.props.checked, true);
@@ -92,7 +93,7 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
   tree = client.render();
 
   const switches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(switches.length, 13);
+  assert.equal(switches.length, 15);
   assert.deepEqual(
     switches.map((node) => node.props.label),
     [
@@ -109,11 +110,17 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
       'Run the tool fit gate in subagents',
       'Run the skill fit gate in subagents',
       'Clean HTTP fetch provider',
+      'Tavily web search provider',
+      'Exa web search provider',
     ],
   );
   for (const toggle of switches) {
-    if (toggle.props.label === 'Clean HTTP fetch provider') {
-      assert.equal(toggle.props.checked, false, 'clean fetch defaults off');
+    if (
+      toggle.props.label === 'Clean HTTP fetch provider' ||
+      toggle.props.label === 'Tavily web search provider' ||
+      toggle.props.label === 'Exa web search provider'
+    ) {
+      assert.equal(toggle.props.checked, false, `${String(toggle.props.label)} defaults off`);
       assert.equal(toggle.props.disabled, false);
       continue;
     }
@@ -128,8 +135,12 @@ test('the Gates tab holds the two master switches and the gate and subagent swit
   const afterOff = findAll(tree, (node) => node.type === client.natives.Switch);
   for (const node of afterOff) {
     if (node.props.label === 'Enable all gates') continue;
-    if (node.props.label === 'Clean HTTP fetch provider') {
-      assert.equal(node.props.disabled, false, 'clean fetch stays independent of the gates master');
+    if (
+      node.props.label === 'Clean HTTP fetch provider' ||
+      node.props.label === 'Tavily web search provider' ||
+      node.props.label === 'Exa web search provider'
+    ) {
+      assert.equal(node.props.disabled, false, `${String(node.props.label)} stays independent of the gates master`);
       continue;
     }
     assert.equal(node.props.disabled, true, `${String(node.props.label)} disabled when all gates are off`);
@@ -183,7 +194,7 @@ test('boolean switches default to true when the snapshot omits them and restore 
   await settle();
   tree = client.render({ state, mutate });
   const toolSwitches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(toolSwitches.length, 7);
+  assert.equal(toolSwitches.length, 8);
   for (const toggle of toolSwitches) assert.equal(toggle.props.checked, true);
 
   const tab = findAll(tree, (node) => node.type === client.natives.SegmentedTabs)[0];
@@ -191,10 +202,14 @@ test('boolean switches default to true when the snapshot omits them and restore 
   (tab.props.onChange as (value: string) => void)('gates');
   tree = client.render({ state, mutate });
   const gateSwitches = findAll(tree, (node) => node.type === client.natives.Switch);
-  assert.equal(gateSwitches.length, 13);
+  assert.equal(gateSwitches.length, 15);
   for (const toggle of gateSwitches) {
-    if (toggle.props.label === 'Clean HTTP fetch provider') {
-      assert.equal(toggle.props.checked, false, 'clean fetch defaults off when the snapshot omits it');
+    if (
+      toggle.props.label === 'Clean HTTP fetch provider' ||
+      toggle.props.label === 'Tavily web search provider' ||
+      toggle.props.label === 'Exa web search provider'
+    ) {
+      assert.equal(toggle.props.checked, false, `${String(toggle.props.label)} defaults off when the snapshot omits it`);
       continue;
     }
     assert.equal(toggle.props.checked, true);
@@ -238,7 +253,10 @@ test('boolean switches default to true when the snapshot omits them and restore 
     'tools.toolFit',
     'tools.skillFit',
     'tools.pluginAudit',
+    'tools.webSearchConfig',
     'cleanFetch.enabled',
+    'webSearch.providers.systemone-tavily.enabled',
+    'webSearch.providers.systemone-exa.enabled',
   ]) {
     assert.ok(paths.includes(path), `restore unsets ${path}`);
   }

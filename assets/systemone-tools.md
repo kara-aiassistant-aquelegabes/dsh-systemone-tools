@@ -1,6 +1,6 @@
 # System One tools
 
-System One is a separate decision model that returns probabilities instead of prose. The plugin runs five automatic gates around the agent loop and exposes seven tools you can call on demand. The gates are configured by the user; the tools are for cases where a calibrated second opinion changes what you do next.
+System One is a separate decision model that returns probabilities instead of prose. The plugin runs five automatic gates around the agent loop and exposes eight tools you can call on demand. The gates are configured by the user; the tools are for cases where a calibrated second opinion changes what you do next.
 
 ## The tools
 
@@ -13,6 +13,7 @@ System One is a separate decision model that returns probabilities instead of pr
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` | You are unsure which available tool applies to a user request, or one request may need several tools. |
 | `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` | You are unsure which available skill applies to a user request, or the task may match several skills. Load the suggested skills with the `skill` tool before acting. |
 | `systemone_plugin_audit` | `plugin?`, `directory?`, `details?` | `profile`, `plugins[]`, `errors[]`, `truncated` | You installed or are about to install a plugin and want its declared capabilities, red lines and evidence before trusting what it can do. |
+| `systemone_web_search_config` | `action`, `id`, `adapter`, `enabled`, `title`, `apiKeyEnv`, `baseURL`, `options`, `select` | configured providers, adapter catalog, selection, warnings and errors | You need to list, add, update, remove or select a System One web search provider (Tavily or Exa). |
 
 Every tool returns `action: "unavailable"` with a reason when its gate is disabled, the provider fails, the registry is missing or the per-minute ceiling is reached. That is a stop signal, not a retry signal.
 
@@ -26,6 +27,8 @@ The gates run without a tool call:
 - the optional clean HTTP fetch provider (when enabled and selected as `web.fetchProvider`) removes advertising, newsletter and app-promotion blocks from HTML before the page is read;
 - the tool fit gate appends `[systemone tool fit]` with tools whose fit probability crossed the threshold;
 - the skill fit gate appends `[systemone skill fit]` with skills whose fit probability crossed the threshold.
+
+The `External content` settings also switch the two optional web search providers: `systemone-tavily` (Tavily) and `systemone-exa` (Exa). Both are off by default and make no request while off. Enabling one makes it available; selecting it happens in DSH's Web search settings or through `web.searchProvider`, or via `systemone_web_search_config`. Searches sent through these providers can incur charges with the vendor.
 
 Treat both fit notices as advice. Call the tools or load the skills they name when they fit, and ignore them when the request is already clear. The user can switch every gate off, or only the gates in subagents, from the settings page; the on-demand tools stay available in subagents.
 
@@ -60,6 +63,10 @@ Both tools score a catalog against the request text you pass. They are useful wh
 ### `systemone_plugin_audit`
 
 This tool is different from the others: it calls no decision model. It statically scans installed plugins (or one unpacked package directory, given as an absolute path) and returns literal facts with file and line evidence: capabilities, red lines with stable codes (`install-script`, `core-tamper`, `creds-network`, `plaintext-http`, `literal-ip`), prompt and skill injections, install scripts, provenance and secret touches. A verdict of `clear` means nothing was detected in this static pass, never that a plugin is safe; `errors` lists packages that could not be read. Pass `details: false` for a summary without evidence rows. Read the evidence before deciding, and report red lines to the user instead of working around them.
+
+### `systemone_web_search_config`
+
+Use it to list, add, update or remove the System One web search providers (`systemone-tavily` for Tavily and `systemone-exa` for Exa) and to select the active provider. Built-in enable switches and the active selection persist through DSH settings; custom providers and non-switch built-in overrides persist in the plugin's web search JSON file (`webSearch.file`, default `$DSH_HOME/systemone/web-search.json`). `remove` deletes only overlay-managed custom providers. The tool never accepts or returns API keys: `apiKeyEnv` is restricted to the adapter default or a name matching `SYSTEMONE_WEB_SEARCH_*`, and the key itself stays in the environment or the host credential store. Each provider is off by default and makes no request while off; enabling one makes it usable, selecting it makes it active. Searches sent through a provider require the key named by its configured `apiKeyEnv` and can incur charges with the vendor.
 
 ## When not to call
 

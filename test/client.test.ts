@@ -7,6 +7,7 @@
 import './client-registration.ts';
 import './client-tabs.ts';
 import './client-switches.ts';
+import './client-web-search.ts';
 import './client-model.ts';
 import './client-activity.ts';
 import './client-plugin-audit.ts';

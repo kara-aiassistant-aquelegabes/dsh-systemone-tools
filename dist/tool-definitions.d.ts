@@ -10,7 +10,7 @@ import type { defineTool } from '@deepseek-ai/dsh-tools';
 import type { ToolDependencies } from './tool-support.js';
 export type { ToolDependencies } from './tool-support.js';
 /**
- * Build the seven tool definitions.
+ * Build the eight tool definitions.
  *
  * @param deps - config reader, judge, audit recorder, visible-tool lister and skill registry getter.
  * @returns definitions keyed by tool switch name.
