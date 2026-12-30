@@ -8,6 +8,7 @@
 import type { LocaleDictionaries } from './types';
 import { activityEn, activityEs, activityPt, activityZh } from './locales-activity';
 import { auditEn, auditEs, auditPt, auditZh } from './locales-audit';
+import { webSearchEn, webSearchEs, webSearchPt, webSearchZh } from './locales-web-search';
 
 const en: Record<string, string> = {
   summary: 'Tools, gates, switches and thresholds for the System One plugin',
@@ -373,8 +374,8 @@ const zh: Record<string, string> = {
 
 /** All four locale dictionaries registered under the plugin namespace. */
 export const dictionaries: LocaleDictionaries = {
-  en: { ...en, ...activityEn, ...auditEn },
-  pt: { ...pt, ...activityPt, ...auditPt },
-  es: { ...es, ...activityEs, ...auditEs },
-  zh: { ...zh, ...activityZh, ...auditZh },
+  en: { ...en, ...activityEn, ...auditEn, ...webSearchEn },
+  pt: { ...pt, ...activityPt, ...auditPt, ...webSearchPt },
+  es: { ...es, ...activityEs, ...auditEs, ...webSearchEs },
+  zh: { ...zh, ...activityZh, ...auditZh, ...webSearchZh },
 };

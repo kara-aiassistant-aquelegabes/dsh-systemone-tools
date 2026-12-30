@@ -35,17 +35,19 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `buildGatesSection` | 14-29 | none | Build the master gate switches section. |
-| `buildSkillFitSection` | 37-90 | `defaults: { fitAbove: number; maxSkills: number; maxCatalogChars: number; }` | Build the skill fit gate section. |
-| `buildCleanFetchSection` | 97-112 | none | Build the clean fetch provider section. |
+| `buildGatesSection` | 16-31 | none | Build the master gate switches section. |
+| `buildSkillFitSection` | 39-92 | `defaults: { fitAbove: number; maxSkills: number; maxCatalogChars: number; }` | Build the skill fit gate section. |
+| `buildCleanFetchSection` | 99-114 | none | Build the clean fetch provider section. |
+| `buildWebSearchSection` | 124-170 | none | Build the web search providers section. |
+| `buildWebSearchSection.providerEntry` | 137-152 | none | Build the schema of one built-in provider entry. |
 
 ### `exposed.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `registerTools` | 30-76 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
-| `registerTools.sync` | 42-61 | none | Register or remove tools so the registry matches the visibility switches. |
-| `registerTools.dispose` | 64-73 | none | Remove every registered tool. |
+| `registerTools` | 33-79 | `ctx: PluginContext, gates: RegisterToolsDependencies` | Register the tools on `ctx.tools` and return the sync and dispose handles. |
+| `registerTools.sync` | 45-64 | none | Register or remove tools so the registry matches the visibility switches. |
+| `registerTools.dispose` | 67-76 | none | Remove every registered tool. |
 
 ### `guard.ts`
 
@@ -57,16 +59,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `apply` | 69-289 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
-| `apply.configOf` | 72-72 | none | Read the effective configuration, resolving live overrides each time. |
-| `apply.syncTools` | 76-76 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
-| `apply.recordDecision` | 112-115 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
-| `apply.mount` | 143-174 | none | Register the read-only models route and return its disposer. |
-| `apply.mount` | 199-199 | none | Register the guidance section and return its disposer. |
-| `apply.listTools` | 218-218 | `agent?: AgentLike` | The tools are optional to this plugin. |
-| `apply.mountTools` | 220-239 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
-| `apply.mountSkills` | 251-255 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
-| `apply.mountWeb` | 269-282 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
+| `apply` | 73-351 | `ctx: PluginContext, applied?: unknown` | Mount the five gates, the embedded skill, the model route and the on-demand tools. |
+| `apply.configOf` | 76-76 | none | Read the effective configuration, resolving live overrides each time. |
+| `apply.syncTools` | 80-80 | none | Reconcile registered tools with the visibility switches; replaced on mount. |
+| `apply.recordDecision` | 134-137 | `entry: Record<string, unknown>` | Audit recorder for a decision the caller owns, not a gate. |
+| `apply.mount` | 170-201 | none | Register the read-only models route and return its disposer. |
+| `apply.mount` | 226-226 | none | Register the guidance section and return its disposer. |
+| `apply.listTools` | 245-245 | `agent?: AgentLike` | The tools are optional to this plugin. |
+| `apply.mountTools` | 247-271 | `toolsCtx: PluginContext` | Mount the tools on an injected scope and return its disposer. |
+| `apply.mountSkills` | 283-287 | `skillsCtx: PluginContext` | The embedded skill is optional to this plugin in the same way as the tool registry: without a skill service the gates and tools still mount, and the skill fit gate simply has no catalog to score. |
+| `apply.mountWeb` | 301-344 | `webCtx: PluginContext` | The clean fetch provider is optional in the same way as the tools and the skill: without a web service the gates and tools still mount. |
 
 ### `injection-log.ts`
 
@@ -212,7 +214,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `buildToolDefinitions` | 24-31 | `deps: ToolDependencies` | Build the seven tool definitions. |
+| `buildToolDefinitions` | 25-33 | `deps: ToolDependencies` | Build the eight tool definitions. |
 
 ### `tool-fit-tools.ts`
 
@@ -230,10 +232,31 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `jsonSafe` | 26-39 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
-| `round` | 42-44 | `value: number` | Round a number to three decimals for the wire. |
-| `renderJson` | 47-49 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
-| `agentOf` | 52-54 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
+| `jsonSafe` | 35-48 | `value: unknown` | Recursively drop undefined fields so the result satisfies the JSON schema. |
+| `round` | 51-53 | `value: number` | Round a number to three decimals for the wire. |
+| `renderJson` | 56-58 | `_args: unknown, value: JsonValue` | Render a tool result value as pretty JSON text. |
+| `agentOf` | 61-63 | `exec: { agent?: unknown }` | Cast the harness agent into the narrow structural view the tools use. |
+
+### `tool-web-search.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `statusOf` | 83-89 | `deps: WebSearchConfigToolDependencies` | Read registry status without letting a disposed handle break the tool. |
+| `refreshWebSearch` | 92-98 | `deps: WebSearchConfigToolDependencies` | Ask the live registry to reconcile after a write. |
+| `contextOf` | 101-108 | `config: ConfigShape, deps: WebSearchConfigToolDependencies` | Read the effective configuration, overlay and settings for one action. |
+| `adapterCatalog` | 111-120 | none | Build the adapter catalog with defaults an agent needs to configure one. |
+| `mergeErrors` | 123-136 | `configErrors: readonly WebSearchConfigError[], registryErrors: readonly WebSearchConfigError[]` | Merge config, overlay and registry errors, removing exact duplicates. |
+| `normalizedEntryOf` | 139-148 | `id: string, entry: WebSearchProviderEntryConfig` | Normalize one built entry in isolation for its response summary. |
+| `summarizeEntry` | 160-184 | `id: string, raw: WebSearchProviderEntryConfig, normalized: NormalizedSearchProviderConfig \| undefined, deps: WebSearchConfigToolDependencies, status: WebSearchStatus` | Build the provider summary for one effective entry. |
+| `listAction` | 187-206 | `config: ConfigShape, deps: WebSearchConfigToolDependencies` | Build the list response with providers, adapters, selection and errors. |
+| `invalid` | 209-209 | `reason: string` | Build a validation failure response. |
+| `unavailable` | 212-212 | `reason: string` | Build an unavailable response. |
+| `overlayWriteFailure` | 215-217 | `error: unknown` | Build an error response for a failed overlay write without echoing its path. |
+| `overlayReadProblem` | 220-223 | `context: ActionContext` | Return the first overlay read error, when the file could not be parsed. |
+| `setAction` | 226-294 | `args: WebSearchConfigArgs, config: ConfigShape, deps: WebSearchConfigToolDependencies` | Handle action set: validate, persist overlay and settings, optionally select. |
+| `removeAction` | 297-320 | `args: WebSearchConfigArgs, config: ConfigShape, deps: WebSearchConfigToolDependencies` | Handle action remove: drop one overlay-managed custom provider. |
+| `selectAction` | 323-345 | `args: WebSearchConfigArgs, config: ConfigShape, deps: WebSearchConfigToolDependencies` | Handle action select: point web.searchProvider at one existing provider. |
+| `buildWebSearchConfigToolDefinition` | 353-399 | `deps: WebSearchConfigToolDependencies` | Build the web search configuration tool definition. |
 <!-- agents-index:end -->
 
 <!-- folder-indexes:begin -->
@@ -245,4 +268,6 @@
 - [src/gates/AGENTS.md](gates/AGENTS.md)
 - [src/plugin-audit/AGENTS.md](plugin-audit/AGENTS.md)
 - [src/tools/AGENTS.md](tools/AGENTS.md)
+- [src/web-search/AGENTS.md](web-search/AGENTS.md)
+- [src/web-search/adapters/AGENTS.md](web-search/adapters/AGENTS.md)
 <!-- folder-indexes:end -->

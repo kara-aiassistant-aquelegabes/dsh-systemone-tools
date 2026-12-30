@@ -186,6 +186,15 @@ export interface WebServerService {
         handler: (req: unknown, res: unknown) => Promise<void>;
     }): (() => void) | void;
 }
+/** One path-addressed edit accepted by the settings service. */
+export type SettingsPathOp = {
+    op: 'set';
+    path: readonly string[];
+    value: unknown;
+} | {
+    op: 'unset';
+    path: readonly string[];
+};
 /** Settings service surface the plugin reads. */
 export interface SettingsService {
     describe?(options: {
@@ -194,6 +203,9 @@ export interface SettingsService {
     resolve?(name: string): Promise<{
         value?: string;
     } | undefined>;
+    writable?: boolean;
+    update?(ns: string, patch: object, expectedRevision?: number): Promise<void>;
+    mutate?(ns: string, ops: readonly SettingsPathOp[], expectedRevision?: number): Promise<void>;
     [key: string]: unknown;
 }
 /** Plugin context: the narrow subset of Cordis this plugin touches. */
@@ -220,7 +232,7 @@ export interface PluginContext {
     tools?: ToolRegistryService;
     skills?: SkillRegistryService;
     webServer?: WebServerService;
-    web?: import('./clean-fetch/provider.js').WebServiceLike;
+    web?: import('./clean-fetch/provider.js').WebServiceLike & Partial<import('./web-search/types.js').WebSearchServiceLike>;
     systemPrompt?: SystemPromptService;
     [key: string]: unknown;
 }
@@ -370,6 +382,7 @@ export interface ToolsConfig {
     toolFit: boolean;
     skillFit: boolean;
     pluginAudit: boolean;
+    webSearchConfig: boolean;
 }
 /** Effective plugin configuration after schema defaults and volatile unwrapping. */
 export interface ConfigShape {
@@ -398,6 +411,7 @@ export interface ConfigShape {
     toolFit: ToolFitConfig;
     skillFit: SkillFitConfig;
     cleanFetch: import('./clean-fetch/provider.js').CleanFetchConfig;
+    webSearch: import('./web-search/types.js').WebSearchConfig;
     tools: ToolsConfig;
     cache: {
         ttlMs: number;

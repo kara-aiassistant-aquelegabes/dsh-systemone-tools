@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "System One Decision Tools",
-    "description": "Decision tools over the typesafe/jev model: an automatic conclusion checker, shell risk gate, external-content injection filter, tool fit gate and skill fit gate inside the loop, plus seven tools the model can call on demand, including a free consultation, tool fit, skill fit and a static plugin audit, a clean HTTP fetch provider, an embedded systemone-tools skill and a tabbed settings page with a Plugins audit tab."
+    "description": "Decision tools over the typesafe/jev model: an automatic conclusion checker, shell risk gate, external-content injection filter, tool fit gate and skill fit gate inside the loop, plus eight tools the model can call on demand, including a free consultation, tool fit, skill fit, a static plugin audit and web search configuration, configurable web search providers (Tavily and Exa), a clean HTTP fetch provider, an embedded systemone-tools skill and a tabbed settings page with a Plugins audit tab."
   }
 }

@@ -9,7 +9,7 @@
  */
 import z from '@deepseek-ai/schemastery';
 import { defaultBaseURL, defaultModel } from './ask.js';
-import { buildCleanFetchSection, buildGatesSection, buildSkillFitSection } from './config-sections.js';
+import { buildCleanFetchSection, buildGatesSection, buildSkillFitSection, buildWebSearchSection } from './config-sections.js';
 import * as bashRisk from './tools/bash-risk.js';
 
 /** Tools that never count as evidence or as fit targets by default. */
@@ -230,6 +230,7 @@ export const Config = z.object({
     })
     .description('Injection filter.'),
   cleanFetch: buildCleanFetchSection(),
+  webSearch: buildWebSearchSection(),
   free: z
     .object({
       enabled: z
@@ -373,6 +374,11 @@ export const Config = z.object({
         .boolean()
         .default(true)
         .description('Offers systemone_plugin_audit to the model.')
+        .volatile(),
+      webSearchConfig: z
+        .boolean()
+        .default(true)
+        .description('Offers systemone_web_search_config to the model.')
         .volatile(),
     })
     .description('Tools on demand, with one visibility switch per tool.'),

@@ -1,7 +1,7 @@
 {
   "name": "@kara/dsh-systemone-tools",
   "version": "1.13.0",
-  "description": "Decision tools for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter with deterministic rules and canary fencing, a tool fit gate, a skill fit gate, a clean HTTP provider, a static plugin audit, seven model-callable tools including a free consultation, tool fit, skill fit and plugin audit, an embedded systemone-tools skill, and a tabbed settings form with a Plugins audit tab and a paginated injection activity panel showing bounded flagged excerpts. Works with any decision endpoint or OpenAI-compatible API.",
+  "description": "Decision tools for the DSH agent loop: a conclusion checker, a shell risk gate, an external-content injection filter with deterministic rules and canary fencing, a tool fit gate, a skill fit gate, a clean HTTP provider, configurable web search providers (Tavily and Exa), a static plugin audit, eight model-callable tools including a free consultation, tool fit, skill fit, plugin audit and web search configuration, an embedded systemone-tools skill, and a tabbed settings form with a Plugins audit tab and a paginated injection activity panel showing bounded flagged excerpts. Works with any decision endpoint or OpenAI-compatible API.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

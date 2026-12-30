@@ -17,14 +17,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `baseState` | 10-24 | none | Base config snapshot used by the page tests. |
-| `setup` | 32-68 | `options: { fetchImpl?: FetchStub; bindT?: (key: string) => string; t?: (key: string) => string; mutate?: (ops: unknown[], revision: number \| undefined) => unknown; } = {}` | Wire the loaded client with appliers and a render helper. |
-| `setup.render` | 49-66 | `props: RenderOptions = {}` | Render the page with the given form options. |
-| `walk` | 76-88 | `node: unknown, visit: (node: TestNode) => void` | Visit every rendered node depth-first. |
-| `findAll` | 97-103 | `root: unknown, predicate: (node: TestNode) => boolean` | Find every rendered node matching a predicate. |
-| `settle` | 106-108 | none | Wait one turn of the event loop so fetch promises settle. |
-| `fieldKeys` | 116-120 | `root: unknown` | Read the `data-field` keys of the rendered tree in order. |
-| `nativeInput` | 130-132 | `root: unknown, natives: NativeStubs, id: string` | Find one native Input stub by id. |
+| `baseState` | 10-25 | none | Base config snapshot used by the page tests. |
+| `setup` | 33-69 | `options: { fetchImpl?: FetchStub; bindT?: (key: string) => string; t?: (key: string) => string; mutate?: (ops: unknown[], revision: number \| undefined) => unknown; } = {}` | Wire the loaded client with appliers and a render helper. |
+| `setup.render` | 50-67 | `props: RenderOptions = {}` | Render the page with the given form options. |
+| `walk` | 77-89 | `node: unknown, visit: (node: TestNode) => void` | Visit every rendered node depth-first. |
+| `findAll` | 98-104 | `root: unknown, predicate: (node: TestNode) => boolean` | Find every rendered node matching a predicate. |
+| `settle` | 107-109 | none | Wait one turn of the event loop so fetch promises settle. |
+| `fieldKeys` | 117-121 | `root: unknown` | Read the `data-field` keys of the rendered tree in order. |
+| `nativeInput` | 131-133 | `root: unknown, natives: NativeStubs, id: string` | Find one native Input stub by id. |
 
 ### `client-model.ts`
 
@@ -46,7 +46,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `placeholders` | 90-91 | `value: unknown` | Collect placeholders of a localized string. |
+| `placeholders` | 96-97 | `value: unknown` | Collect placeholders of a localized string. |
 
 ### `client-runtime.ts`
 
@@ -76,17 +76,23 @@
 | --- | --- | --- | --- |
 | `clientSource` | 12-20 | none | Concatenated hand-written client source files. |
 | `assertNoAny` | 23-25 | `file: string, text: string` | Reject TypeScript `any` annotations in a source file. |
-| `metaAt` | 57-63 | `fieldPath: readonly string[]` | Resolve one field path to the schema node metadata. |
-| `walkFolder` | 82-101 | `dir: string` | Walk one folder collecting TypeScript and JavaScript sources. |
+| `metaAt` | 58-64 | `fieldPath: readonly string[]` | Resolve one field path to the schema node metadata. |
+| `walkFolder` | 83-102 | `dir: string` | Walk one folder collecting TypeScript and JavaScript sources. |
 
 ### `client-switches.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `mutate` | 11-14 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
-| `byLabel` | 43-43 | `label: string` | Find one switch by its accessible label. |
-| `mutate` | 163-166 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
-| `mutate` | 250-250 | none | Reject the form mutation to exercise the failure path. |
+| `byLabel` | 44-44 | `label: string` | Find one switch by its accessible label. |
+| `mutate` | 174-177 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
+| `mutate` | 268-268 | none | Reject the form mutation to exercise the failure path. |
+
+### `client-web-search.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `mutate` | 18-21 | `ops: unknown[], revision: number \| undefined` | Record one form mutation for later assertions. |
 
 ### `fake-skills.ts`
 
@@ -250,4 +256,71 @@
 | `fitHuman` | 26-33 | `text: string` | Build one claimed human message for the pre-step hook. |
 | `messageText` | 41-45 | `message: PreStepMessage \| undefined` | Extract the text of the first content block of a message. |
 | `runToolFitChecks` | 52-336 | `env: SelftestEnv` | Run the tool fit module, gate and tool checks. |
+
+### `selftest-web-search-extra.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `fakeResponse` | 29-40 | `status: number, body: unknown` | Build one fake response from text, bytes or a JSON value. |
+| `failureOf` | 43-50 | `action: () => unknown` | Return the error message of a failed action, or an empty string. |
+| `fakeWeb` | 53-78 | `failDispose = false` | Build one mutable fake web search service. |
+| `configWith` | 81-83 | `entries: Record<string, unknown>` | Wrap raw provider entries into a configuration section. |
+| `enabledEntry` | 86-95 | `kind: 'tavily' \| 'exa', overrides: Record<string, unknown> = {}` | Build one enabled provider entry for a kind. |
+| `runWebSearchExtraChecks` | 102-391 | `env: Pick<SelftestEnv, 'failures'>` | Run the transport and registry checks. |
+| `runWebSearchExtraChecks.check` | 105-107 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runWebSearchExtraChecks.baseOptions` | 114-122 | `fetchFn: SearchFetchFn` | Build the common transport options for one fake fetch. |
+| `runWebSearchExtraChecks.successFetch` | 126-130 | `input, init` | Capture the request and answer a small JSON object. |
+| `runWebSearchExtraChecks.errorFetch` | 141-151 | none | Answer an error status with a marked body. |
+| `runWebSearchExtraChecks.invalidJsonFetch` | 160-163 | none | Answer one invalid JSON body. |
+| `runWebSearchExtraChecks.oversizedFetch` | 168-171 | none | Answer one body above the byte cap. |
+| `runWebSearchExtraChecks.streamFetch` | 178-205 | none | Answer a chunked reader body that refuses buffering. |
+| `runWebSearchExtraChecks.slowFetch` | 212-217 | `_input, init` | Hang until the request signal aborts. |
+| `runWebSearchExtraChecks.abortedFetch` | 222-225 | none | Count calls for an already-aborted request. |
+| `runWebSearchExtraChecks.abortDuringFetch` | 233-238 | `_input, init` | Hang until the caller aborts the request. |
+| `runWebSearchExtraChecks.networkFetch` | 245-248 | none | Fail as a network error carrying secret markers. |
+| `runWebSearchExtraChecks.noOverlay` | 289-289 | none | Point registry tests at an overlay path that never exists. |
+
+### `selftest-web-search-settings.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ClassSettingsService.constructor` | 38-41 | `inner: FakeSettings` | Wrap one fake settings service in a class instance. |
+| `ClassSettingsService.describe` | 44-46 | `options: { redactSecrets: boolean }` | Delegate namespace description to the wrapped service. |
+| `ClassSettingsService.mutate` | 49-52 | `ns: string, ops: readonly SettingsPathOp[], expectedRevision?: number` | Delegate one namespace mutation to the wrapped service. |
+| `installSearchWeb` | 56-68 | `ctx: FakeContext` | Attach search provider registration to a fresh fake context. |
+| `applyOps` | 71-89 | `target: Record<string, unknown>, ops: readonly SettingsPathOp[]` | Apply path operations to a plain settings value tree. |
+| `createFakeSettings` | 92-117 | `initial: Record<string, Record<string, unknown>>, options: { writable?: boolean } = {}` | Build an in-memory settings service with revisions and recorded mutation calls. |
+| `runTool` | 120-123 | `tool: FakeTool \| undefined, args: Record<string, unknown>` | Execute one tool call through the fake tool definition. |
+| `mountToolContext` | 135-147 | `settings: FakeSettings \| undefined, options: { file?: string; config?: Record<string, unknown> } = {}` | Mount the plugin with a fake web, optional fake settings and a temp overlay file. |
+| `cleanupToolContext` | 150-153 | `mounted: MountedToolContext` | Dispose one mounted context and remove its temp overlay directory. |
+| `runWebSearchSettingsChecks` | 160-269 | `env: Pick<SelftestEnv, 'failures'>` | Run the web search registry and settings integration checks. |
+| `runWebSearchSettingsChecks.check` | 163-165 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+
+### `selftest-web-search-tool.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `providerFrom` | 26-29 | `result: Record<string, unknown>, id: string` | Find one provider summary in a list payload. |
+| `valueOf` | 32-34 | `op: SettingsPathOp \| undefined` | Read the value of one recorded set operation. |
+| `runWebSearchToolChecks` | 41-150 | `env: Pick<SelftestEnv, 'failures'>` | Run the web search configuration tool checks. |
+| `runWebSearchToolChecks.check` | 44-46 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+
+### `selftest-web-search.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `fakeResponse` | 31-42 | `status: number, body: unknown, headers: Record<string, string> = {}` | Build one fake search response from a JSON value, string or bytes. |
+| `scriptedFetch` | 45-57 | `responder: (call: FetchCall, index: number) => SearchFetchResponseLike` | Wrap a responder in a fetch function that records every call. |
+| `scriptedFetch.fetchFn` | 51-55 | `input, init` | Record one call and answer it through the responder. |
+| `keysOf` | 60-68 | `read: () => string \| undefined` | Build a key resolver that records every requested environment variable name. |
+| `keysOf.resolveKey` | 63-66 | `name` | Record the env name and return the current key. |
+| `providerOf` | 71-88 | `kind: 'tavily' \| 'exa', entry: Record<string, unknown>, fetchFn: SearchFetchFn, readKey: () => string \| undefined` | Build one configured provider over a mutable live entry. |
+| `jsonBodyOf` | 91-96 | `call: FetchCall \| undefined` | Read the parsed JSON object of one captured request body. |
+| `bodyEquals` | 99-101 | `call: FetchCall \| undefined, expected: unknown` | Whether one captured request body equals the expected JSON value. |
+| `failureOf` | 104-111 | `action: () => unknown` | Return the error message of a synchronous or asynchronous failure, or an empty string. |
+| `enabledEntry` | 114-123 | `kind: 'tavily' \| 'exa', overrides: Record<string, unknown> = {}` | Build one enabled provider entry for a kind. |
+| `runWebSearchChecks` | 135-367 | `env: Pick<SelftestEnv, 'failures'>` | Run the web search checks. |
+| `runWebSearchChecks.check` | 138-140 | `name: string, condition: boolean, detail = ''` | Record one failed assertion. |
+| `runWebSearchChecks.networkFetch` | 345-347 | none | Fail the fetch with an error that carries every secret marker. |
+| `runWebSearchChecks.slowFetch` | 352-357 | `_input, init` | Answer a slow request only by rejecting when the request signal aborts. |
 <!-- agents-index:end -->
