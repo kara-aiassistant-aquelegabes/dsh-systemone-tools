@@ -4,7 +4,7 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
-## Unreleased
+## 1.14.0 - 2026-12-30
 
 ### Configurable web search providers
 
