@@ -28,6 +28,9 @@ import { runRouteChecks } from './selftest-route.ts';
 import { runSettingsChecks } from './selftest-settings.ts';
 import { runSkillFitChecks } from './selftest-skill-fit.ts';
 import { runToolFitChecks } from './selftest-tool-fit.ts';
+import { runWebSearchChecks } from './selftest-web-search.ts';
+import { runWebSearchSettingsChecks } from './selftest-web-search-settings.ts';
+import { runWebSearchToolChecks } from './selftest-web-search-tool.ts';
 import {
   KEY,
   PRIVATE_MARKER,
@@ -109,6 +112,7 @@ const expectedTools = [
   'systemone_tool_fit',
   'systemone_skill_fit',
   'systemone_plugin_audit',
+  'systemone_web_search_config',
 ];
 const missingTools = expectedTools.filter((name) => !ctx.registered.has(name));
 if (missingTools.length > 0) {
@@ -144,6 +148,9 @@ await runLiveChecks(env);
 await runCleanFetchChecks(env);
 await runCleanFetchSiteChecks(env);
 await runPluginAuditChecks(env);
+await runWebSearchChecks(env);
+await runWebSearchSettingsChecks(env);
+await runWebSearchToolChecks(env);
 
 fake.server.close();
 fs.rmSync(logDir, { recursive: true, force: true });

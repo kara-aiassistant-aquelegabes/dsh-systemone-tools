@@ -1,9 +1,9 @@
 # dsh-systemone-tools
 
-System One Decision Tools for DSH: five automatic gates, seven model-callable
-tools, a clean HTTP fetch provider, a static plugin audit, an embedded
-`systemone-tools` skill, a tabbed Plugins settings page and a typed Host
-configuration.
+System One Decision Tools for DSH: five automatic gates, eight model-callable
+tools, a clean HTTP fetch provider, configurable web search providers (Tavily
+and Exa), a static plugin audit, an embedded `systemone-tools` skill, a tabbed
+Plugins settings page and a typed Host configuration.
 
 ## Project notes
 
@@ -58,5 +58,7 @@ configuration.
 - [src/gates/AGENTS.md](src/gates/AGENTS.md)
 - [src/plugin-audit/AGENTS.md](src/plugin-audit/AGENTS.md)
 - [src/tools/AGENTS.md](src/tools/AGENTS.md)
+- [src/web-search/AGENTS.md](src/web-search/AGENTS.md)
+- [src/web-search/adapters/AGENTS.md](src/web-search/adapters/AGENTS.md)
 - [test/AGENTS.md](test/AGENTS.md)
 <!-- folder-indexes:end -->

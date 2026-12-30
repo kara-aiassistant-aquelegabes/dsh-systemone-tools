@@ -8,7 +8,7 @@ model's head and into a separate decision call, where the answer is a probabilit
 policy: return the turn, deny the command, drop the paragraph, suggest the tools that fit the request,
 suggest the skills that fit the request.
 
-It also exposes seven tools the model can call on demand. `systemone_decide` is the general case: the
+It also exposes eight tools the model can call on demand. `systemone_decide` is the general case: the
 model brings its own situation and question, reads the probabilities back, and is told to ask the human
 when the answer is not confident enough to act on. `systemone_tool_fit` ranks the tools available in the
 agent context against a user request, and `systemone_skill_fit` ranks the model-invocable skills available
@@ -44,7 +44,7 @@ Each gate also has a switch for subagent sessions in the `Subagents` subsection 
 off, every gate skips subagents regardless of the per-gate switches. A gate turned off for subagents
 skips an agent whose session header marks it as a subagent (`origin: "subagent"`, a delegation depth above
 zero, or the runtime `subagentDepth`). Root sessions, side conversations and rewind children keep every
-gate, a call without an agent keeps its gate, and the seven on-demand tools stay available to subagents.
+gate, a call without an agent keeps its gate, and the eight on-demand tools stay available to subagents.
 
 ### Git and installs are carved out of the shell gate
 
@@ -202,6 +202,51 @@ line ending in sentence punctuation stays. The filter favors keeping content ove
 promotion, and any internal failure returns the page unchanged. It does not execute
 JavaScript, bypass paywalls or follow cross-origin redirects.
 
+### Web search providers
+
+The plugin registers two optional web search providers on DSH's web service: `systemone-tavily`
+(adapter `tavily`, title `Tavily (System One)`) and `systemone-exa` (adapter `exa`, title
+`Exa (System One)`). The two built-in providers are entries under `webSearch.providers.<id>` with the shape
+`adapter`, `title`, `enabled` (default `false`), `apiKeyEnv`, `baseURL` and `options`. Only the
+two `enabled` switches are volatile in the Host schema, and both providers default to off:
+while a provider is off it makes no request.
+
+Custom provider instances and overrides for non-switch built-in fields live in a JSON overlay
+file selected by `webSearch.file` (default `$DSH_HOME/systemone/web-search.json`). The overlay
+stores credential names only, never key values. `systemone_web_search_config` manages that file;
+`remove` deletes only entries it created (custom providers stored in the overlay), and a YAML
+entry is edited in the profile instead.
+
+The switches in the `External content` subsection of the `Gates` tab control
+`webSearch.providers.systemone-tavily.enabled` and `webSearch.providers.systemone-exa.enabled`.
+They are independent of the gates master switch. Turning a provider on makes it usable;
+selecting it is separate: choose it in DSH's Web search settings or through `web.searchProvider`,
+or let the agent select it with `systemone_web_search_config`. Enabling a provider does not
+select it.
+
+`apiKeyEnv` names the environment variable or harness credential holding the vendor key;
+`baseURL` is the HTTPS API root, without embedded credentials, query or fragment, and `/search`
+is appended. The adapter options are:
+
+| Provider | Options |
+|---|---|
+| `systemone-tavily` (`tavily`) | `searchDepth` (`basic` or `advanced`), `includeAnswer`, `timeoutMs` (`1000` to `120000`), `maxResponseBytes` (`1000` to `20000000`) |
+| `systemone-exa` (`exa`) | `searchType` (`lite`, `auto`, `deep-lite` or `deep`), `includeText`, `includeTextMaxChars` (`500` to `20000`), `timeoutMs` (`1000` to `120000`), `maxResponseBytes` (`1000` to `20000000`) |
+
+`systemone_web_search_config` is the eighth model-callable tool, governed by
+`tools.webSearchConfig` (default `true`) and listed in the `Tools` tab. It lists, adds, updates
+and removes web search providers and selects the active one. Built-in enable switches and the
+active selection persist through DSH settings; custom providers and non-switch built-in
+overrides persist in the overlay file. It never accepts or returns API keys: `apiKeyEnv` is
+restricted to the adapter default or a name matching `SYSTEMONE_WEB_SEARCH_*`, and the key
+itself stays in the environment or the host credential store.
+
+Search requests sent to these providers can incur charges from the vendor. See
+https://tavily.com/#pricing and https://exa.ai/pricing.
+
+Adding an adapter takes one file under `src/web-search/adapters` plus one registry entry; the
+transport, the provider wiring and the agent tool stay unchanged.
+
 ### Static plugin audit and `systemone_plugin_audit`
 
 The plugin also carries a deterministic static scanner for installed DSH plugins. It reads
@@ -239,13 +284,13 @@ no LLM explanation: confirm a plugin by reading its evidence.
 
 While the plugin is mounted and the host exposes `ctx.skills`, the plugin registers a runtime skill named
 `systemone-tools` with the provider label `systemone-tools`. Its description triggers on System One
-tools and on the plugin's notices; its body, shipped in `assets/systemone-tools.md`, covers the seven
+tools and on the plugin's notices; its body, shipped in `assets/systemone-tools.md`, covers the eight
 tools, their arguments, returns and when to call each, the automatic gates, the advisory nature of the
 fit notices, the `confirm` rule of `systemone_decide`, privacy and limits. A project skill with the same
 name takes precedence under the DSH registry rules. If the skill service is absent or the asset cannot
 be read, the plugin still mounts its gates and tools and logs a warning.
 
-Seven tools the model can call on demand:
+Eight tools the model can call on demand:
 
 | Tool | Arguments | Returns |
 |---|---|---|
@@ -256,6 +301,7 @@ Seven tools the model can call on demand:
 | `systemone_tool_fit` | `request` | `resolved`, `tools[]`, `offered`, `evaluated`, `threshold`, `model` |
 | `systemone_skill_fit` | `request` | `resolved`, `skills[]`, `offered`, `evaluated`, `threshold`, `model` |
 | `systemone_plugin_audit` | `plugin?`, `directory?`, `details?` | `profile`, `plugins[]`, `errors[]`, `truncated` |
+| `systemone_web_search_config` | `action`, `id`, `adapter`, `enabled`, `title`, `apiKeyEnv`, `baseURL`, `options`, `select` | configured providers, adapter catalog, selection, warnings and errors |
 
 And a tabbed settings form on the Plugins page, with `Tools`, `Gates`, `Thresholds`, `Free
 consultation` and `Plugins` tabs; the `Gates` tab also carries the Injection activity panel,
@@ -363,9 +409,12 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `injection.runInSubagents` | `true` | runs the injection filter in subagent sessions |
 | `toolFit.runInSubagents` | `true` | runs the tool fit gate in subagent sessions |
 | `skillFit.runInSubagents` | `true` | runs the skill fit gate in subagent sessions |
-| `tools.enabled` | `true` | master switch for the seven model-callable tools |
-| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide`, `toolFit`, `skillFit` and `pluginAudit`; takes effect on the next step |
+| `tools.enabled` | `true` | master switch for the eight model-callable tools |
+| `tools.<key>` | `true` | per-tool visibility for `commandRisk`, `conclusionCheck`, `injectionScan`, `decide`, `toolFit`, `skillFit`, `pluginAudit` and `webSearchConfig`; takes effect on the next step |
 | `cleanFetch.enabled` | `false` | makes the clean HTTP fetch provider usable; independent of the gates master switch |
+| `webSearch.providers.systemone-tavily.enabled` | `false` | makes the Tavily web search provider usable; independent of the gates master switch |
+| `webSearch.providers.systemone-exa.enabled` | `false` | makes the Exa web search provider usable; independent of the gates master switch |
+| `webSearch.file` | `$DSH_HOME/systemone/web-search.json` | JSON overlay for custom providers and non-switch provider overrides managed by `systemone_web_search_config` |
 
 ### Thresholds
 
@@ -390,20 +439,20 @@ thresholds on, not to measure with. Prefer a decision endpoint when one exists.
 | `skillFit.maxCatalogChars` | `8000` | character budget for the skill catalog sent in each decision call |
 | `skillFit.maxPerMinute` | `20` | ceiling of on-demand skill fit calls per minute, per session |
 
-The form exposes the twenty-one switches (the two gate masters, the ten gate and subagent switches,
-the clean fetch switch, the tools master, the six per-tool visibility switches in `Tools` and the
-plugin audit switch in `Plugins`), the fourteen numbers and the two model
+The form exposes the twenty-four switches (the two gate masters, the ten gate and subagent switches,
+the clean fetch switch, the two web search provider switches, the tools master, the seven per-tool
+visibility switches in `Tools` and the plugin audit switch in `Plugins`), the fourteen numbers and the two model
 selectors. Everything else stays in YAML: `log`, `free.enabled`, the `cleanFetch` limits, the provider, the pattern lists, the
 git, install and GitHub lists, `toolFit.maxCatalogChars`, `toolFit.excludeTools`,
 `toolFit.maxPerMinute`, `skillFit.maxCatalogChars`, `skillFit.excludeSkills` and
 `skillFit.maxPerMinute`.
 
-The page opens on the `Tools` tab, which holds the tools master switch (`Enable all tools`) and the six
+The page opens on the `Tools` tab, which holds the tools master switch (`Enable all tools`) and the seven
 per-tool switches under `Model-callable tools`, with a description for each tool; with the tools master
-off, the six per-tool switches and the plugin audit switch are disabled. The `Gates` tab holds three subsections: `Automatic gates`
+off, the seven per-tool switches and the plugin audit switch are disabled. The `Gates` tab holds three subsections: `Automatic gates`
 contains the `Enable all gates` master and the five gate switches, `Subagents` contains the
 `Run all gates in subagents` master and the five gate subagent switches, and `External content`
-contains the clean fetch provider switch, which stays independent of the gates master. With the gate master off, every
+contains the clean fetch provider switch and the two web search provider switches, which stay independent of the gates master. With the gate master off, every
 other gate control is disabled; with the subagent master off, the per-gate subagent switches are
 disabled. The `Plugins` tab holds the plugin audit tool switch and the audit panel itself. The `Thresholds` tab holds `model`, the ten gate numbers (including the shell risk score,
 `toolFit.fitAbove`, `toolFit.maxTools`, `skillFit.fitAbove` and `skillFit.maxSkills`). The
@@ -491,7 +540,7 @@ route, and audit records without full page content or URL paths. No network, no 
 stubs for React and the native primitives. It checks the `plugins.row.config` registration, the
 `en`/`pt`/`es`/`zh` dictionary ids and
 key and placeholder parity, the locale metadata files, the `Tools`, `Gates`, `Thresholds` and
-`Free consultation` tabs and tabpanel attributes, the nineteen native `Switch`
+`Free consultation` tabs and tabpanel attributes, the twenty-four native `Switch`
 controls, their save and restore operations, the tool descriptions, the master-switch dependencies
 (tools, gates and subagents), the adapted `SearchableSelect` and the native `Input` fallback, the
 localized route error mapping, parity between the client field bounds and the Host schema, the failure

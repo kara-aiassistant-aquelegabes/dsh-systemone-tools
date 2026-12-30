@@ -4,6 +4,50 @@ Every release is an annotated tag `v<version>` with a GitHub Release whose notes
 come from the matching section of this file. The profile pins
 `github:owner/repo#v<version>`, so the running code is always a named release.
 
+## Unreleased
+
+### Configurable web search providers
+
+- **Web search providers (Tavily and Exa).** The plugin registers two optional
+  web search providers on the DSH web service: `systemone-tavily` (adapter
+  `tavily`, title `Tavily (System One)`) and `systemone-exa` (adapter `exa`,
+  title `Exa (System One)`). Each entry lives under
+  `webSearch.providers.<id>` with `adapter`, `title`, `enabled`, `apiKeyEnv`,
+  `baseURL` and `options`; only the two `enabled` switches are volatile and
+  both default to `enabled: false`, making no request while off. Custom
+  providers and non-switch built-in overrides live in a JSON overlay file at
+  `webSearch.file` (default `$DSH_HOME/systemone/web-search.json`) that stores
+  credential names, never key values. `apiKeyEnv` names the
+  environment variable or host credential holding the key, `baseURL` is an
+  HTTPS root without embedded credentials, query or fragment (`/search` is
+  appended), and options validate per adapter (Tavily: `searchDepth`
+  `basic|advanced`, `includeAnswer`, `timeoutMs` 1000..120000,
+  `maxResponseBytes` 1000..20000000; Exa: `searchType`
+  `lite|auto|deep-lite|deep`, `includeText`, `includeTextMaxChars` 500..20000
+  and the same timeout and byte bounds).
+- **Adapter registry.** Adapters live in `src/web-search/adapters` and are
+  resolved through a registry: adding one takes a single adapter file and one
+  registry entry, with no change to the transport, the provider wiring or the
+  agent tool.
+- **`systemone_web_search_config` tool.** An eighth model-callable tool,
+  governed by `tools.webSearchConfig` (default `true`) and listed in the
+  `Tools` tab, lists, adds, updates and removes providers and selects the
+  active one. Built-in switches and selection persist through DSH settings;
+  custom providers and non-switch overrides persist in the overlay file. It
+  never accepts or returns API keys; `apiKeyEnv` is restricted to the adapter
+  default or `SYSTEMONE_WEB_SEARCH_*`.
+- **Provider switches.** The `External content` subsection of the `Gates` tab
+  gains `webSearchTavilyEnabled` and `webSearchExaEnabled`, bound to the
+  provider `enabled` paths, off by default and independent of the gates master
+  switch. Enabling a provider makes it usable; selection stays in DSH's Web
+  search settings, `web.searchProvider` or the new tool. Localized labels and
+  descriptions ship in `en`, `pt`, `es` and `zh`.
+- **Tests and docs.** Client tests cover the new switches, their labels and
+  defaults, their exact save paths, the Tools tab entry and restore operations;
+  Host tests cover adapters, transport, registry reconciliation, overlay reads
+  and writes, settings shapes and the configuration tool. Updated README, the
+  embedded `systemone-tools` skill, package metadata and locale descriptions.
+
 ## 1.13.0 - 2026-12-28
 
 ### Wider clean fetch coverage

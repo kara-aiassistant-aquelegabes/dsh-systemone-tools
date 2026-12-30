@@ -373,6 +373,40 @@ var auditZh = {
   auditHide: "\u9690\u85CF"
 };
 
+// src/client/locales-web-search.ts
+var webSearchEn = {
+  webSearchTavilyEnabled: "Tavily web search provider",
+  webSearchTavilyEnabledDescription: "Registers the systemone-tavily web search provider for the agent. Off by default, it makes no request while off. When enabled, searches can incur charges with the vendor and require the API key named by the configured apiKeyEnv. Select it in DSH's Web search settings or via web.searchProvider.",
+  webSearchExaEnabled: "Exa web search provider",
+  webSearchExaEnabledDescription: "Registers the systemone-exa web search provider for the agent. Off by default, it makes no request while off. When enabled, searches can incur charges with the vendor and require the API key named by the configured apiKeyEnv. Select it in DSH's Web search settings or via web.searchProvider.",
+  toolWebSearchConfig: "Web search configuration",
+  toolWebSearchConfigDescription: "Lists and changes the System One web search providers and selects the active one. Built-in switches and selection persist through DSH settings; custom providers are stored in the plugin's web search JSON file. Never handles API keys."
+};
+var webSearchPt = {
+  webSearchTavilyEnabled: "Provedor de busca web Tavily",
+  webSearchTavilyEnabledDescription: "Registra o provedor de busca web systemone-tavily para o agente. Desligado por padr\xE3o, n\xE3o faz nenhuma requisi\xE7\xE3o enquanto est\xE1 desligado. Quando ligado, as buscas podem gerar cobran\xE7as do fornecedor e exigem a chave de API indicada pela apiKeyEnv configurada. Selecione-o nas configura\xE7\xF5es de Busca web do DSH ou por web.searchProvider.",
+  webSearchExaEnabled: "Provedor de busca web Exa",
+  webSearchExaEnabledDescription: "Registra o provedor de busca web systemone-exa para o agente. Desligado por padr\xE3o, n\xE3o faz nenhuma requisi\xE7\xE3o enquanto est\xE1 desligado. Quando ligado, as buscas podem gerar cobran\xE7as do fornecedor e exigem a chave de API indicada pela apiKeyEnv configurada. Selecione-o nas configura\xE7\xF5es de Busca web do DSH ou por web.searchProvider.",
+  toolWebSearchConfig: "Configura\xE7\xE3o de busca web",
+  toolWebSearchConfigDescription: "Lista e altera os provedores de busca web do System One e seleciona o ativo. Os interruptores internos e a sele\xE7\xE3o persistem pelas configura\xE7\xF5es do DSH; provedores personalizados ficam no arquivo JSON de busca web do plugin. Nunca manipula chaves de API."
+};
+var webSearchEs = {
+  webSearchTavilyEnabled: "Proveedor de b\xFAsqueda web Tavily",
+  webSearchTavilyEnabledDescription: "Registra el proveedor de b\xFAsqueda web systemone-tavily para el agente. Desactivado por defecto, no hace ninguna solicitud mientras est\xE1 desactivado. Cuando se activa, las b\xFAsquedas pueden generar cargos del proveedor y requieren la clave de API indicada por el apiKeyEnv configurado. Selecci\xF3nalo en la configuraci\xF3n de B\xFAsqueda web de DSH o mediante web.searchProvider.",
+  webSearchExaEnabled: "Proveedor de b\xFAsqueda web Exa",
+  webSearchExaEnabledDescription: "Registra el proveedor de b\xFAsqueda web systemone-exa para el agente. Desactivado por defecto, no hace ninguna solicitud mientras est\xE1 desactivado. Cuando se activa, las b\xFAsquedas pueden generar cargos del proveedor y requieren la clave de API indicada por el apiKeyEnv configurado. Selecci\xF3nalo en la configuraci\xF3n de B\xFAsqueda web de DSH o mediante web.searchProvider.",
+  toolWebSearchConfig: "Configuraci\xF3n de b\xFAsqueda web",
+  toolWebSearchConfigDescription: "Lista y modifica los proveedores de b\xFAsqueda web de System One y selecciona el activo. Los interruptores integrados y la selecci\xF3n se guardan en la configuraci\xF3n de DSH; los proveedores personalizados se guardan en el archivo JSON de b\xFAsqueda web del plugin. Nunca maneja claves de API."
+};
+var webSearchZh = {
+  webSearchTavilyEnabled: "Tavily \u7F51\u9875\u641C\u7D22\u63D0\u4F9B\u7A0B\u5E8F",
+  webSearchTavilyEnabledDescription: "\u4E3A\u4EE3\u7406\u6CE8\u518C systemone-tavily \u7F51\u9875\u641C\u7D22\u63D0\u4F9B\u7A0B\u5E8F\u3002\u9ED8\u8BA4\u5173\u95ED\uFF0C\u5173\u95ED\u671F\u95F4\u4E0D\u4F1A\u53D1\u51FA\u4EFB\u4F55\u8BF7\u6C42\u3002\u542F\u7528\u540E\uFF0C\u641C\u7D22\u53EF\u80FD\u4EA7\u751F\u63D0\u4F9B\u65B9\u7684\u8D39\u7528\uFF0C\u5E76\u4E14\u9700\u8981\u4F7F\u7528\u6240\u914D\u7F6E apiKeyEnv \u6307\u5B9A\u7684 API \u5BC6\u94A5\u3002\u8BF7\u5728 DSH \u7684\u7F51\u9875\u641C\u7D22\u8BBE\u7F6E\u4E2D\u6216\u901A\u8FC7 web.searchProvider \u9009\u62E9\u5B83\u3002",
+  webSearchExaEnabled: "Exa \u7F51\u9875\u641C\u7D22\u63D0\u4F9B\u7A0B\u5E8F",
+  webSearchExaEnabledDescription: "\u4E3A\u4EE3\u7406\u6CE8\u518C systemone-exa \u7F51\u9875\u641C\u7D22\u63D0\u4F9B\u7A0B\u5E8F\u3002\u9ED8\u8BA4\u5173\u95ED\uFF0C\u5173\u95ED\u671F\u95F4\u4E0D\u4F1A\u53D1\u51FA\u4EFB\u4F55\u8BF7\u6C42\u3002\u542F\u7528\u540E\uFF0C\u641C\u7D22\u53EF\u80FD\u4EA7\u751F\u63D0\u4F9B\u65B9\u7684\u8D39\u7528\uFF0C\u5E76\u4E14\u9700\u8981\u4F7F\u7528\u6240\u914D\u7F6E apiKeyEnv \u6307\u5B9A\u7684 API \u5BC6\u94A5\u3002\u8BF7\u5728 DSH \u7684\u7F51\u9875\u641C\u7D22\u8BBE\u7F6E\u4E2D\u6216\u901A\u8FC7 web.searchProvider \u9009\u62E9\u5B83\u3002",
+  toolWebSearchConfig: "\u7F51\u9875\u641C\u7D22\u914D\u7F6E",
+  toolWebSearchConfigDescription: "\u5217\u51FA\u5E76\u4FEE\u6539 System One \u7F51\u9875\u641C\u7D22\u63D0\u4F9B\u7A0B\u5E8F\uFF0C\u5E76\u9009\u62E9\u5F53\u524D\u751F\u6548\u7684\u63D0\u4F9B\u7A0B\u5E8F\u3002\u5185\u7F6E\u5F00\u5173\u548C\u9009\u62E9\u901A\u8FC7 DSH \u8BBE\u7F6E\u6301\u4E45\u4FDD\u5B58\uFF1B\u81EA\u5B9A\u4E49\u63D0\u4F9B\u7A0B\u5E8F\u4FDD\u5B58\u5728\u63D2\u4EF6\u7684\u7F51\u9875\u641C\u7D22 JSON \u6587\u4EF6\u4E2D\u3002\u4ECE\u4E0D\u5904\u7406 API \u5BC6\u94A5\u3002"
+};
+
 // src/client/locales.ts
 var en = {
   summary: "Tools, gates, switches and thresholds for the System One plugin",
@@ -711,10 +745,10 @@ var zh = {
   modelsErrorMethod: "\u6A21\u578B\u8DEF\u7531\u4E0D\u652F\u6301\u6B64\u65B9\u6CD5"
 };
 var dictionaries = {
-  en: { ...en, ...activityEn, ...auditEn },
-  pt: { ...pt, ...activityPt, ...auditPt },
-  es: { ...es, ...activityEs, ...auditEs },
-  zh: { ...zh, ...activityZh, ...auditZh }
+  en: { ...en, ...activityEn, ...auditEn, ...webSearchEn },
+  pt: { ...pt, ...activityPt, ...auditPt, ...webSearchPt },
+  es: { ...es, ...activityEs, ...auditEs, ...webSearchEs },
+  zh: { ...zh, ...activityZh, ...auditZh, ...webSearchZh }
 };
 
 // src/client/activity.ts
@@ -1631,6 +1665,7 @@ var FIELDS = [
     descriptionKey: "toolSkillFitDescription",
     dependsOn: "toolsEnabled"
   },
+  { key: "toolWebSearchConfig", path: ["tools", "webSearchConfig"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_TOOLS, section: "modelTools", toolName: "systemone_web_search_config", descriptionKey: "toolWebSearchConfigDescription", dependsOn: "toolsEnabled" },
   { key: "gatesEnabled", path: ["gates", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates" },
   { key: "conclusionEnabled", path: ["conclusion", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
   { key: "bashRiskEnabled", path: ["bashRisk", "enabled"], kind: "boolean", unit: null, defaultValue: true, category: CATEGORY_GATES, section: "gates", dependsOn: "gatesEnabled" },
@@ -1653,6 +1688,8 @@ var FIELDS = [
     section: "externalContent",
     descriptionKey: "cleanFetchEnabledDescription"
   },
+  { key: "webSearchTavilyEnabled", path: ["webSearch", "providers", "systemone-tavily", "enabled"], kind: "boolean", unit: null, defaultValue: false, category: CATEGORY_GATES, section: "externalContent", descriptionKey: "webSearchTavilyEnabledDescription" },
+  { key: "webSearchExaEnabled", path: ["webSearch", "providers", "systemone-exa", "enabled"], kind: "boolean", unit: null, defaultValue: false, category: CATEGORY_GATES, section: "externalContent", descriptionKey: "webSearchExaEnabledDescription" },
   { key: "model", path: ["model"], kind: "model", unit: null, category: CATEGORY_THRESHOLDS },
   { key: "conclusionBlock", path: ["conclusion", "blockBelow"], kind: "percent", unit: "percent", min: 0, max: 1, step: 0.01, category: CATEGORY_THRESHOLDS },
   { key: "riskScore", path: ["bashRisk", "blockAtRisk"], kind: "score", unit: "score", min: 0, max: 3, step: 0.1, category: CATEGORY_THRESHOLDS },

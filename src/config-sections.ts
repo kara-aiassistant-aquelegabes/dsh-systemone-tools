@@ -5,6 +5,8 @@
  * ceiling while the defaults still come from one place.
  */
 import z from '@deepseek-ai/schemastery';
+import { WEB_SEARCH_PROVIDER_DEFAULTS } from './web-search/defaults.js';
+import type { WebSearchProviderEntryConfig } from './web-search/types.js';
 
 /**
  * Build the master gate switches section.
@@ -109,4 +111,60 @@ export function buildCleanFetchSection() {
       userAgent: z.string().default('deepseek-harness/0.0.1 (+https://github.com/deepseek-ai)').description('User-Agent header sent on every request.'),
     })
     .description('Clean HTTP fetch provider.');
+}
+
+/**
+ * Build the web search providers section.
+ *
+ * Only the two built-in enable switches are volatile. Custom provider entries
+ * and non-switch overrides live in the JSON overlay selected by `file`.
+ *
+ * @returns schema section for `webSearch`.
+ */
+export function buildWebSearchSection() {
+  const defaults: Record<string, WebSearchProviderEntryConfig> = {};
+  for (const [id, entry] of Object.entries(WEB_SEARCH_PROVIDER_DEFAULTS)) {
+    defaults[id] = {
+      adapter: entry.adapter,
+      enabled: entry.enabled,
+      title: entry.title,
+      apiKeyEnv: entry.apiKeyEnv,
+      baseURL: entry.baseURL,
+      options: { ...entry.options },
+    };
+  }
+  /** Build the schema of one built-in provider entry. */
+  const providerEntry = () =>
+    z.object({
+      adapter: z.string().default('').description('Search API adapter kind.'),
+      enabled: z
+        .boolean()
+        .default(false)
+        .description('Registers and serves this provider.')
+        .volatile(),
+      title: z.string().default('').description('Display name. Empty uses the adapter default title.'),
+      apiKeyEnv: z
+        .string()
+        .default('')
+        .description('Credential or environment variable name holding the API key. Empty uses the adapter default.'),
+      baseURL: z.string().default('').description('Endpoint override. Empty uses the adapter default endpoint.'),
+      options: z.dict(z.any()).default({}).description('Adapter-specific options; unknown keys are rejected.'),
+    });
+  return z
+    .object({
+      file: z
+        .string()
+        .default('')
+        .description(
+          'JSON file holding custom providers and provider overrides managed by systemone_web_search_config. Empty uses $DSH_HOME/systemone/web-search.json.',
+        ),
+      providers: z
+        .object({
+          'systemone-tavily': providerEntry(),
+          'systemone-exa': providerEntry(),
+        })
+        .default(defaults)
+        .description('Web search providers, built-in and custom, keyed by provider id.'),
+    })
+    .description('Web search providers registered with the web seam.');
 }

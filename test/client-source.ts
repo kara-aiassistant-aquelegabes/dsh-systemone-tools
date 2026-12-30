@@ -50,6 +50,7 @@ test('client fields mirror the Host schema bounds and boolean defaults', () => {
   type SchemaMeta = { min?: number; max?: number; default?: unknown };
   interface SchemaNode {
     dict?: Record<string, SchemaNode>;
+    inner?: SchemaNode;
     meta?: SchemaMeta;
   }
   const dict = (Config as unknown as { dict: Record<string, SchemaNode> }).dict;
@@ -57,7 +58,7 @@ test('client fields mirror the Host schema bounds and boolean defaults', () => {
   function metaAt(fieldPath: readonly string[]): SchemaMeta | undefined {
     let node: SchemaNode | undefined = { dict };
     for (const key of fieldPath) {
-      node = node?.dict?.[key];
+      node = node?.dict?.[key] ?? node?.inner;
     }
     return node?.meta;
   }
